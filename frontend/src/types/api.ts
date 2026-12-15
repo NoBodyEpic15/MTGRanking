@@ -383,10 +383,14 @@ export interface SimulationTurnPoint {
 
 export interface SimulationReportPayload {
   iterations: number;
+  turns: number;
+  seed: number | null;
   avg_mana_t2: number;
   avg_mana_t3: number;
   avg_mana_t4: number;
   avg_mana_t5: number;
+  commander_cast_rate: number | null;
+  lens_payoff_rate: number | null;
   avg_commander_cast_turn: number | null;
   avg_lens_payoff_turn: number | null;
   keepable_hand_rate: number;
@@ -422,4 +426,5 @@ export interface DeckAnalyzeResponse {
   lens_evaluation: DeckLensEvaluation;
   analysis: DeckAnalysisReport;
   simulation: SimulationReportPayload | null;
+  simulation_warning: string | null;
 }

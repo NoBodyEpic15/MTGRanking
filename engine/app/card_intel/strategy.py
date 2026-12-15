@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 from app.card_intel.requirements import covers_party
 from app.card_intel.signals import Profile, profile
+from app.card_intel.specificity import link_constraints
 from app.importers.models import ResolvedDeckCard
 
 FAMILY = {
@@ -94,15 +95,30 @@ def graph(profiles: Sequence[Profile], limit: int = 120) -> Intelligence:
                 party_roles[p.name].add(signal.channel.split(":")[1])
             if signal.channel == "party_member" and "full party" in signal.evidence.lower():
                 full_party.add(p.name)
+    restrictions = link_constraints(profiles)
     edges = set()
     groups = defaultdict(set)
     anchors_by_family = defaultdict(lambda: defaultdict(set))
     for channel in supplies.keys() & demands.keys():
         for source in supplies[channel]:
             for target in demands[channel] - {source}:
+                if (
+                    channel == "counter"
+                    and source in restrictions.self_givers
+                    and target in restrictions.self_receivers
+                ):
+                    continue
                 edges.add((source, target, channel))
                 family = FAMILY.get(channel, channel)
                 groups[family].add((source, target))
+                # A creature token can pay a generic sacrifice cost. This alone
+                # says little about whether the commander rewards tokens.
+                if (
+                    channel == "creature_token"
+                    and target in restrictions.generic_outlets
+                    and target not in supplies["creature_token"]
+                ):
+                    continue
                 if target in leaders and source not in leaders:
                     anchors_by_family[family][target].add(source)
                 if (

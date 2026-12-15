@@ -9,6 +9,19 @@ from app.card_intel.strategy import graph, inspect_deck
 from benchmarks.precons import audited
 
 
+def reference_cohort(cases):
+    """Match the original audit by set and deck name, even if the export grows."""
+    with Path(__file__).with_name("reference_audit.csv").open(encoding="utf-8") as source:
+        expected = {(r["code"], r["name"]) for r in csv.DictReader(source) if r["status"] == "ok"}
+    for item, entries, error in cases:
+        key = (item["set_code"], item["name"])
+        if key in expected and entries is not None:
+            expected.remove(key)
+            yield item, entries, error
+    if expected:
+        raise ValueError(f"Missing or rejected reference decks: {sorted(expected)}")
+
+
 def rows(cases):
     pool = []
     for item, entries, _ in cases:
@@ -52,8 +65,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("oracle", type=Path)
     parser.add_argument("decks", type=Path)
+    parser.add_argument("--reference", action="store_true", help="Use the historical 133 lists")
     args = parser.parse_args()
-    records = list(rows(audited(args.oracle, args.decks)))
+    cases = audited(args.oracle, args.decks)
+    records = list(rows(reference_cohort(cases) if args.reference else cases))
     if not records:
         parser.error("No accepted decks")
     writer = csv.DictWriter(sys.stdout, fieldnames=list(records[0]), lineterminator="\n")

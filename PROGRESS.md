@@ -1,5 +1,13 @@
 # MTGRanking — Project Plan & Live Progress
 
+## 2026-12-15 — Codex handoff for Antigravity
+
+Review the [six changes, dependencies and UI checklist](docs/CODEX_HANDOFF_2026-12-15.md).
+The [token, counter and defender audit](engine/benchmarks/SPECIFICITY.md) separates
+the original 133 decks from the expanded 142. 511 of 695 historical comparisons
+favored the original on direct support, 165 tied and 19 favored the substitute.
+Scoring stays unchanged. No merges pending joint review have been performed by Codex.
+
 ## Goal & Core Philosophy
 Build a context-aware Magic: The Gathering Commander (EDH) deck analyzer that evaluates how a deck *actually plays* without using paid LLM/AI calls per deck or simulation.
 

@@ -12,6 +12,13 @@ import { useEffect, useRef, useState } from "react";
 import { MANA_COLOR_META, getBracketColors } from "../lib/cards";
 import type { SampleDeckSummary } from "../types/api";
 
+export interface RestoredDeckDraft {
+  nonce: number;
+  decklistText: string;
+  deckName?: string;
+  commanders: string[];
+}
+
 interface ImportPanelProps {
   samples: SampleDeckSummary[];
   samplesLoading: boolean;
@@ -35,6 +42,7 @@ interface ImportPanelProps {
   }) => void;
   onAnalyzeSample: (sampleId: string) => void;
   forcePasteTrigger: number;
+  restoredDraft?: RestoredDeckDraft | null;
 }
 
 export function ImportPanel({
@@ -48,6 +56,7 @@ export function ImportPanel({
   onAnalyzeUrl,
   onAnalyzeSample,
   forcePasteTrigger,
+  restoredDraft,
 }: ImportPanelProps) {
   const [mode, setMode] = useState<"url" | "text">("url");
   const [urlInput, setUrlInput] = useState("");
@@ -64,6 +73,20 @@ export function ImportPanel({
     }, 50);
     return () => window.clearTimeout(timer);
   }, [forcePasteTrigger]);
+
+  useEffect(() => {
+    if (!restoredDraft) return;
+    onClearError();
+    setMode("text");
+    setTextInput(restoredDraft.decklistText);
+    setDeckNameInput(restoredDraft.deckName ?? "");
+    setCommanderInput(restoredDraft.commanders.join(", "));
+    const timer = window.setTimeout(() => {
+      textareaRef.current?.focus();
+      textareaRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 50);
+    return () => window.clearTimeout(timer);
+  }, [restoredDraft]);
 
   const parsedCommanders = commanderInput
     .split(",")

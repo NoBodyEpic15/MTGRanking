@@ -101,3 +101,10 @@ Every deck evaluation answers 3 distinct questions:
 - Visualizes Opening Hand Consistency (keepable `2–4` lands vs free mulligan redraws), Turn-5 Land Failure Breakdown (`<3` Mana Screw / `3–6` Balanced / `7+` Flood), Commander & Lens Payoff reach timing (preserving `Unavailable` vs `0.0% (0 hits)` vs `Unknown` distinctions), Analytical Hypergeometric Color Fixing reference, and transparent `GoldfishSimulator` v1 assumptions/limitations.
 - Added typed, zero-placeholder extensible future scenario slots (`FUTURE_SIMULATION_SCENARIOS`) for interaction, boardwipe recovery, commander tax stress, combat development, combo assembly, and multiplayer pods, wired via the lazy-loaded `Simulation` workspace tab in [`App.tsx`](frontend/src/App.tsx) and [`ChartsSection.tsx`](frontend/src/components/ChartsSection.tsx).
 
+## 2026-12-15 — Local-First Deck History & Version Management (`feat/deck-history-local-storage`)
+
+- Built [`historyStorage.ts`](frontend/src/lib/historyStorage.ts) persisting up to 50 privacy-friendly snapshots locally in `localStorage` (`mtgranking.deck_history.v1`) with no accounts, storing deck/version metadata, timestamps, `#deckHash`, live `engineVersion`, reconstructed plain-text decklist (`reconstructDecklistText`), and full `DeckAnalyzeResponse` payloads plus validated JSON import/export and quota error handling.
+- Built [`DeckHistoryView`](frontend/src/components/DeckHistoryView.tsx) with commander-lineage progression tables, engine-version mismatch badges, inline metadata editing, **Open Analysis**, **Restore List** (into [`ImportPanel`](frontend/src/components/ImportPanel.tsx)), single/full JSON export/import, and two-step Clear All protection.
+- Added inline **Save Snapshot** action in [`ScoreHeroBanner`](frontend/src/components/ScoreHeroBanner.tsx) and header/workspace access in [`App.tsx`](frontend/src/App.tsx), including a live-engine re-analyze prompt when viewing a historical snapshot from an older engine version.
+
+

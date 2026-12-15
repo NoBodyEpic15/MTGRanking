@@ -1,11 +1,35 @@
-import { Activity, Database, Gauge, Layers, LayoutDashboard, Loader2, Network } from "lucide-react";
+import {
+  Activity,
+  Database,
+  Gauge,
+  History,
+  Layers,
+  LayoutDashboard,
+  Loader2,
+  Network,
+  RefreshCw,
+} from "lucide-react";
 import { Suspense, lazy, useEffect, useState } from "react";
 
 import { CommanderLensCard } from "./components/CommanderLensCard";
-import { ImportPanel } from "./components/ImportPanel";
+import { ImportPanel, type RestoredDeckDraft } from "./components/ImportPanel";
 import { InspectorTabs } from "./components/InspectorTabs";
 import { ScoreHeroBanner } from "./components/ScoreHeroBanner";
 import { ApiRequestError, analyzeDeck, fetchHealth, fetchSamples } from "./lib/api";
+import {
+  type DeckSnapshot,
+  clearAllSnapshots,
+  deleteSnapshot,
+  deriveDefaultDeckName,
+  getSnapshotCommanderKey,
+  loadSnapshots,
+  mergeImportedSnapshots,
+  parseImportedSnapshotsJson,
+  reconstructDecklistText,
+  saveSnapshot,
+  suggestNextVersionName,
+  updateSnapshotMeta,
+} from "./lib/historyStorage";
 import type {
   DeckAnalyzeRequest,
   DeckAnalyzeResponse,
@@ -34,6 +58,11 @@ const SimulationExplorer = lazy(() =>
     default: m.SimulationExplorer,
   })),
 );
+const DeckHistoryView = lazy(() =>
+  import("./components/DeckHistoryView").then((m) => ({
+    default: m.DeckHistoryView,
+  })),
+);
 const ChartsSection = lazy(() =>
   import("./components/ChartsSection").then((m) => ({ default: m.ChartsSection })),
 );
@@ -51,7 +80,7 @@ const CardInspectorDrawer = lazy(() =>
   })),
 );
 
-type WorkspaceTab = "overview" | "synergy" | "simulation";
+type WorkspaceTab = "overview" | "synergy" | "simulation" | "history";
 
 export default function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -63,6 +92,13 @@ export default function App() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [activeSampleId, setActiveSampleId] = useState<string | null>(null);
   const [analysisData, setAnalysisData] = useState<DeckAnalyzeResponse | null>(null);
+  const [lastSubmittedDecklistText, setLastSubmittedDecklistText] = useState<string | null>(null);
+
+  const [snapshots, setSnapshots] = useState<DeckSnapshot[]>(() => loadSnapshots());
+  const [activeSnapshotId, setActiveSnapshotId] = useState<string | null>(null);
+  const [snapshotNotice, setSnapshotNotice] = useState<string | null>(null);
+  const [storageError, setStorageError] = useState<string | null>(null);
+  const [restoredDraft, setRestoredDraft] = useState<RestoredDeckDraft | null>(null);
 
   const [errorBanner, setErrorBanner] = useState<{
     code: string;
@@ -102,10 +138,13 @@ export default function App() {
   async function runAnalysis(req: DeckAnalyzeRequest, sampleId: string | null = null) {
     setIsAnalyzing(true);
     setActiveSampleId(sampleId);
+    setActiveSnapshotId(null);
+    setSnapshotNotice(null);
     setErrorBanner(null);
     setInspectedCardName(null);
     setSynergyFocusCard(null);
     setActiveView("overview");
+    setLastSubmittedDecklistText(req.decklist_text?.trim() ? req.decklist_text : null);
 
     try {
       const result = await analyzeDeck(req);
@@ -135,6 +174,102 @@ export default function App() {
     }
   }
 
+  function handleSaveCurrentSnapshot({
+    versionName,
+    notes,
+  }: {
+    versionName: string;
+    notes: string;
+  }): boolean {
+    if (!analysisData) return false;
+    setStorageError(null);
+    try {
+      const result = saveSnapshot({
+        deckName: deriveDefaultDeckName(analysisData),
+        versionName,
+        notes,
+        engineVersion: health?.version ?? null,
+        decklistText: lastSubmittedDecklistText ?? reconstructDecklistText(analysisData),
+        response: analysisData,
+      });
+      setSnapshots(result.snapshots);
+      setActiveSnapshotId(result.snapshot.id);
+      setSnapshotNotice(
+        `Saved snapshot "${result.snapshot.deckName}" (${result.snapshot.versionName}) locally.${
+          result.trimmedOldest ? " Oldest entry trimmed at 50-snapshot cap." : ""
+        }`,
+      );
+      return true;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Unable to save local snapshot.";
+      setStorageError(msg);
+      setSnapshotNotice(null);
+      return false;
+    }
+  }
+
+  function handleLoadSnapshot(snapshot: DeckSnapshot) {
+    setErrorBanner(null);
+    setInspectedCardName(null);
+    setSynergyFocusCard(null);
+    setSnapshotNotice(null);
+    setActiveSampleId(snapshot.response.sample_deck_id ?? null);
+    setActiveSnapshotId(snapshot.id);
+    setLastSubmittedDecklistText(snapshot.decklistText);
+    setAnalysisData(snapshot.response);
+    setActiveView("overview");
+  }
+
+  function handleRestoreToEditor(snapshot: DeckSnapshot) {
+    setRestoredDraft({
+      nonce: Date.now(),
+      decklistText: snapshot.decklistText || reconstructDecklistText(snapshot.response),
+      deckName: snapshot.deckName,
+      commanders: snapshot.response.commanders.map((c) => c.name ?? c.input_name),
+    });
+  }
+
+  function handleUpdateSnapshot(
+    id: string,
+    updates: { deckName?: string; versionName?: string; notes?: string },
+  ) {
+    setStorageError(null);
+    try {
+      setSnapshots(updateSnapshotMeta(id, updates));
+    } catch (err) {
+      setStorageError(err instanceof Error ? err.message : "Unable to update snapshot.");
+    }
+  }
+
+  function handleDeleteSnapshot(id: string) {
+    setStorageError(null);
+    try {
+      setSnapshots(deleteSnapshot(id));
+      if (activeSnapshotId === id) {
+        setActiveSnapshotId(null);
+      }
+    } catch (err) {
+      setStorageError(err instanceof Error ? err.message : "Unable to delete snapshot.");
+    }
+  }
+
+  function handleClearAllSnapshots() {
+    setStorageError(null);
+    setSnapshots(clearAllSnapshots());
+    setActiveSnapshotId(null);
+  }
+
+  function handleImportSnapshotsJson(rawJson: string): {
+    importedCount: number;
+    skippedCount: number;
+  } {
+    setStorageError(null);
+    const { imported, skippedCount } = parseImportedSnapshotsJson(rawJson, snapshots);
+    const merged = mergeImportedSnapshots(imported);
+    setSnapshots(merged.snapshots);
+    return { importedCount: imported.length, skippedCount };
+  }
+
   function handleInspectPillar(key?: PillarKey) {
     if (key) {
       setSelectedPillarKey(key);
@@ -157,6 +292,18 @@ export default function App() {
     setActiveView("synergy");
   }
 
+  const activeSnapshot = activeSnapshotId
+    ? snapshots.find((s) => s.id === activeSnapshotId) ?? null
+    : null;
+
+  const suggestedVersionName = analysisData
+    ? suggestNextVersionName(
+        snapshots,
+        deriveDefaultDeckName(analysisData),
+        getSnapshotCommanderKey(analysisData),
+      )
+    : "v1";
+
   return (
     <div className="min-h-screen bg-[#080c12] text-slate-100">
       <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#080c12]/90 backdrop-blur">
@@ -175,24 +322,46 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 rounded-full border border-slate-800 bg-[#0f1520] px-3 py-1.5 text-xs">
-            <Activity className="h-3.5 w-3.5 text-amber-400" />
-            {health ? (
-              <span className="flex items-center gap-2 text-slate-200">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                <span className="hidden sm:inline">Engine</span> v{health.version}
-                <span className="text-slate-600">|</span>
-                <Database className="h-3.5 w-3.5 text-slate-400" />
-                <span className="font-mono text-[11px] text-emerald-300">{health.database}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setActiveView((prev) =>
+                  prev === "history" && analysisData ? "overview" : "history",
+                )
+              }
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                activeView === "history"
+                  ? "border-amber-500/50 bg-amber-500/15 text-amber-200"
+                  : "border-slate-800 bg-[#0f1520] text-slate-300 hover:border-slate-700 hover:text-white"
+              }`}
+            >
+              <History className="h-3.5 w-3.5 text-amber-400" />
+              <span>History</span>
+              <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-200">
+                {snapshots.length}
               </span>
-            ) : healthError ? (
-              <span className="flex items-center gap-2 text-amber-300">
-                <span className="h-2 w-2 rounded-full bg-amber-400" />
-                Engine offline
-              </span>
-            ) : (
-              <span className="text-slate-400">Connecting...</span>
-            )}
+            </button>
+
+            <div className="flex items-center gap-2.5 rounded-full border border-slate-800 bg-[#0f1520] px-3 py-1.5 text-xs">
+              <Activity className="h-3.5 w-3.5 text-amber-400" />
+              {health ? (
+                <span className="flex items-center gap-2 text-slate-200">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                  <span className="hidden sm:inline">Engine</span> v{health.version}
+                  <span className="text-slate-600">|</span>
+                  <Database className="h-3.5 w-3.5 text-slate-400" />
+                  <span className="font-mono text-[11px] text-emerald-300">{health.database}</span>
+                </span>
+              ) : healthError ? (
+                <span className="flex items-center gap-2 text-amber-300">
+                  <span className="h-2 w-2 rounded-full bg-amber-400" />
+                  Engine offline
+                </span>
+              ) : (
+                <span className="text-slate-400">Connecting...</span>
+              )}
+            </div>
           </div>
         </div>
       </header>
@@ -206,6 +375,7 @@ export default function App() {
           errorBanner={errorBanner}
           onClearError={() => setErrorBanner(null)}
           forcePasteTrigger={forcePasteTrigger}
+          restoredDraft={restoredDraft}
           onAnalyzeText={({ decklistText, deckName, commanderOverrides }) =>
             runAnalysis({
               decklist_text: decklistText,
@@ -233,12 +403,86 @@ export default function App() {
           </div>
         )}
 
+        {!isAnalyzing && !analysisData && activeView === "history" && (
+          <Suspense
+            fallback={
+              <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                Loading deck history...
+              </div>
+            }
+          >
+            <DeckHistoryView
+              snapshots={snapshots}
+              currentEngineVersion={health?.version ?? null}
+              activeSnapshotId={activeSnapshotId}
+              storageError={storageError}
+              onLoadSnapshot={handleLoadSnapshot}
+              onRestoreToEditor={handleRestoreToEditor}
+              onUpdateSnapshot={handleUpdateSnapshot}
+              onDeleteSnapshot={handleDeleteSnapshot}
+              onClearAll={handleClearAllSnapshots}
+              onImportJson={handleImportSnapshotsJson}
+            />
+          </Suspense>
+        )}
+
         {!isAnalyzing && analysisData && (
           <div className="space-y-6">
+            {activeSnapshot && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-500/35 bg-sky-500/10 px-4 py-3 text-xs text-sky-100">
+                <div className="flex flex-wrap items-center gap-2">
+                  <History className="h-4 w-4 shrink-0 text-sky-300" />
+                  <span>
+                    Viewing saved snapshot{" "}
+                    <strong className="text-white">{activeSnapshot.versionName}</strong> (
+                    {activeSnapshot.engineVersion
+                      ? `Engine v${activeSnapshot.engineVersion}`
+                      : "Engine unknown"}
+                    ).
+                    {health?.version &&
+                    activeSnapshot.engineVersion &&
+                    activeSnapshot.engineVersion !== health.version
+                      ? ` Live engine is now v${health.version} — scoring differences may reflect engine calibration.`
+                      : ""}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveView("history")}
+                    className="rounded border border-sky-400/40 bg-[#0b1019] px-2.5 py-1 font-medium text-sky-200 hover:border-sky-300"
+                  >
+                    All Snapshots
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      runAnalysis({
+                        decklist_text:
+                          activeSnapshot.decklistText ||
+                          reconstructDecklistText(activeSnapshot.response),
+                        deck_name: activeSnapshot.deckName,
+                        commander_overrides: activeSnapshot.response.commanders.map(
+                          (c) => c.name ?? c.input_name,
+                        ),
+                      })
+                    }
+                    className="inline-flex items-center gap-1 rounded bg-sky-500 px-2.5 py-1 font-semibold text-slate-950 hover:bg-sky-400"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    Re-analyze Live
+                  </button>
+                </div>
+              </div>
+            )}
+
             <ScoreHeroBanner
               data={analysisData}
               onInspectPillar={handleInspectPillar}
               onInspectCard={handleInspectCard}
+              onSaveSnapshot={handleSaveCurrentSnapshot}
+              suggestedVersionName={suggestedVersionName}
+              snapshotNotice={snapshotNotice}
             />
 
             {/* Workspace Tab Switcher */}
@@ -304,6 +548,24 @@ export default function App() {
                     : "Static"}
                 </span>
               </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === "history"}
+                onClick={() => setActiveView("history")}
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-medium transition ${
+                  activeView === "history"
+                    ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/35"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                <History className="h-3.5 w-3.5" />
+                History
+                <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                  {snapshots.length}
+                </span>
+              </button>
             </nav>
 
             {activeView === "synergy" ? (
@@ -332,6 +594,27 @@ export default function App() {
                   data={analysisData}
                   onInspectCard={handleInspectCard}
                   onInspectPillar={handleInspectPillar}
+                />
+              </Suspense>
+            ) : activeView === "history" ? (
+              <Suspense
+                fallback={
+                  <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                    Loading deck history...
+                  </div>
+                }
+              >
+                <DeckHistoryView
+                  snapshots={snapshots}
+                  currentEngineVersion={health?.version ?? null}
+                  activeSnapshotId={activeSnapshotId}
+                  storageError={storageError}
+                  onLoadSnapshot={handleLoadSnapshot}
+                  onRestoreToEditor={handleRestoreToEditor}
+                  onUpdateSnapshot={handleUpdateSnapshot}
+                  onDeleteSnapshot={handleDeleteSnapshot}
+                  onClearAll={handleClearAllSnapshots}
+                  onImportJson={handleImportSnapshotsJson}
                 />
               </Suspense>
             ) : (
@@ -435,7 +718,7 @@ export default function App() {
           </div>
         )}
 
-        {!isAnalyzing && !analysisData && (
+        {!isAnalyzing && !analysisData && activeView !== "history" && (
           <section className="grid gap-4 md:grid-cols-3">
             <div className="rounded-xl border border-slate-800/80 bg-[#0f1520]/70 p-5">
               <p className="font-mono text-xs text-amber-400">01 / TABLE POWER</p>

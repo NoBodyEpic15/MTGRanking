@@ -94,3 +94,10 @@ Every deck evaluation answers 3 distinct questions:
 - Built [`SynergyExplorer`](frontend/src/components/SynergyExplorer.tsx), [`SynergyGraphCanvas`](frontend/src/components/SynergyGraphCanvas.tsx), and pure indexer [`synergy`](frontend/src/lib/synergy.ts) operating strictly on `DeckAnalyzeResponse.intelligence` without computing synthetic synergy scores.
 - Supports Ego-Graph focused card inspection (`Enabled By` incoming vs `Supports` outgoing), concentric network overview (up to 32 nodes with overflow notice), keyboard-accessible expandable List View with provider/recipient Oracle evidence, and neutral **Limited Detected Support** cards list.
 - Explicitly separates **Confirmed Combos**, **Potential Mechanical Synergy**, **Conditional Lens Interactions**, and **Missing / Insufficient Evidence** (including 2-hop potential mechanical chains and explicit link-truncation warnings), integrated via workspace tabs in [`App.tsx`](frontend/src/App.tsx).
+
+## 2026-12-15 — Simulation Explorer (`feat/simulation-explorer`)
+
+- Built [`SimulationExplorer`](frontend/src/components/SimulationExplorer.tsx) and pure derivation helpers [`simulation.ts`](frontend/src/lib/simulation.ts) surfacing Turn-by-Turn Goldfish Mana Quartiles (`P25 / Mean / P75` vs 1 land/turn baseline) and T1–T10 numeric breakdown table.
+- Visualizes Opening Hand Consistency (keepable `2–4` lands vs free mulligan redraws), Turn-5 Land Failure Breakdown (`<3` Mana Screw / `3–6` Balanced / `7+` Flood), Commander & Lens Payoff reach timing (preserving `Unavailable` vs `0.0% (0 hits)` vs `Unknown` distinctions), Analytical Hypergeometric Color Fixing reference, and transparent `GoldfishSimulator` v1 assumptions/limitations.
+- Added typed, zero-placeholder extensible future scenario slots (`FUTURE_SIMULATION_SCENARIOS`) for interaction, boardwipe recovery, commander tax stress, combat development, combo assembly, and multiplayer pods, wired via the lazy-loaded `Simulation` workspace tab in [`App.tsx`](frontend/src/App.tsx) and [`ChartsSection.tsx`](frontend/src/components/ChartsSection.tsx).
+

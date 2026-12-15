@@ -1,0 +1,88 @@
+COMMANDER:
+1 Prime Speaker Zegana
+
+Deck
+1 Kumena, Tyrant of Orazca
+1 Svyelun of Sea and Sky
+1 Kopala, Warden of Waves
+1 Master of the Pearl Trident
+1 Lord of Atlantis
+1 Merrow Reejerey
+1 Vodalian Hexcatcher
+1 Emperor Mihail II
+1 Cold-Eyed Selkie
+1 Nicanzil, Current Conductor
+1 Topography Tracker
+1 Force of Will
+1 Force of Negation
+1 Swan Song
+1 Fierce Guardianship
+1 Rhystic Study
+1 Mystic Remora
+1 Cyclonic Rift
+1 Pact of Negation
+1 Jadelight Ranger
+1 Jadelight Spelunker
+1 Merfolk Mistbinder
+1 Merfolk Sovereign
+1 Merfolk Skydiver
+1 Mistcaller
+1 Shapers of Nature
+1 Stonybrook Banneret
+1 Seafloor Oracle
+1 Metallic Mimic
+1 Kiora's Follower
+1 Evolution Sage
+1 Glasspool Mimic
+1 Singer of Swift Rivers
+1 Herald of Secret Streams
+1 Thieving Skydiver
+1 Merfolk Cave-Diver
+1 Kiora, Behemoth Beckoner
+1 Sol Ring
+1 Arcane Signet
+1 Simic Signet
+1 Herald's Horn
+1 Swiftfoot Boots
+1 Cultivate
+1 Kodama's Reach
+1 Growth Spiral
+1 Explore
+1 Rampant Growth
+1 Kindred Discovery
+1 Tribute to the World Tree
+1 Bident of Thassa
+1 Distant Melody
+1 Inspiring Call
+1 Deeproot Waters
+1 Deeproot Pilgrimage
+1 Hardened Scales
+1 Branching Evolution
+1 Simic Ascendancy
+1 Beast Within
+1 Reality Shift
+1 Rapid Hybridization
+1 Counterspell
+1 Wave Goodbye
+1 Ripples of Potential
+1 Bala Ged Recovery
+1 Command Tower
+1 Vineglimmer Snarl
+1 Dreamroot Cascade
+1 Yavimaya Coast
+1 Flooded Grove
+1 Temple of Mystery
+1 Simic Growth Chamber
+1 Hinterland Harbor
+1 Unclaimed Territory
+1 Secluded Courtyard
+1 Path of Ancestry
+1 Reliquary Tower
+1 Rogue's Passage
+1 Karn's Bastion
+1 Mosswort Bridge
+1 Myriad Landscape
+1 Alchemist's Refuge
+1 Oran-Rief, the Vastwood
+9 Island
+8 Forest

@@ -22,6 +22,7 @@ interface CardInspectorDrawerProps {
   data: DeckAnalyzeResponse;
   cardName: string | null;
   onSelectCard: (cardName: string) => void;
+  onOpenSynergyExplorer?: (cardName: string) => void;
   onClose: () => void;
 }
 
@@ -30,6 +31,7 @@ export function CardInspectorDrawer({
   data,
   cardName,
   onSelectCard,
+  onOpenSynergyExplorer,
   onClose,
 }: CardInspectorDrawerProps) {
   const [faceIndex, setFaceIndex] = useState(0);
@@ -445,13 +447,24 @@ export function CardInspectorDrawer({
                 <h4 className="font-mono text-[11px] uppercase tracking-wider text-slate-300">
                   Mechanically Connected Cards (Preview)
                 </h4>
-                {intelligenceSummary.linksTruncated && (
-                  <span className="inline-flex items-center gap-1 font-mono text-[10px] text-amber-300">
-                    <AlertTriangle className="h-3 w-3" />
-                    Capped at {intelligenceSummary.shownDeckLinks}/
-                    {intelligenceSummary.totalDeckLinks} deck links
-                  </span>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {intelligenceSummary.linksTruncated && (
+                    <span className="inline-flex items-center gap-1 font-mono text-[10px] text-amber-300">
+                      <AlertTriangle className="h-3 w-3" />
+                      Capped at {intelligenceSummary.shownDeckLinks}/
+                      {intelligenceSummary.totalDeckLinks} deck links
+                    </span>
+                  )}
+                  {onOpenSynergyExplorer && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenSynergyExplorer(info.displayName)}
+                      className="rounded border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-300 hover:bg-sky-500/20"
+                    >
+                      Explore in Synergy Graph
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="mt-3 grid gap-3 sm:grid-cols-2">

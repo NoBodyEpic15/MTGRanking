@@ -14,6 +14,16 @@ import type {
   SampleDeckSummary,
 } from "./types/api";
 
+const AnalysisExplainabilityPanel = lazy(() =>
+  import("./components/AnalysisExplainabilityPanel").then((m) => ({
+    default: m.AnalysisExplainabilityPanel,
+  })),
+);
+const StrategyIntelligenceCard = lazy(() =>
+  import("./components/StrategyIntelligenceCard").then((m) => ({
+    default: m.StrategyIntelligenceCard,
+  })),
+);
 const ChartsSection = lazy(() =>
   import("./components/ChartsSection").then((m) => ({ default: m.ChartsSection })),
 );
@@ -23,6 +33,11 @@ const DecklistExplorer = lazy(() =>
 const TransparentMathDrawer = lazy(() =>
   import("./components/TransparentMathDrawer").then((m) => ({
     default: m.TransparentMathDrawer,
+  })),
+);
+const CardInspectorDrawer = lazy(() =>
+  import("./components/CardInspectorDrawer").then((m) => ({
+    default: m.CardInspectorDrawer,
   })),
 );
 
@@ -46,6 +61,7 @@ export default function App() {
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedPillarKey, setSelectedPillarKey] = useState<PillarKey>("effective_speed");
+  const [inspectedCardName, setInspectedCardName] = useState<string | null>(null);
 
   useEffect(() => {
     fetchHealth()
@@ -73,6 +89,7 @@ export default function App() {
     setIsAnalyzing(true);
     setActiveSampleId(sampleId);
     setErrorBanner(null);
+    setInspectedCardName(null);
 
     try {
       const result = await analyzeDeck(req);
@@ -108,7 +125,13 @@ export default function App() {
     } else if (analysisData?.analysis.pillars.length) {
       setSelectedPillarKey(analysisData.analysis.pillars[0].key);
     }
+    setInspectedCardName(null);
     setDrawerOpen(true);
+  }
+
+  function handleInspectCard(cardName: string) {
+    setDrawerOpen(false);
+    setInspectedCardName(cardName);
   }
 
   return (
@@ -189,13 +212,47 @@ export default function App() {
 
         {!isAnalyzing && analysisData && (
           <div className="space-y-6">
-            <ScoreHeroBanner data={analysisData} onInspectPillar={handleInspectPillar} />
+            <ScoreHeroBanner
+              data={analysisData}
+              onInspectPillar={handleInspectPillar}
+              onInspectCard={handleInspectCard}
+            />
+
+            <Suspense
+              fallback={
+                <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                  Loading diagnosis and coverage summary...
+                </div>
+              }
+            >
+              <AnalysisExplainabilityPanel
+                data={analysisData}
+                engineVersion={health?.version ?? null}
+                onInspectPillar={(key) => handleInspectPillar(key)}
+                onInspectCard={handleInspectCard}
+              />
+            </Suspense>
 
             <CommanderLensCard
               lenses={analysisData.analysis.active_lenses}
               rawAvgCmc={analysisData.analysis.raw_avg_cmc}
               effectiveAvgCmc={analysisData.analysis.effective_avg_cmc}
             />
+
+            {analysisData.intelligence && (
+              <Suspense
+                fallback={
+                  <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                    Loading strategy intelligence...
+                  </div>
+                }
+              >
+                <StrategyIntelligenceCard
+                  intelligence={analysisData.intelligence}
+                  onInspectCard={handleInspectCard}
+                />
+              </Suspense>
+            )}
 
             <Suspense
               fallback={
@@ -225,6 +282,7 @@ export default function App() {
               topSynergyCards={analysisData.analysis.top_synergy_cards}
               improvements={analysisData.analysis.improvements}
               officialBracket={analysisData.analysis.official_bracket}
+              onInspectCard={handleInspectCard}
             />
 
             <Suspense
@@ -249,6 +307,7 @@ export default function App() {
                     ),
                   ),
                 )}
+                onInspectCard={handleInspectCard}
               />
             </Suspense>
           </div>
@@ -299,7 +358,20 @@ export default function App() {
             selectedPillarKey={selectedPillarKey}
             cardBreakdowns={analysisData.analysis.card_breakdowns}
             onSelectPillar={setSelectedPillarKey}
+            onInspectCard={handleInspectCard}
             onClose={() => setDrawerOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {analysisData && inspectedCardName && (
+        <Suspense fallback={null}>
+          <CardInspectorDrawer
+            open={Boolean(inspectedCardName)}
+            data={analysisData}
+            cardName={inspectedCardName}
+            onSelectCard={handleInspectCard}
+            onClose={() => setInspectedCardName(null)}
           />
         </Suspense>
       )}

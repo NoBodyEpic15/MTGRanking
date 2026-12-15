@@ -82,3 +82,9 @@ Every deck evaluation answers 3 distinct questions:
 - Added event sources, printed restrictions and distinct full-party assignment. No API shape, score, bracket or simulator changes.
 - [Updated audit](engine/benchmarks/INTELLIGENCE.md) finds commander themes in 103 of 133 precons. Original support exceeds substituted support in 507 of 695 comparisons. Broad themes also match 272 substitutions.
 - Next investigate the 24 lower-support comparisons, missing command-zone conditions and independent theme labels before using these signals for ranking.
+
+## 2026-12-15 — Explainable Deck Analysis & Reusable Card Inspector (`feat/explainable-dashboard-and-card-inspector`)
+
+- Added reusable [`MetricExplainer`](frontend/src/components/MetricExplainer.tsx) popovers (measuring criteria, rationale, formula, evidence, and limitations) across hero score/bracket cards, analytical pillars, Card Intelligence signals, and unopposed simulation telemetry without inventing metrics or duplicating scoring coefficients.
+- Added [`AnalysisExplainabilityPanel`](frontend/src/components/AnalysisExplainabilityPanel.tsx) (observed strengths, vulnerabilities, resolution/intelligence/combo/simulation coverage & limits) and [`StrategyIntelligenceCard`](frontend/src/components/StrategyIntelligenceCard.tsx) surfacing `DeckAnalyzeResponse.intelligence` commander-anchored themes separately from secondary candidates with expandable Oracle link evidence and truncation/skipped indicators.
+- Built [`CardInspectorDrawer`](frontend/src/components/CardInspectorDrawer.tsx) + pure [`cardInspector`](frontend/src/lib/cardInspector.ts) / [`intelligence`](frontend/src/lib/intelligence.ts) helpers and wired clickable card inspection across hero commanders, Game Changers, anti-synergy flags, strategy chips, combo pieces, advisor targets, Math Drawer rows, and `DecklistExplorer`.

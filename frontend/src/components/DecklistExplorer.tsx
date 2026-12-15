@@ -14,6 +14,7 @@ interface DecklistExplorerProps {
   mainboard: ResolvedDeckCard[];
   cardBreakdowns: CardScoreBreakdown[];
   comboCardNames?: string[];
+  onInspectCard?: (cardName: string) => void;
 }
 
 const ROLE_GROUP_ORDER: DeckRoleGroupKey[] = [
@@ -34,6 +35,7 @@ export function DecklistExplorer({
   mainboard,
   cardBreakdowns,
   comboCardNames = [],
+  onInspectCard,
 }: DecklistExplorerProps) {
   const [viewMode, setViewMode] = useState<"grid" | "grouped">("grid");
   const [filterMode, setFilterMode] = useState<CardFilterMode>("all");
@@ -197,9 +199,20 @@ export function DecklistExplorer({
             return (
               <div
                 key={key}
+                role={onInspectCard ? "button" : undefined}
+                tabIndex={onInspectCard ? 0 : undefined}
+                onClick={() => onInspectCard?.(displayName)}
+                onKeyDown={(e) => {
+                  if (onInspectCard && (e.key === "Enter" || e.key === " ")) {
+                    e.preventDefault();
+                    onInspectCard(displayName);
+                  }
+                }}
                 onMouseEnter={() => setHoveredKey(key)}
                 onMouseLeave={() => setHoveredKey((cur) => (cur === key ? null : cur))}
-                className="group relative flex flex-col overflow-hidden rounded-lg border border-slate-800 bg-[#0b1019] transition duration-200 hover:z-10 hover:scale-[1.03] hover:border-amber-500/50 hover:shadow-xl"
+                className={`group relative flex flex-col overflow-hidden rounded-lg border border-slate-800 bg-[#0b1019] transition duration-200 hover:z-10 hover:scale-[1.03] hover:border-amber-500/50 hover:shadow-xl ${
+                  onInspectCard ? "cursor-pointer" : ""
+                }`}
               >
                 <div className="relative aspect-[5/7] w-full overflow-hidden bg-slate-900">
                   {img ? (
@@ -240,7 +253,11 @@ export function DecklistExplorer({
                   {isDfc && (
                     <button
                       type="button"
-                      onClick={() => toggleFlip(key)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleFlip(key);
+                      }}
+                      onKeyDown={(e) => e.stopPropagation()}
                       title="Flip double-faced card"
                       aria-label={`Flip ${displayName}`}
                       className="absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full border border-slate-500/70 bg-black/80 text-slate-100 transition hover:border-amber-400 hover:text-amber-300"
@@ -296,9 +313,20 @@ export function DecklistExplorer({
                     return (
                       <li
                         key={key}
+                        role={onInspectCard ? "button" : undefined}
+                        tabIndex={onInspectCard ? 0 : undefined}
+                        onClick={() => onInspectCard?.(displayName)}
+                        onKeyDown={(e) => {
+                          if (onInspectCard && (e.key === "Enter" || e.key === " ")) {
+                            e.preventDefault();
+                            onInspectCard(displayName);
+                          }
+                        }}
                         onMouseEnter={() => setHoveredKey(key)}
                         onMouseLeave={() => setHoveredKey((cur) => (cur === key ? null : cur))}
-                        className="flex items-center justify-between gap-2 rounded px-2 py-1 text-xs transition hover:bg-slate-800/60"
+                        className={`flex items-center justify-between gap-2 rounded px-2 py-1 text-xs transition hover:bg-slate-800/60 ${
+                          onInspectCard ? "cursor-pointer" : ""
+                        }`}
                       >
                         <div className="flex min-w-0 items-center gap-1.5">
                           <span className="w-5 shrink-0 font-mono text-slate-400">
@@ -318,7 +346,11 @@ export function DecklistExplorer({
                           {isDfc && (
                             <button
                               type="button"
-                              onClick={() => toggleFlip(key)}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleFlip(key);
+                              }}
+                              onKeyDown={(e) => e.stopPropagation()}
                               title="Flip DFC preview"
                               aria-label={`Flip ${displayName}`}
                               className="shrink-0 text-slate-400 hover:text-amber-300"

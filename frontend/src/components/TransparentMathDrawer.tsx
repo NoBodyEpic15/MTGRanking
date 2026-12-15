@@ -1,6 +1,8 @@
 import { Calculator, Cpu, X } from "lucide-react";
+import { useEffect } from "react";
 
 import type { CardScoreBreakdown, PillarKey, PillarScore } from "../types/api";
+import { METRIC_EXPLANATIONS, MetricExplainer } from "./MetricExplainer";
 
 interface TransparentMathDrawerProps {
   open: boolean;
@@ -9,6 +11,7 @@ interface TransparentMathDrawerProps {
   selectedPillarKey: PillarKey;
   cardBreakdowns: CardScoreBreakdown[];
   onSelectPillar: (key: PillarKey) => void;
+  onInspectCard?: (cardName: string) => void;
   onClose: () => void;
 }
 
@@ -19,8 +22,20 @@ export function TransparentMathDrawer({
   selectedPillarKey,
   cardBreakdowns,
   onSelectPillar,
+  onInspectCard,
   onClose,
 }: TransparentMathDrawerProps) {
+  useEffect(() => {
+    if (!open) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const activePillar =
@@ -40,10 +55,15 @@ export function TransparentMathDrawer({
     .slice(0, 10);
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs">
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs"
+      onClick={onClose}
+    >
       <div
         role="dialog"
+        aria-modal="true"
         aria-label="Transparent Math Drawer"
+        onClick={(e) => e.stopPropagation()}
         className="flex h-full w-full max-w-xl flex-col border-l border-slate-800 bg-[#0b1019] text-slate-100 shadow-2xl"
       >
         <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
@@ -97,11 +117,17 @@ export function TransparentMathDrawer({
               <div className="rounded-lg border border-slate-800 bg-[#0f1520] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
-                      {weightsReconcile
-                        ? `Pillar Rating (${(activePillar.weight * 100).toFixed(0)}% Power Weight)`
-                        : "Pillar Rating (Weights under calibration)"}
-                    </p>
+                    <div className="flex items-center gap-2">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                        {weightsReconcile
+                          ? `Pillar Rating (${(activePillar.weight * 100).toFixed(0)}% Power Weight)`
+                          : "Pillar Rating (Weights under calibration)"}
+                      </p>
+                      <MetricExplainer
+                        explanation={METRIC_EXPLANATIONS[activePillar.key]}
+                        align="left"
+                      />
+                    </div>
                     <h4 className="mt-1 text-lg font-semibold text-white">
                       {activePillar.label}
                     </h4>
@@ -174,9 +200,14 @@ export function TransparentMathDrawer({
               </div>
 
               <div>
-                <h5 className="mb-2.5 font-mono text-xs uppercase tracking-wider text-slate-400">
-                  Top Evaluated Cards (Card-Level Quality &amp; eCMC)
-                </h5>
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                  <h5 className="font-mono text-xs uppercase tracking-wider text-slate-400">
+                    Top Evaluated Cards (Card-Level Quality &amp; eCMC)
+                  </h5>
+                  {onInspectCard && (
+                    <span className="text-[11px] text-slate-500">Click row to inspect card</span>
+                  )}
+                </div>
                 <div className="overflow-hidden rounded-lg border border-slate-800 bg-[#0f1520]">
                   <table className="w-full text-left text-xs">
                     <thead className="border-b border-slate-800 bg-[#080c12] font-mono text-[10px] uppercase text-slate-400">
@@ -189,11 +220,19 @@ export function TransparentMathDrawer({
                     </thead>
                     <tbody className="divide-y divide-slate-800/70">
                       {relevantCards.map((card) => (
-                        <tr key={`${card.section}-${card.name}`} className="hover:bg-slate-800/30">
+                        <tr
+                          key={`${card.section}-${card.name}`}
+                          onClick={() => onInspectCard?.(card.name)}
+                          className={`hover:bg-slate-800/40 ${
+                            onInspectCard ? "cursor-pointer" : ""
+                          }`}
+                        >
                           <td className="px-3 py-2">
                             <p className="font-medium text-slate-100">{card.name}</p>
                             <p className="text-[10px] text-slate-400">
-                              {card.lens_role !== "neutral" ? card.lens_role : card.roles.join(", ") || "utility"}
+                              {card.lens_role !== "neutral"
+                                ? card.lens_role
+                                : card.roles.join(", ") || "utility"}
                             </p>
                           </td>
                           <td className="px-2 py-2 font-mono text-[11px] text-slate-300">

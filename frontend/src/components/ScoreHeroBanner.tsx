@@ -11,13 +11,19 @@ import { useState } from "react";
 
 import { MANA_COLOR_META, getBracketColors, getCardImageUrl } from "../lib/cards";
 import type { DeckAnalyzeResponse, PillarKey } from "../types/api";
+import { METRIC_EXPLANATIONS, MetricExplainer } from "./MetricExplainer";
 
 interface ScoreHeroBannerProps {
   data: DeckAnalyzeResponse;
   onInspectPillar: (key?: PillarKey) => void;
+  onInspectCard?: (cardName: string) => void;
 }
 
-export function ScoreHeroBanner({ data, onInspectPillar }: ScoreHeroBannerProps) {
+export function ScoreHeroBanner({
+  data,
+  onInspectPillar,
+  onInspectCard,
+}: ScoreHeroBannerProps) {
   const [warningsExpanded, setWarningsExpanded] = useState(false);
 
   const {
@@ -53,21 +59,28 @@ export function ScoreHeroBanner({ data, onInspectPillar }: ScoreHeroBannerProps)
           <div className="flex -space-x-3">
             {commanders.length > 0 ? (
               commanders.map((cmd, idx) => {
+                const cmdName = cmd.name ?? cmd.input_name;
                 const img = getCardImageUrl(cmd, 0, "art_crop");
-                return img ? (
-                  <img
+                return (
+                  <button
                     key={`${cmd.input_name}-${idx}`}
-                    src={img}
-                    alt={cmd.name ?? cmd.input_name}
-                    className="h-14 w-20 rounded-lg border border-slate-700 object-cover shadow"
-                  />
-                ) : (
-                  <div
-                    key={`${cmd.input_name}-${idx}`}
-                    className="flex h-14 w-16 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 font-mono text-xs text-slate-400"
+                    type="button"
+                    onClick={() => onInspectCard?.(cmdName)}
+                    title={`Inspect ${cmdName}`}
+                    className="rounded-lg transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-amber-400/60"
                   >
-                    CMD
-                  </div>
+                    {img ? (
+                      <img
+                        src={img}
+                        alt={cmdName}
+                        className="h-14 w-20 rounded-lg border border-slate-700 object-cover shadow"
+                      />
+                    ) : (
+                      <div className="flex h-14 w-16 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 font-mono text-xs text-slate-400">
+                        CMD
+                      </div>
+                    )}
+                  </button>
                 );
               })
             ) : (
@@ -110,9 +123,27 @@ export function ScoreHeroBanner({ data, onInspectPillar }: ScoreHeroBannerProps)
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
               <span>
-                {commanders.length > 0
-                  ? commanders.map((c) => c.name ?? c.input_name).join(" // ")
-                  : "No commander specified"}
+                {commanders.length > 0 ? (
+                  <span className="inline-flex flex-wrap items-center gap-1">
+                    {commanders.map((c, idx) => {
+                      const cmdName = c.name ?? c.input_name;
+                      return (
+                        <span key={`${cmdName}-${idx}`} className="inline-flex items-center gap-1">
+                          {idx > 0 && <span className="text-slate-600">//</span>}
+                          <button
+                            type="button"
+                            onClick={() => onInspectCard?.(cmdName)}
+                            className="font-medium text-slate-200 underline-offset-2 hover:text-amber-300 hover:underline"
+                          >
+                            {cmdName}
+                          </button>
+                        </span>
+                      );
+                    })}
+                  </span>
+                ) : (
+                  "No commander specified"
+                )}
               </span>
               <span className="text-slate-700">|</span>
               <div className="flex items-center gap-1">
@@ -147,16 +178,26 @@ export function ScoreHeroBanner({ data, onInspectPillar }: ScoreHeroBannerProps)
       </div>
 
       <div className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-        <button
-          type="button"
+        <div
+          role="button"
+          tabIndex={0}
           onClick={() => onInspectPillar("effective_speed")}
-          className="rounded-lg border border-slate-800 bg-[#0b1019] p-4 text-left transition hover:border-slate-700"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onInspectPillar("effective_speed");
+            }
+          }}
+          className="cursor-pointer rounded-lg border border-slate-800 bg-[#0b1019] p-4 text-left transition hover:border-slate-700"
         >
           <div className="flex items-center justify-between gap-2">
             <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
               Absolute Power Rating
             </p>
-            <span className="font-mono text-[10px] text-slate-500">Static reference</span>
+            <div className="flex items-center gap-1.5">
+              <span className="font-mono text-[10px] text-slate-500">Static reference</span>
+              <MetricExplainer explanation={METRIC_EXPLANATIONS.power_rating} align="left" />
+            </div>
           </div>
           <div className="mt-2 flex items-baseline gap-1.5">
             <span className="font-mono text-3xl font-bold text-white">
@@ -170,16 +211,29 @@ export function ScoreHeroBanner({ data, onInspectPillar }: ScoreHeroBannerProps)
               style={{ width: `${Math.min(100, Math.max(4, analysis.power_rating * 10))}%` }}
             />
           </div>
-        </button>
+        </div>
 
-        <button
-          type="button"
+        <div
+          role="button"
+          tabIndex={0}
           onClick={() => onInspectPillar("synergy")}
-          className="rounded-lg border border-slate-800 bg-[#0b1019] p-4 text-left transition hover:border-slate-700"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onInspectPillar("synergy");
+            }
+          }}
+          className="cursor-pointer rounded-lg border border-slate-800 bg-[#0b1019] p-4 text-left transition hover:border-slate-700"
         >
-          <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
-            Deckbuilding Score
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+              Deckbuilding Score
+            </p>
+            <MetricExplainer
+              explanation={METRIC_EXPLANATIONS.deckbuilding_score}
+              evidenceItems={analysis.active_lenses.map((l) => l.display_name)}
+            />
+          </div>
           <div className="mt-2 flex items-baseline gap-1">
             <span className="font-mono text-3xl font-bold text-sky-300">
               {analysis.deckbuilding_score.toFixed(1)}%
@@ -191,14 +245,20 @@ export function ScoreHeroBanner({ data, onInspectPillar }: ScoreHeroBannerProps)
               style={{ width: `${Math.min(100, Math.max(4, analysis.deckbuilding_score))}%` }}
             />
           </div>
-        </button>
+        </div>
 
         <div className="rounded-lg border border-slate-800 bg-[#0b1019] p-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
               Official WotC Bracket
             </p>
-            <span className="font-mono text-[10px] text-slate-500">Dec 2026</span>
+            <div className="flex items-center gap-1.5">
+              <span className="font-mono text-[10px] text-slate-500">Dec 2026</span>
+              <MetricExplainer
+                explanation={METRIC_EXPLANATIONS.official_bracket}
+                evidenceItems={analysis.official_bracket.game_changers.map((gc) => gc.name)}
+              />
+            </div>
           </div>
           <div className="mt-2 flex items-center gap-2">
             <span
@@ -217,9 +277,12 @@ export function ScoreHeroBanner({ data, onInspectPillar }: ScoreHeroBannerProps)
         </div>
 
         <div className="rounded-lg border border-slate-800 bg-[#0b1019] p-4">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
-            Effective Play Bracket
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+              Effective Play Bracket
+            </p>
+            <MetricExplainer explanation={METRIC_EXPLANATIONS.effective_bracket} />
+          </div>
           <div className="mt-2 flex items-center gap-2">
             <span
               className={`rounded-md border px-2.5 py-1 font-mono text-lg font-bold ${effStyle.badge}`}
@@ -259,16 +322,18 @@ export function ScoreHeroBanner({ data, onInspectPillar }: ScoreHeroBannerProps)
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <span className="text-[11px] text-slate-400">Game Changers:</span>
               {analysis.official_bracket.game_changers.map((gc) => (
-                <span
+                <button
                   key={gc.name}
-                  className={`rounded border px-2 py-0.5 text-[11px] ${
+                  type="button"
+                  onClick={() => onInspectCard?.(gc.name)}
+                  className={`rounded border px-2 py-0.5 text-[11px] transition hover:border-amber-400 ${
                     gc.is_permanent_fast_mana
                       ? "border-rose-500/40 bg-rose-500/10 text-rose-300"
                       : "border-slate-700 bg-slate-800/80 text-slate-200"
                   }`}
                 >
                   {gc.name}
-                </span>
+                </button>
               ))}
             </div>
           )}

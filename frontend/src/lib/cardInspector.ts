@@ -1,0 +1,154 @@
+import type {
+  BracketTrigger,
+  CardLensAdjustment,
+  CardScoreBreakdown,
+  ComboEntry,
+  DeckAnalyzeResponse,
+  GameChangerMatch,
+  ImprovementSuggestion,
+  ResolvedDeckCard,
+} from "../types/api";
+import { type CardIntelligenceSummary, getCardIntelligenceSummary } from "./intelligence";
+
+export interface CardComboMatch {
+  bucket: "2" | "3" | "4+" | "near";
+  entry: ComboEntry;
+}
+
+export interface CardInspectorData {
+  requestedName: string;
+  displayName: string;
+  card: ResolvedDeckCard | null;
+  breakdown: CardScoreBreakdown | null;
+  lensAdjustment: CardLensAdjustment | null;
+  intelligenceSummary: CardIntelligenceSummary;
+  combos: CardComboMatch[];
+  gameChanger: GameChangerMatch | null;
+  bracketTriggers: BracketTrigger[];
+  relatedImprovements: ImprovementSuggestion[];
+  /** Extension slot reserved for future Card Intelligence V3+ attributes. */
+  futureV3Metadata?: Record<string, unknown> | null;
+}
+
+function normalizeLookupName(name: string): string {
+  return name.trim().toLowerCase();
+}
+
+function cardNameVariants(
+  cardName: string,
+  frontFaceName?: string | null,
+  inputName?: string | null,
+): Set<string> {
+  const variants = new Set<string>();
+  for (const candidate of [cardName, frontFaceName, inputName]) {
+    if (!candidate) continue;
+    const lower = normalizeLookupName(candidate);
+    if (!lower) continue;
+    variants.add(lower);
+    if (lower.includes(" // ")) {
+      variants.add(lower.split(" // ")[0].trim());
+    }
+  }
+  return variants;
+}
+
+function matchesAnyVariant(candidate: string | null | undefined, variants: Set<string>): boolean {
+  if (!candidate) return false;
+  const lower = normalizeLookupName(candidate);
+  if (variants.has(lower)) return true;
+  if (lower.includes(" // ")) {
+    return variants.has(lower.split(" // ")[0].trim());
+  }
+  return false;
+}
+
+export function buildCardInspectorData(
+  data: DeckAnalyzeResponse,
+  requestedName: string,
+): CardInspectorData {
+  const allCards = [...data.commanders, ...data.mainboard];
+  const initialVariants = cardNameVariants(requestedName);
+
+  const card =
+    allCards.find((entry) =>
+      cardNameVariants(
+        entry.name ?? entry.input_name,
+        entry.front_face_name,
+        entry.input_name,
+      ).has(normalizeLookupName(requestedName)) ||
+      matchesAnyVariant(entry.name, initialVariants) ||
+      matchesAnyVariant(entry.front_face_name, initialVariants) ||
+      matchesAnyVariant(entry.input_name, initialVariants),
+    ) ?? null;
+
+  const displayName = card?.name ?? card?.input_name ?? requestedName;
+  const variants = cardNameVariants(
+    displayName,
+    card?.front_face_name,
+    card?.input_name ?? requestedName,
+  );
+
+  const breakdown =
+    data.analysis.card_breakdowns.find((item) => matchesAnyVariant(item.name, variants)) ?? null;
+
+  let lensAdjustment: CardLensAdjustment | null =
+    data.lens_evaluation.card_adjustments[displayName] ??
+    data.lens_evaluation.card_adjustments[requestedName] ??
+    null;
+  if (!lensAdjustment) {
+    for (const [key, value] of Object.entries(data.lens_evaluation.card_adjustments)) {
+      if (matchesAnyVariant(key, variants) || matchesAnyVariant(value.card_name, variants)) {
+        lensAdjustment = value;
+        break;
+      }
+    }
+  }
+
+  const intelligenceSummary = getCardIntelligenceSummary(
+    data.intelligence,
+    displayName,
+    card?.front_face_name,
+  );
+
+  const combos: CardComboMatch[] = [];
+  const buckets: Array<{ bucket: CardComboMatch["bucket"]; list: ComboEntry[] }> = [
+    { bucket: "2", list: data.combos.two_card_combos },
+    { bucket: "3", list: data.combos.three_card_combos },
+    { bucket: "4+", list: data.combos.four_plus_card_combos },
+    { bucket: "near", list: data.combos.near_combos },
+  ];
+  for (const { bucket, list } of buckets) {
+    for (const entry of list) {
+      if (entry.pieces.some((piece) => matchesAnyVariant(piece.name, variants))) {
+        combos.push({ bucket, entry });
+      }
+    }
+  }
+
+  const gameChanger =
+    data.analysis.official_bracket.game_changers.find((gc) =>
+      matchesAnyVariant(gc.name, variants),
+    ) ?? null;
+
+  const bracketTriggers = data.analysis.official_bracket.reasons.filter((reason) =>
+    reason.cards.some((cardInTrigger) => matchesAnyVariant(cardInTrigger, variants)),
+  );
+
+  const relatedImprovements = data.analysis.improvements.filter((imp) =>
+    imp.target_cards.some((target) => matchesAnyVariant(target, variants)),
+  );
+
+  return {
+    requestedName,
+    displayName,
+    card,
+    breakdown,
+    lensAdjustment,
+    intelligenceSummary,
+    combos,
+    gameChanger,
+    bracketTriggers,
+    relatedImprovements,
+    futureV3Metadata: null,
+  };
+}

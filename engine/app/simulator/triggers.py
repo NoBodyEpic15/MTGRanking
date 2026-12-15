@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from math import ceil
 
 from .base import Card
+from .land_entry import LandEntry, land_entry
 from .sequencing import Pilot, match_sources
 
 
@@ -20,6 +21,7 @@ class Effect:
 class Rules:
     kinds: frozenset[str]
     effects: tuple[Effect, ...] = ()
+    land: LandEntry | None = None
 
 
 @dataclass(frozen=True)
@@ -49,9 +51,22 @@ ENTRY = {
 }
 
 
-def compile_rules(name: str, type_line: str, text: str) -> Rules:
+PERMANENT_EVENTS = {
+    "whenever a land you control enters": "landfall",
+    "whenever a land enters the battlefield under your control": "landfall",
+    "whenever an enchantment you control enters": "enchantment_entry",
+    "whenever this enchantment or another enchantment you control enters": "enchantment_entry",
+    "whenever this creature or another enchantment you control enters": "self_or_enchantment",
+    "whenever an artifact you control enters": "artifact_entry",
+    "whenever another artifact you control enters": "other_artifact",
+}
+
+
+def compile_rules(name: str, type_line: str, text: str, *, extended=False) -> Rules:
     """Match complete simple clauses. Conditional, variable and target effects stay unknown."""
     types = set(type_line.lower().split("//")[0].split("—")[0].split())
+    if extended and "land" in types:
+        return Rules(frozenset(), land=land_entry(type_line, text))
     if not types or "land" in types:
         return Rules(frozenset())
     kinds = types | {"spell"}
@@ -65,6 +80,8 @@ def compile_rules(name: str, type_line: str, text: str) -> Rules:
     effects = []
     for line in lines:
         lower = line.strip().lower()
+        if extended:
+            lower = re.sub(r"^(?:landfall|constellation) — ", "", lower)
         if "instant_sorcery" in kinds:
             if len(lines) != 1:
                 continue
@@ -75,7 +92,9 @@ def compile_rules(name: str, type_line: str, text: str) -> Rules:
                 if action == "each opponent loses 1 life.":
                     effects.append(Effect("gain", "loss_each", 1, line))
                 continue
-            if prefix in ENTRY:
+            if extended and prefix in PERMANENT_EVENTS:
+                event = PERMANENT_EVENTS[prefix]
+            elif prefix in ENTRY:
                 event = "another" if "another" in prefix else "enter"
             elif prefix in CAST:
                 event = CAST[prefix]
@@ -83,10 +102,33 @@ def compile_rules(name: str, type_line: str, text: str) -> Rules:
                 event = "resolve"
             else:
                 continue
+        if extended and "instant_sorcery" not in kinds:
+            if action in (
+                "draw a card.",
+                "you may draw a card.",
+                "you gain 1 life and draw a card.",
+            ):
+                if action.startswith("you gain"):
+                    effects.append(Effect(event, "life", 1, line))
+                effects.append(Effect(event, "draw", 1, line))
+                continue
+            life = re.fullmatch(r"you (?:may )?gain (\d+) life\.", action)
+            if life:
+                effects.append(Effect(event, "life", int(life[1]), line))
+                continue
+            if event == "landfall" and action in {"add one mana of any color.", "add {c}{c}."}:
+                outcome = "colorless" if action == "add {c}{c}." else "any_color"
+                effects.append(Effect(event, outcome, 2 if outcome == "colorless" else 1, line))
+                continue
         token = TOKEN.fullmatch(action)
         if token and event not in {"enter", "another"}:
             n = {"a": 1, "an": 1, "two": 2, "three": 3, "four": 4}[token[1]]
-            effects.append(Effect(event, "tokens", n, line))
+            if extended and "artifact creature token" in action:
+                if event in {"artifact_entry", "other_artifact"}:
+                    continue
+                effects.append(Effect(event, "artifact_tokens", n, line))
+            elif not (extended and "enchantment creature token" in action):
+                effects.append(Effect(event, "tokens", n, line))
         elif event != "resolve":
             if action in ("draw a card.", "you may draw a card."):
                 effects.append(Effect(event, "draw", 1, line))
@@ -97,9 +139,9 @@ def compile_rules(name: str, type_line: str, text: str) -> Rules:
     return Rules(frozenset(kinds), tuple(effects))
 
 
-def deck_rules(entries):
+def deck_rules(entries, *, extended=False):
     return {
-        c.name: compile_rules(c.name, c.type_line, c.oracle_text)
+        c.name: compile_rules(c.name, c.type_line, c.oracle_text, extended=extended)
         for c in entries
         if c.resolved and c.name
     }
@@ -111,11 +153,21 @@ EMPTY = Rules(frozenset())
 def benefits(setup: Rules, follow: Rules) -> bool:
     """Can playing setup first cause an additional observed effect on follow?"""
     for effect in setup.effects:
+        if (
+            effect.event in {"enchantment_entry", "self_or_enchantment"}
+            and "enchantment" in follow.kinds
+        ):
+            return True
+        if effect.event in {"artifact_entry", "other_artifact"} and "artifact" in follow.kinds:
+            return True
         if effect.event in follow.kinds:
             return True
         if effect.event in {"enter", "another"} and (
             "creature" in follow.kinds
-            or any(e.event == "resolve" and e.outcome == "tokens" for e in follow.effects)
+            or any(
+                e.event == "resolve" and e.outcome in {"tokens", "artifact_tokens"}
+                for e in follow.effects
+            )
         ):
             return True
     return False
@@ -143,7 +195,10 @@ def reserve(pool, costs):
 
 
 def creates_on_cast(setup, follow):
-    return any(e.event in follow.kinds and e.outcome == "tokens" for e in setup.effects)
+    return any(
+        e.event in follow.kinds and e.outcome in {"tokens", "artifact_tokens"}
+        for e in setup.effects
+    )
 
 
 def sees_entry(rules):
@@ -219,6 +274,9 @@ class TriggerPilot(Pilot):
 
     def before_resolve(self, card, turn):
         self.plays.append((turn, card.name))
+        self.dispatch(card, turn)
+
+    def dispatch(self, card, turn):
         active = self.board + self.permanents
         rules = self.rules.get(card.name, EMPTY)
 
@@ -235,16 +293,36 @@ class TriggerPilot(Pilot):
                     for drain in self.rules.get(permanent.name, EMPTY).effects:
                         if drain.event == "gain":
                             fire(drain, (*path, permanent.name), times)
-            elif effect.outcome == "tokens":
+            elif effect.outcome in {"colorless", "any_color"}:
+                self.pool.extend(["C" if effect.outcome == "colorless" else "WUBRG"] * amount)
+            elif effect.outcome in {"tokens", "artifact_tokens"}:
                 self.tokens += amount
-                enters(path, amount)
+                enters(
+                    path,
+                    amount,
+                    {"creature", "artifact"}
+                    if effect.outcome == "artifact_tokens"
+                    else {"creature"},
+                )
 
-        def enters(path, count, entering=None):
+        def enters(path, count, kinds, entering=None):
             for source in active:
+                same = source is entering
                 for e in self.rules.get(source.name, EMPTY).effects:
-                    if e.event == "enter" or (e.event == "another" and source is not entering):
+                    if (
+                        (e.event == "enter" and "creature" in kinds)
+                        or (e.event == "another" and not same and "creature" in kinds)
+                        or (e.event == "artifact_entry" and "artifact" in kinds)
+                        or (e.event == "other_artifact" and not same and "artifact" in kinds)
+                        or (e.event == "enchantment_entry" and "enchantment" in kinds)
+                        or (e.event == "self_or_enchantment" and (same or "enchantment" in kinds))
+                        or (e.event == "landfall" and "land" in kinds)
+                    ):
                         fire(e, (*path, source.name), count)
 
+        if card.land:
+            enters((card.name,), 1, {"land"}, card)
+            return
         # Cast triggers precede the spell entering. Generated tokens are never cast.
         for source in active:
             for e in self.rules.get(source.name, EMPTY).effects:
@@ -252,11 +330,12 @@ class TriggerPilot(Pilot):
                     fire(e, (card.name, source.name))
         if card.creature:
             active.append(card)
-            enters((card.name,), 1, card)
         elif rules.effects and "instant_sorcery" not in rules.kinds:
             active.append(card)
             if card not in self.commanders:
                 self.permanents.append(card)
+        if "instant_sorcery" not in rules.kinds:
+            enters((card.name,), 1, rules.kinds, card)
         for e in rules.effects:
             if e.event == "resolve":
                 fire(e, (card.name,))

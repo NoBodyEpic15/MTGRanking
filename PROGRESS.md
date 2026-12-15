@@ -59,6 +59,18 @@ Every deck evaluation answers 3 distinct questions:
 
 ---
 
+## Two-turn land planning — Antigravity handoff
+
+- Draft on top of #26. Offline only. API, dashboard and power weights unchanged.
+- [Protocol and two paired runs](engine/benchmarks/HORIZON.md) across 142 precons.
+  Earlier commander casts (+3.46 and +3.55 percentage points by T4) largely
+  converge by T8. Interaction counts stay flat. Avoid a scoring bonus.
+- Regression checks from engine include `python -m pytest -q` and
+  `python -m benchmarks.calibrate --check`. Run Ruff from the repo root.
+- Next compare holding protection against spending out under identical
+  targeted removal, creature wipe and no-disruption starts. Track recovery
+  and tempo cost before using this pilot outside the lab.
+
 ## Sequencing lab — follow-up for Antigravity
 
 - [Study, commands and limitations](engine/benchmarks/TRIGGER_STUDY.md). New offline TriggerPilot records cast order, source paths and effect amounts. Optional lookahead reserves mana for up to three spells. Existing dashboard, ratings and API remain unchanged.

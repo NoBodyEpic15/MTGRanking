@@ -153,26 +153,64 @@ class Pilot:
     def before_resolve(self, card, turn):
         """Optional research hook after payment, before this spell enters the board."""
 
+    def land_tapped(self, card):
+        return card.tapped
+
+    def choose_land(self, t):
+        missing = set("".join(p for c in self.commanders for p in c.pips))
+        for source in self.pool:
+            if len(source) == 1:
+                missing.discard(source)
+        return max(
+            (c for c in self.hand if c.land),
+            key=lambda c: (
+                len(missing.intersection(c.source)),
+                not self.land_tapped(c),
+                len(c.source),
+            ),
+            default=None,
+        )
+
+    def after_land(self, land, t):
+        """Optional research hook for an actual land play."""
+
+    def cast(self, choice, t):
+        card, self.pool = choice
+        boss = card in self.commanders
+        if boss:
+            self.first = self.first or t
+            if self.casts[card.name]:
+                self.recast = self.recast or t
+            self.casts[card.name] += 1
+        else:
+            self.hand.remove(card)
+        self.before_resolve(card, t)
+        if card.creature or boss:
+            self.board.append(card)
+        elif card.ramp:
+            self.sources.extend([card.source or "C"] * card.ramp)
+        if card.payoff:
+            self.payoff = self.payoff or t
+        if card.draw:
+            self.draw(card.draw)
+            self.drawn += card.draw
+        if card.tutor:
+            self.fetch(card.tutor)
+
     def turn(self, t):
         self.ready = self.board.copy()
         self.draw()
         self.pool = self.sources.copy()
         for c in self.board:
             self.pool.extend([c.source or "C"] * c.ramp)
-        missing = set("".join(p for c in self.commanders for p in c.pips))
-        for source in self.pool:
-            if len(source) == 1:
-                missing.discard(source)
-        land = max(
-            (c for c in self.hand if c.land),
-            key=lambda c: (len(missing.intersection(c.source)), not c.tapped, len(c.source)),
-            default=None,
-        )
+        land = self.choose_land(t)
         if land:
+            tapped = self.land_tapped(land)
             self.hand.remove(land)
             self.sources.append(land.source or "?")
-            if not land.tapped:
+            if not tapped:
                 self.pool.append(self.sources[-1])
+            self.after_land(land, t)
         self.pool.sort(key=len)
         mana = len(self.pool)
         while self.life > 0:
@@ -189,27 +227,7 @@ class Pilot:
             choice = self.choose(sorted(candidates, key=lambda x: x[:2], reverse=True))
             if choice is None:
                 break
-            card, self.pool = choice
-            boss = card in self.commanders
-            if boss:
-                self.first = self.first or t
-                if self.casts[card.name]:
-                    self.recast = self.recast or t
-                self.casts[card.name] += 1
-            else:
-                self.hand.remove(card)
-            self.before_resolve(card, t)
-            if card.creature or boss:
-                self.board.append(card)
-            elif card.ramp:
-                self.sources.extend([card.source or "C"] * card.ramp)
-            if card.payoff:
-                self.payoff = self.payoff or t
-            if card.draw:
-                self.draw(card.draw)
-                self.drawn += card.draw
-            if card.tutor:
-                self.fetch(card.tutor)
+            self.cast(choice, t)
         return mana
 
 

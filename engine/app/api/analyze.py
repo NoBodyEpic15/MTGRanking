@@ -41,6 +41,7 @@ from app.lenses import (
     detect_commander_lenses,
     evaluate_deck_with_lenses,
 )
+from app.simulator import BaseSimulator, Config, GoldfishSimulator, from_resolved
 
 logger = logging.getLogger("mtgranking.analyze")
 
@@ -87,7 +88,7 @@ class SimulationTurnPoint(BaseModel):
 
 
 class SimulationReportPayload(BaseModel):
-    """Forward-compatible simulation contract for Track B GoldfishSimulator."""
+    """Goldfish simulation contract aligned 1:1 with `SimulationReport.payload()`."""
 
     iterations: int = Field(default=1000, ge=1)
     avg_mana_t2: float = 0.0
@@ -102,6 +103,15 @@ class SimulationReportPayload(BaseModel):
     avg_combo_assembly_turn: float | None = None
     color_hit_rate_t3: float | None = None
     mana_by_turn: list[SimulationTurnPoint] = Field(default_factory=list)
+
+
+class AnalyzeSimulationPayload(SimulationReportPayload):
+    """API response simulation payload extending `SimulationReport.payload()` with reach rates."""
+
+    turns: int = Field(default=10, ge=1)
+    seed: int | None = None
+    commander_cast_rate: float | None = Field(default=None, ge=0.0, le=1.0)
+    lens_payoff_rate: float | None = Field(default=None, ge=0.0, le=1.0)
 
 
 class DeckAnalyzeRequest(BaseModel):
@@ -143,7 +153,8 @@ class DeckAnalyzeResponse(BaseModel):
     combo_warning: str | None = None
     lens_evaluation: DeckLensEvaluation
     analysis: DeckAnalysisReport
-    simulation: SimulationReportPayload | None = None
+    simulation: AnalyzeSimulationPayload | None = None
+    simulation_warning: str | None = None
 
 
 def get_analyze_card_catalog() -> Iterator[CardCatalog]:
@@ -172,6 +183,11 @@ def get_analyze_spellbook_client() -> Iterator[CommanderSpellbookClient]:
     yield CommanderSpellbookClient()
 
 
+def get_analyze_simulator() -> Iterator[BaseSimulator]:
+    """Provide a decoupled BaseSimulator implementation (v1: GoldfishSimulator)."""
+    yield GoldfishSimulator()
+
+
 @router.post(
     "/analyze",
     response_model=DeckAnalyzeResponse,
@@ -188,6 +204,7 @@ def analyze_deck_endpoint(
     spellbook_client: CommanderSpellbookClient = Depends(  # noqa: B008
         get_analyze_spellbook_client
     ),
+    simulator: BaseSimulator = Depends(get_analyze_simulator),  # noqa: B008
 ) -> DeckAnalyzeResponse:
     """Import, validate, check combos, run Commander Lenses, and analyze a deck."""
     resolved_source_type: Literal["text", "archidekt", "moxfield", "sample"]
@@ -294,6 +311,28 @@ def analyze_deck_endpoint(
         deck_name=parsed.deck_name,
     )
 
+    simulation_payload: AnalyzeSimulationPayload | None = None
+    simulation_warning: str | None = None
+    sim_config = Config()
+    try:
+        sim_deck = from_resolved(commanders, mainboard, lens_evaluation)
+        sim_report = simulator.simulate(sim_deck, sim_config)
+        base_payload = SimulationReportPayload(**sim_report.payload())
+        simulation_payload = AnalyzeSimulationPayload(
+            **{
+                "turns": len(sim_report.mana_by_turn),
+                "seed": sim_config.seed,
+                "commander_cast_rate": sim_report.commander_cast_rate,
+                "lens_payoff_rate": sim_report.lens_payoff_rate,
+                **base_payload.model_dump(),
+            }
+        )
+    except ValueError as exc:
+        logger.info("Skipping goldfish simulation for /analyze: %s", exc)
+        simulation_warning = (
+            f"Goldfish simulation unavailable ({exc}). Showing static analysis only."
+        )
+
     return DeckAnalyzeResponse(
         source_type=resolved_source_type,
         sample_deck_id=sample_id,
@@ -309,5 +348,6 @@ def analyze_deck_endpoint(
         combo_warning=combo_warning,
         lens_evaluation=lens_evaluation,
         analysis=analysis,
-        simulation=None,
+        simulation=simulation_payload,
+        simulation_warning=simulation_warning,
     )

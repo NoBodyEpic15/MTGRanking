@@ -195,6 +195,7 @@ export default function App() {
               untappedLandRatio={analysisData.analysis.untapped_land_ratio}
               totalLands={analysisData.analysis.total_lands}
               simulation={analysisData.simulation}
+              simulationWarning={analysisData.simulation_warning}
               onSelectPillar={(key) => handleInspectPillar(key)}
             />
 

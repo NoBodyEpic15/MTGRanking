@@ -20,13 +20,24 @@ interface ScoreHeroBannerProps {
 export function ScoreHeroBanner({ data, onInspectPillar }: ScoreHeroBannerProps) {
   const [warningsExpanded, setWarningsExpanded] = useState(false);
 
-  const { analysis, legality, commanders, deck_name, combo_warning } = data;
+  const {
+    analysis,
+    legality,
+    commanders,
+    deck_name,
+    combo_warning,
+    simulation,
+    simulation_warning,
+  } = data;
   const offStyle = getBracketColors(analysis.official_bracket.official_bracket);
   const effStyle = getBracketColors(analysis.effective_bracket);
   const { mismatch_alert } = analysis;
 
   const issueCount =
-    legality.errors.length + legality.warnings.length + (combo_warning ? 1 : 0);
+    legality.errors.length +
+    legality.warnings.length +
+    (combo_warning ? 1 : 0) +
+    (simulation_warning ? 1 : 0);
 
   const mismatchClasses =
     mismatch_alert.direction === "aligned"
@@ -85,6 +96,17 @@ export function ScoreHeroBanner({ data, onInspectPillar }: ScoreHeroBannerProps)
               >
                 {legality.total_cards} Cards · {legality.is_legal ? "Legal" : "Draft / Warnings"}
               </span>
+              <span
+                className={`rounded border px-2 py-0.5 font-mono text-[10px] font-medium ${
+                  simulation
+                    ? "border-sky-500/35 bg-sky-500/10 text-sky-300"
+                    : "border-amber-500/40 bg-amber-500/12 text-amber-300"
+                }`}
+              >
+                {simulation
+                  ? `Goldfish: ${simulation.iterations.toLocaleString()} runs (Sidecar)`
+                  : "Static Analysis Only"}
+              </span>
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
               <span>
@@ -130,9 +152,12 @@ export function ScoreHeroBanner({ data, onInspectPillar }: ScoreHeroBannerProps)
           onClick={() => onInspectPillar("effective_speed")}
           className="rounded-lg border border-slate-800 bg-[#0b1019] p-4 text-left transition hover:border-slate-700"
         >
-          <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
-            Absolute Power Rating
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+              Absolute Power Rating
+            </p>
+            <span className="font-mono text-[10px] text-slate-500">Static reference</span>
+          </div>
           <div className="mt-2 flex items-baseline gap-1.5">
             <span className="font-mono text-3xl font-bold text-white">
               {analysis.power_rating.toFixed(2)}
@@ -262,6 +287,19 @@ export function ScoreHeroBanner({ data, onInspectPillar }: ScoreHeroBannerProps)
         </div>
       </div>
 
+      {!simulation && (
+        <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+          <div>
+            <span className="font-semibold">Static Analysis Only: </span>
+            <span>
+              {simulation_warning ??
+                "Goldfish simulation did not run for this deck; simulation metrics are Unknown and scores reflect static analysis only."}
+            </span>
+          </div>
+        </div>
+      )}
+
       {issueCount > 0 && (
         <div className="mt-3 rounded-lg border border-slate-800 bg-[#0b1019]">
           <button
@@ -287,6 +325,12 @@ export function ScoreHeroBanner({ data, onInspectPillar }: ScoreHeroBannerProps)
 
           {warningsExpanded && (
             <div className="space-y-1.5 border-t border-slate-800 px-4 py-3 text-xs">
+              {simulation_warning && (
+                <div className="flex items-start gap-2 text-amber-300">
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>{simulation_warning}</span>
+                </div>
+              )}
               {combo_warning && (
                 <div className="flex items-start gap-2 text-amber-300">
                   <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />

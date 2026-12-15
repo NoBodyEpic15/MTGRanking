@@ -166,12 +166,62 @@ class InMemoryCardCatalog:
         return best_card, best_score
 
 
+def for_deck(catalog: CardCatalog, entries: Sequence[RawDeckEntry]) -> CardCatalog:
+    """Optionally prepare one deck without changing long-lived catalog state."""
+    prepare = getattr(catalog, "for_deck", None)
+    return prepare(entries) if callable(prepare) else catalog
+
+
+class _DeckCatalog(InMemoryCardCatalog):
+    """Snapshot for exact matches. Partial and fuzzy searches need the full catalog."""
+
+    def __init__(self, cards: Sequence[CardRecord], source: CardCatalog) -> None:
+        super().__init__(cards)
+        self._source = source
+
+    def find_by_oracle_id(self, oracle_id: str) -> CardRecord | None:
+        try:
+            return super().find_by_oracle_id(str(uuid.UUID(oracle_id)))
+        except (ValueError, TypeError):
+            return None
+
+    def find_by_front_face(self, front_face_normalized: str) -> CardRecord | None:
+        return self._source.find_by_front_face(front_face_normalized)
+
+    def find_by_trigram(
+        self, query: str, threshold: float = 0.45
+    ) -> tuple[CardRecord, float] | None:
+        return self._source.find_by_trigram(query, threshold=threshold)
+
+
 class PostgresCardCatalog:
     """PostgreSQL `cards` lookup client with pg_trgm typo fallback."""
 
     def __init__(self, database_url: str) -> None:
         self.database_url = database_url
         self._conn: psycopg.Connection[Any] | None = None
+
+    def for_deck(self, entries: Sequence[RawDeckEntry]) -> CardCatalog:
+        names = {normalize_card_name(_clean_lookup_name(e.name)) for e in entries}
+        names.discard("")
+        ids = set()
+        for entry in entries:
+            if entry.oracle_id_hint:
+                try:
+                    ids.add(uuid.UUID(entry.oracle_id_hint))
+                except ValueError:
+                    continue
+        if not names and not ids:
+            return self
+        sql = f"""
+        SELECT {_CARD_SELECT_COLUMNS}
+        FROM cards
+        WHERE name_normalized = ANY(%s::text[]) OR oracle_id = ANY(%s::uuid[])
+        ORDER BY edhrec_rank ASC NULLS LAST, cards.oracle_id;
+        """
+        with self._get_conn().cursor() as cur:
+            cur.execute(sql, (sorted(names), sorted(ids)))
+            return _DeckCatalog([_card_record_from_row(row) for row in cur], self)
 
     def _get_conn(self) -> psycopg.Connection[Any]:
         if self._conn is None or self._conn.closed:
@@ -206,7 +256,7 @@ class PostgresCardCatalog:
         SELECT {_CARD_SELECT_COLUMNS}
         FROM cards
         WHERE name_normalized = %s
-        ORDER BY edhrec_rank ASC NULLS LAST
+        ORDER BY edhrec_rank ASC NULLS LAST, cards.oracle_id
         LIMIT 1;
         """
         with self._get_conn().cursor() as cur:
@@ -427,17 +477,20 @@ class CardResolver:
         parsed: ParsedDeck,
         commander_overrides: Sequence[str] | None = None,
     ) -> tuple[list[ResolvedDeckCard], list[ResolvedDeckCard], list[str], list[ImportIssue]]:
+        entries = [*parsed.commanders, *parsed.mainboard]
+        entries.extend(RawDeckEntry(name=name) for name in commander_overrides or ())
+        resolver = CardResolver(for_deck(self.catalog, entries), self.trigram_threshold)
         warnings: list[ImportIssue] = list(parsed.parse_warnings)
 
         commanders_raw: list[ResolvedDeckCard] = []
         for entry in parsed.commanders:
-            resolved, entry_warnings = self.resolve_entry(entry, section="commander")
+            resolved, entry_warnings = resolver.resolve_entry(entry, section="commander")
             commanders_raw.append(resolved)
             warnings.extend(entry_warnings)
 
         mainboard_raw: list[ResolvedDeckCard] = []
         for entry in parsed.mainboard:
-            resolved, entry_warnings = self.resolve_entry(entry, section="mainboard")
+            resolved, entry_warnings = resolver.resolve_entry(entry, section="mainboard")
             mainboard_raw.append(resolved)
             warnings.extend(entry_warnings)
 
@@ -470,7 +523,7 @@ class CardResolver:
                 mainboard = updated_main
 
                 if not moved:
-                    resolved_cmd, cmd_warnings = self.resolve_entry(
+                    resolved_cmd, cmd_warnings = resolver.resolve_entry(
                         RawDeckEntry(name=cleaned_override, quantity=1, section="commander"),
                         section="commander",
                     )

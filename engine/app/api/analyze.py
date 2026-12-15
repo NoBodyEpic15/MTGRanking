@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from typing import Literal
 
 import httpx
@@ -34,6 +34,7 @@ from app.importers.resolver import (
     CardCatalog,
     CardResolver,
     PostgresCardCatalog,
+    for_deck,
 )
 from app.importers.text_parser import parse_decklist_text
 from app.importers.validator import validate_commander_deck
@@ -55,6 +56,9 @@ class CompositeCardCatalog:
     def __init__(self, primary: CardCatalog, fallback: CardCatalog) -> None:
         self._primary = primary
         self._fallback = fallback
+
+    def for_deck(self, entries: Sequence[RawDeckEntry]) -> CompositeCardCatalog:
+        return CompositeCardCatalog(for_deck(self._primary, entries), self._fallback)
 
     def find_by_oracle_id(self, oracle_id: str) -> CardRecord | None:
         return self._primary.find_by_oracle_id(oracle_id) or self._fallback.find_by_oracle_id(

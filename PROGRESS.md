@@ -65,6 +65,12 @@ Every deck evaluation answers 3 distinct questions:
 - Power uses the reported six weights. Exact combo credit depends on outcome and shared pieces. A missing payoff role yields unknown coverage.
 - [V2 study](engine/benchmarks/V2.md) covers the optional sequenced engine, 133 accepted public precons and a four-seat pressure test. [Historical findings](engine/benchmarks/RESEARCH.md) predate the formula change.
 
+## 2026-12-15 — Oracle catalog request batching
+
+- Both deck import and analysis now batch exact PostgreSQL names and Oracle IDs in one query per nonempty deck. The request snapshot is discarded afterwards. Front-face and fuzzy fallbacks still query the full catalog.
+- A 100-entry test checks the query count with a cursor double. PostgreSQL CI checks match parity. No production latency measurements yet.
+- Keep bulk Oracle files outside Git. Use the existing local-file sync for reproducible imports and include matching Oracle tags when comparing with production.
+
 ## Open Issues & Safe Parallel Tasks
 
 1. Check Spacecraft and Vehicle subtype validation against current commander rules. Review excluded reference lists.

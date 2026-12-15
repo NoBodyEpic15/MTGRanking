@@ -18,6 +18,7 @@ from app.importers.models import (
     CardRecord,
     DeckImportError,
     MoxfieldBlockedError,
+    ParsedDeck,
     RawDeckEntry,
     ResolvedDeckCard,
 )
@@ -748,3 +749,61 @@ def test_postgres_card_catalog_exact_dfc_and_trigram() -> None:
         assert typo.match_method == "trigram"
         assert typo.name == "Sol Ring"
         assert any(w.code == "FUZZY_MATCH" for w in typo_warns)
+
+        deck = ParsedDeck(
+            source_type="text",
+            mainboard=[
+                RawDeckEntry(name="Sol Ring"),
+                RawDeckEntry(name="Delver of Secrets"),
+                RawDeckEntry(name="Sol Rng"),
+            ],
+        )
+        prepared = catalog.for_deck(deck.mainboard)
+        for entry in deck.mainboard:
+            assert CardResolver(prepared).resolve_entry(
+                entry, section="mainboard"
+            ) == resolver.resolve_entry(entry, section="mainboard")
+        hinted = RawDeckEntry(name="Other", oracle_id_hint=sol.oracle_id.upper())
+        assert CardResolver(catalog.for_deck([hinted])).resolve_entry(
+            hinted, section="mainboard"
+        ) == resolver.resolve_entry(hinted, section="mainboard")
+
+
+def test_exact_deck_resolution_batches_once_per_request(monkeypatch):
+    from unittest.mock import MagicMock
+    from uuid import UUID
+
+    from app.api.analyze import CompositeCardCatalog
+
+    db = PostgresCardCatalog("test")
+    cursor = MagicMock()
+    conn = MagicMock()
+    conn.cursor.return_value.__enter__.return_value = cursor
+    monkeypatch.setattr(db, "_get_conn", lambda: conn)
+    rows = [
+        (str(UUID(int=i)), f"Card {i}", f"card {i}", None, "normal", None, 1, "Artifact",
+         "Original", [], [], [], {}, i, {}, {}, [], [])
+        for i in range(1, 101)
+    ]
+    cursor.__iter__.return_value = rows
+    deck = ParsedDeck(
+        source_type="text",
+        commanders=[RawDeckEntry(name="Commander alias", oracle_id_hint=rows[0][0])],
+        mainboard=[RawDeckEntry(name=f"Card {i}") for i in range(2, 101)],
+    )
+    deck.mainboard[0].oracle_id_hint = "bad-id"
+    resolver = CardResolver(CompositeCardCatalog(db, _sample_catalog()))
+    commanders, main, missing, _ = resolver.resolve_deck(deck)
+    assert not missing and commanders[0].match_method == "oracle_id"
+    assert len(main) == 99 and main[0].match_method == "exact_name"
+    assert main[0].oracle_text == "Original"
+    assert cursor.execute.call_count == 1
+    names, ids = cursor.execute.call_args.args[1]
+    assert len(names) == 100 and ids == [UUID(int=1)]
+
+    # A new deck gets fresh rows, and the sample fallback can still fill missing names.
+    cursor.__iter__.return_value = []
+    second = ParsedDeck(source_type="text", mainboard=[RawDeckEntry(name="Sol Ring")])
+    _, cards, missing, _ = resolver.resolve_deck(second)
+    assert not missing and cards[0].name == "Sol Ring"
+    assert cursor.execute.call_count == 2

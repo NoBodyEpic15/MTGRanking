@@ -59,6 +59,18 @@ Every deck evaluation answers 3 distinct questions:
 
 ---
 
+## Session paused 2026-12-16 — resume here
+
+- Work saved in draft [#27](https://github.com/NoBodyEpic15/MTGRanking/pull/27)
+  on `feat/two-turn-mana-and-entry-events`, based on #26. Implementation
+  commit `70623a51`. No merge performed. Wait for joint review.
+- Local checks passed. Branch tests 131 passed, 3 skipped. Temporary combined
+  workspace 170 passed, 3 skipped. Ruff and calibration passed. The previous
+  trigger study reproduced byte for byte. GitHub CI was still running when
+  work stopped. Check the latest head and any new Antigravity changes first.
+- Resume with the protection experiment below. No implementation started
+  for that experiment. Keep the timing results experimental.
+
 ## Two-turn land planning — Antigravity handoff
 
 - Draft on top of #26. Offline only. API, dashboard and power weights unchanged.

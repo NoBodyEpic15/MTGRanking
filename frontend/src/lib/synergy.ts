@@ -8,7 +8,7 @@ import {
   type IntelligenceLink,
   formatChannelLabel,
   getChannelArchetype,
-} from "./intelligence";
+} from "./intelligence.ts";
 
 export interface SynergyNodeSummary {
   name: string;

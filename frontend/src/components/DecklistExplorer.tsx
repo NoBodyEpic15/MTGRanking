@@ -1,5 +1,5 @@
 import { Grid2X2, List, RefreshCw, Search } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import {
   type DeckRoleGroupKey,
@@ -43,60 +43,80 @@ export function DecklistExplorer({
   const [flippedCards, setFlippedCards] = useState<Record<string, boolean>>({});
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
 
-  const breakdownByKey = new Map<string, CardScoreBreakdown>();
-  for (const b of cardBreakdowns) {
-    breakdownByKey.set(`${b.section}:${b.name.toLowerCase()}`, b);
-    breakdownByKey.set(b.name.toLowerCase(), b);
-  }
+  const breakdownByKey = useMemo(() => {
+    const map = new Map<string, CardScoreBreakdown>();
+    for (const b of cardBreakdowns) {
+      map.set(`${b.section}:${b.name.toLowerCase()}`, b);
+      map.set(b.name.toLowerCase(), b);
+    }
+    return map;
+  }, [cardBreakdowns]);
 
-  const comboNameSet = new Set(comboCardNames.map((n) => n.toLowerCase()));
-  const allCards = [...commanders, ...mainboard];
+  const comboNameSet = useMemo(
+    () => new Set(comboCardNames.map((n) => n.toLowerCase())),
+    [comboCardNames],
+  );
+
+  const allCards = useMemo(() => [...commanders, ...mainboard], [commanders, mainboard]);
 
   function cardKey(card: ResolvedDeckCard): string {
     return `${card.section}:${(card.name ?? card.input_name).toLowerCase()}`;
   }
 
-  function isComboCard(card: ResolvedDeckCard): boolean {
-    if (card.section === "commander") return false;
-    const cname = (card.name ?? card.input_name).toLowerCase();
-    const front = card.front_face_name?.toLowerCase();
-    return comboNameSet.has(cname) || (front ? comboNameSet.has(front) : false);
-  }
+  const isComboCard = useCallback(
+    (card: ResolvedDeckCard): boolean => {
+      if (card.section === "commander") return false;
+      const cname = (card.name ?? card.input_name).toLowerCase();
+      const front = card.front_face_name?.toLowerCase();
+      return comboNameSet.has(cname) || (front ? comboNameSet.has(front) : false);
+    },
+    [comboNameSet],
+  );
 
-  function getBreakdown(card: ResolvedDeckCard): CardScoreBreakdown | undefined {
-    const cname = (card.name ?? card.input_name).toLowerCase();
-    return breakdownByKey.get(`${card.section}:${cname}`) ?? breakdownByKey.get(cname);
-  }
+  const getBreakdown = useCallback(
+    (card: ResolvedDeckCard): CardScoreBreakdown | undefined => {
+      const cname = (card.name ?? card.input_name).toLowerCase();
+      return breakdownByKey.get(`${card.section}:${cname}`) ?? breakdownByKey.get(cname);
+    },
+    [breakdownByKey],
+  );
 
   function toggleFlip(key: string) {
     setFlippedCards((prev) => ({ ...prev, [key]: !prev[key] }));
   }
 
   const qLower = searchQuery.trim().toLowerCase();
-  const filteredCards = allCards.filter((card) => {
-    const bd = getBreakdown(card);
-    if (filterMode === "anti_synergy" && bd?.lens_role !== "anti_synergy") return false;
-    if (
-      filterMode === "synergy" &&
-      !(bd && ["enabler", "payoff", "multiplier"].includes(bd.lens_role))
-    ) {
-      return false;
+  const filteredCards = useMemo(
+    () =>
+      allCards.filter((card) => {
+        const bd = getBreakdown(card);
+        if (filterMode === "anti_synergy" && bd?.lens_role !== "anti_synergy") return false;
+        if (
+          filterMode === "synergy" &&
+          !(bd && ["enabler", "payoff", "multiplier"].includes(bd.lens_role))
+        ) {
+          return false;
+        }
+        if (filterMode === "dfc" && !hasDoubleFacedImages(card)) return false;
+
+        if (!qLower) return true;
+        const displayName = (card.name ?? card.input_name).toLowerCase();
+        const typeLine = card.type_line.toLowerCase();
+        const tags = card.oracle_tags.join(" ").toLowerCase();
+        return displayName.includes(qLower) || typeLine.includes(qLower) || tags.includes(qLower);
+      }),
+    [allCards, filterMode, getBreakdown, qLower],
+  );
+
+  const groupedCards = useMemo(() => {
+    const groups = new Map<DeckRoleGroupKey, ResolvedDeckCard[]>();
+    for (const g of ROLE_GROUP_ORDER) groups.set(g, []);
+    for (const card of filteredCards) {
+      const group = classifyDecklistGroup(card, getBreakdown(card), isComboCard(card));
+      groups.get(group)?.push(card);
     }
-    if (filterMode === "dfc" && !hasDoubleFacedImages(card)) return false;
-
-    if (!qLower) return true;
-    const displayName = (card.name ?? card.input_name).toLowerCase();
-    const typeLine = card.type_line.toLowerCase();
-    const tags = card.oracle_tags.join(" ").toLowerCase();
-    return displayName.includes(qLower) || typeLine.includes(qLower) || tags.includes(qLower);
-  });
-
-  const groupedCards = new Map<DeckRoleGroupKey, ResolvedDeckCard[]>();
-  for (const g of ROLE_GROUP_ORDER) groupedCards.set(g, []);
-  for (const card of filteredCards) {
-    const group = classifyDecklistGroup(card, getBreakdown(card), isComboCard(card));
-    groupedCards.get(group)?.push(card);
-  }
+    return groups;
+  }, [filteredCards, getBreakdown, isComboCard]);
 
   const hoveredCard = hoveredKey
     ? allCards.find((c) => cardKey(c) === hoveredKey) ?? null

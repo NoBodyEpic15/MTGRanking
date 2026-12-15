@@ -89,6 +89,11 @@ Every deck evaluation answers 3 distinct questions:
 - Added [`AnalysisExplainabilityPanel`](frontend/src/components/AnalysisExplainabilityPanel.tsx) (observed strengths, vulnerabilities, resolution/intelligence/combo/simulation coverage & limits) and [`StrategyIntelligenceCard`](frontend/src/components/StrategyIntelligenceCard.tsx) surfacing `DeckAnalyzeResponse.intelligence` commander-anchored themes separately from secondary candidates with expandable Oracle link evidence and truncation/skipped indicators.
 - Built [`CardInspectorDrawer`](frontend/src/components/CardInspectorDrawer.tsx) + pure [`cardInspector`](frontend/src/lib/cardInspector.ts) / [`intelligence`](frontend/src/lib/intelligence.ts) helpers and wired clickable card inspection across hero commanders, Game Changers, anti-synergy flags, strategy chips, combo pieces, advisor targets, Math Drawer rows, and `DecklistExplorer`.
 
+## 2026-12-15 — R3 complete link query
+
+- Added POST /api/v1/intelligence/links, exact per-theme preview counts and TypeScript contracts. [Usage](engine/benchmarks/INTELLIGENCE.md#r3-link-query) includes chaining and pagination semantics.
+- Antigravity can connect SynergyExplorer to the new endpoint for truncated decks. Existing analysis still returns 120 links at most. Scores are unchanged.
+
 ## 2026-12-15 — Interactive Synergy Explorer (`feat/interactive-synergy-explorer`)
 
 - Built [`SynergyExplorer`](frontend/src/components/SynergyExplorer.tsx), [`SynergyGraphCanvas`](frontend/src/components/SynergyGraphCanvas.tsx), and pure indexer [`synergy`](frontend/src/lib/synergy.ts) operating strictly on `DeckAnalyzeResponse.intelligence` without computing synthetic synergy scores.

@@ -85,3 +85,39 @@ the provider and recipient evidence by name, direction and channel. Indicate
 truncated links and skipped cards. Hide the panel for older responses. Show
 an empty result as insufficient evidence. Keep these experimental signals
 separate from the power rating.
+
+## R3 link query
+
+POST /api/v1/intelligence/links with the canonical names in the current
+analysis profiles, partitioned by commander. Omit unresolved names.
+Use the full double-faced card name. This route uses the current catalog
+and rules, so it cannot reconstruct a historical analysis exactly.
+
+```json
+{
+  "commanders": [],
+  "mainboard": ["Sol Ring", "Arcane Signet"],
+  "card_name": "Sol Ring",
+  "offset": 0,
+  "limit": 200
+}
+```
+
+The example illustrates an empty match. An optional archetype accepts a family
+key such as counters. The API filters before slicing. Offset defaults to zero,
+limit to 200 and the maximum is 500. Increase offset by the page length until
+total_matching_links is reached. Use the same input for each page. Unknown
+names and out-of-deck focus cards return HTTP 422. No simulation or external
+combo lookup runs here.
+
+The original edge_count counts distinct directed name pairs. The new
+untruncated_edge_count counts channel-specific links and truncated_link_count
+counts those omitted from the 120-link preview for that family. Unclassified
+links can exist outside the published themes.
+
+Each two_hop_chains entry is a directed triple of distinct names with one edge
+on this page. The other edge can be outside the page or focus filter. Both
+respect the archetype filter. Deduplicate triples across pages. At most 200
+are returned per page with chains_truncated indicating overflow. They describe
+potential relationships only. Fetch both links for channel evidence before
+showing an explanation. The endpoint does not establish a playable combo.

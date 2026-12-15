@@ -473,6 +473,22 @@ export interface IntelligenceStrategy {
   truncated_link_count?: number;
 }
 
+export interface IntelligenceLinkQueryRequest {
+  commanders: string[];
+  mainboard: string[];
+  card_name?: string | null;
+  archetype?: string | null;
+  offset?: number;
+  limit?: number;
+}
+
+export interface IntelligenceLinkQueryResponse {
+  total_matching_links: number;
+  links: DeckIntelligence["links"];
+  two_hop_chains: [string, string, string][];
+  chains_truncated: boolean;
+}
+
 export interface DeckIntelligence {
   profiles: IntelligenceProfile[];
   strategies: IntelligenceStrategy[];

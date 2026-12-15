@@ -34,6 +34,7 @@ import {
 } from "../lib/deckCompare";
 import { type DeckSnapshot, deriveDefaultDeckName } from "../lib/historyStorage";
 import { formatArchetypeLabel } from "../lib/intelligence";
+import { formatEventCheckpointRange, formatSimRate } from "../lib/simulation";
 import type { DeckAnalyzeResponse, PillarKey, SampleDeckSummary } from "../types/api";
 
 interface DeckComparisonViewProps {
@@ -132,7 +133,8 @@ function ComparisonSlotPicker({
       const { data } = await analyzeDeckCached({ sample_deck_id: sampleId });
       onSelectSide({
         label: sampleMeta?.title ?? deriveDefaultDeckName(data),
-        engineVersion: currentEngineVersion,
+        engineVersion: data.engine_version ?? currentEngineVersion,
+        formulaVersion: data.formula_version ?? null,
         data,
       });
     } catch (err) {
@@ -160,7 +162,8 @@ function ComparisonSlotPicker({
       );
       onSelectSide({
         label: customLabel.trim() || deriveDefaultDeckName(data),
-        engineVersion: currentEngineVersion,
+        engineVersion: data.engine_version ?? currentEngineVersion,
+        formulaVersion: data.formula_version ?? null,
         data,
       });
       setPasteOpen(false);
@@ -198,6 +201,7 @@ function ComparisonSlotPicker({
                 "No commander"}{" "}
               · #{side.data.deck_hash.slice(0, 8)} ·{" "}
               {side.engineVersion ? `Engine v${side.engineVersion}` : "Engine unknown"}
+              {side.formulaVersion ? ` · Formula ${side.formulaVersion}` : ""}
             </p>
           )}
         </div>
@@ -213,7 +217,8 @@ function ComparisonSlotPicker({
             onClick={() =>
               onSelectSide({
                 label: activeDeckLabel || deriveDefaultDeckName(activeDeck),
-                engineVersion: currentEngineVersion,
+                engineVersion: activeDeck.engine_version ?? currentEngineVersion,
+                formulaVersion: activeDeck.formula_version ?? null,
                 data: activeDeck,
               })
             }
@@ -234,7 +239,8 @@ function ComparisonSlotPicker({
               if (!snap) return;
               onSelectSide({
                 label: `${snap.deckName} (${snap.versionName})`,
-                engineVersion: snap.engineVersion,
+                engineVersion: snap.engineVersion ?? snap.response.engine_version ?? null,
+                formulaVersion: snap.formulaVersion ?? snap.response.formula_version ?? null,
                 data: snap.response,
               });
             }}
@@ -329,14 +335,17 @@ export function DeckComparisonView({
     if (activeDeck) {
       return {
         label: activeDeckLabel || deriveDefaultDeckName(activeDeck),
-        engineVersion: currentEngineVersion,
+        engineVersion: activeDeck.engine_version ?? currentEngineVersion,
+        formulaVersion: activeDeck.formula_version ?? null,
         data: activeDeck,
       };
     }
     if (snapshots.length >= 2) {
       return {
         label: `${snapshots[1].deckName} (${snapshots[1].versionName})`,
-        engineVersion: snapshots[1].engineVersion,
+        engineVersion: snapshots[1].engineVersion ?? snapshots[1].response.engine_version ?? null,
+        formulaVersion:
+          snapshots[1].formulaVersion ?? snapshots[1].response.formula_version ?? null,
         data: snapshots[1].response,
       };
     }
@@ -348,7 +357,9 @@ export function DeckComparisonView({
     if (snapshots.length >= 2 && !activeDeck) {
       return {
         label: `${snapshots[0].deckName} (${snapshots[0].versionName})`,
-        engineVersion: snapshots[0].engineVersion,
+        engineVersion: snapshots[0].engineVersion ?? snapshots[0].response.engine_version ?? null,
+        formulaVersion:
+          snapshots[0].formulaVersion ?? snapshots[0].response.formula_version ?? null,
         data: snapshots[0].response,
       };
     }
@@ -455,20 +466,33 @@ export function DeckComparisonView({
 
       {report && (
         <>
-          {/* Context Warnings: Engine Version, Simulation Uncertainty, Combo Lookup */}
+          {/* Context Warnings: Engine/Formula Version, Simulation Uncertainty, Combo Lookup */}
           {(report.engineVersionMismatch ||
+            report.formulaVersionMismatch ||
             (report.simulation.hasA && report.simulation.hasB) ||
-            report.combos.warningA ||
-            report.combos.warningB) && (
+            report.combos.unavailableA ||
+            report.combos.unavailableB) && (
             <section className="space-y-2.5">
-              {report.engineVersionMismatch && (
+              {(report.engineVersionMismatch || report.formulaVersionMismatch) && (
                 <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                  <div>
-                    <span className="font-semibold">Engine Version Mismatch: </span>
-                    Deck A used Engine v{report.sideA.engineVersion ?? "unknown"} while Deck B used
-                    Engine v{report.sideB.engineVersion ?? "unknown"}. Pillar and score changes may
-                    reflect model calibration differences in addition to card changes.
+                  <div className="space-y-1">
+                    {report.engineVersionMismatch && (
+                      <p>
+                        <span className="font-semibold">Engine Version Mismatch: </span>
+                        Deck A used Engine v{report.sideA.engineVersion ?? "unknown"} while Deck B
+                        used Engine v{report.sideB.engineVersion ?? "unknown"}. Pillar and score
+                        changes may reflect model calibration differences in addition to card changes.
+                      </p>
+                    )}
+                    {report.formulaVersionMismatch && (
+                      <p>
+                        <span className="font-semibold">Formula Version Mismatch: </span>
+                        Deck A used Formula {report.sideA.formulaVersion ?? "unknown"} while Deck B
+                        used Formula {report.sideB.formulaVersion ?? "unknown"}. Re-run older
+                        snapshots on the live engine before comparing raw point weights.
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
@@ -477,23 +501,40 @@ export function DeckComparisonView({
                 <div className="flex items-start gap-2.5 rounded-xl border border-sky-500/35 bg-sky-500/10 px-4 py-3 text-xs text-sky-100">
                   <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
                   <div>
-                    <span className="font-semibold">Monte Carlo Uncertainty Notice: </span>
-                    Confidence intervals are not yet exported on the live{" "}
-                    <span className="font-mono">/analyze</span> endpoint.{" "}
-                    {report.simulation.smallDifferenceNoiseRisk
-                      ? "Several observed simulation deltas (<3 percentage points or <0.15 turns at 1,000 trials) fall inside typical Monte Carlo sampling noise and should not be over-interpreted."
-                      : "Treat small simulation shifts cautiously until 95% Wilson confidence intervals are exposed."}
+                    {report.simulation.hasConfidenceIntervals ? (
+                      <>
+                        <span className="font-semibold">
+                          Statistical Sampling Comparison (95% Wilson CIs Active):{" "}
+                        </span>
+                        Overlapping 95% Wilson intervals in the EventCurve table below indicate
+                        differences that may reflect Monte Carlo sampling variance rather than true
+                        timing separation. Intervals measure sampling error only.
+                      </>
+                    ) : (
+                      <>
+                        <span className="font-semibold">Monte Carlo Uncertainty Notice: </span>
+                        Confidence intervals are not yet exported on the live{" "}
+                        <span className="font-mono">/analyze</span> endpoint.{" "}
+                        {report.simulation.smallDifferenceNoiseRisk
+                          ? "Several observed simulation deltas (<3 percentage points or <0.15 turns at 1,000 trials) fall inside typical Monte Carlo sampling noise and should not be over-interpreted."
+                          : "Treat small simulation shifts cautiously until 95% Wilson confidence intervals are exposed."}
+                      </>
+                    )}
                   </div>
                 </div>
               )}
 
-              {(report.combos.warningA || report.combos.warningB) && (
+              {(report.combos.unavailableA || report.combos.unavailableB) && (
                 <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-[#0f1520] px-4 py-3 text-xs text-amber-200">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
                   <div>
                     <span className="font-semibold">Incomplete Combo Lookup Notice: </span>
-                    {report.combos.warningA ? `Deck A: ${report.combos.warningA}. ` : ""}
-                    {report.combos.warningB ? `Deck B: ${report.combos.warningB}.` : ""}
+                    {report.combos.unavailableA
+                      ? `Deck A: ${report.combos.warningA ?? "Spellbook combo lookup unavailable (do not treat 0 as verified zero combos)"}. `
+                      : ""}
+                    {report.combos.unavailableB
+                      ? `Deck B: ${report.combos.warningB ?? "Spellbook combo lookup unavailable (do not treat 0 as verified zero combos)"}.`
+                      : ""}
                   </div>
                 </div>
               )}
@@ -1244,6 +1285,80 @@ export function DeckComparisonView({
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
+                </div>
+              </div>
+            )}
+
+            {report.simulation.eventComparisons.length > 0 && (
+              <div className="mt-5 border-t border-slate-800/80 pt-4">
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-sky-400">
+                      Fixed-Horizon EventCurve Checkpoints &amp; 95% Wilson CIs
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      Compares cumulative turn milestones with sampling intervals (Monte Carlo error
+                      only).
+                    </p>
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[520px] border-collapse text-left font-mono text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-800 text-[10px] uppercase text-slate-500">
+                        <th className="py-2 pr-2 font-sans">Checkpoint</th>
+                        <th className="py-2 px-2 text-right text-amber-300">Deck A [95% CI]</th>
+                        <th className="py-2 px-2 text-right text-sky-300">Deck B [95% CI]</th>
+                        <th className="py-2 px-2 text-right">Delta (B - A)</th>
+                        <th className="py-2 pl-2 text-right font-sans">CI Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/70">
+                      {report.simulation.eventComparisons.map((cp) => (
+                        <tr key={`${cp.eventKey}-t${cp.turn}`} className="hover:bg-[#0b1019]/70">
+                          <td className="py-2 pr-2 font-sans text-slate-200">
+                            {cp.eventLabel} by T{cp.turn}
+                          </td>
+                          <td className="py-2 px-2 text-right text-slate-300">
+                            {cp.metricA
+                              ? `${formatSimRate(cp.metricA.rate)} (${formatEventCheckpointRange(cp.metricA)})`
+                              : "Unknown"}
+                          </td>
+                          <td className="py-2 px-2 text-right text-slate-300">
+                            {cp.metricB
+                              ? `${formatSimRate(cp.metricB.rate)} (${formatEventCheckpointRange(cp.metricB)})`
+                              : "Unknown"}
+                          </td>
+                          <td className="py-2 px-2 text-right font-semibold text-white">
+                            {cp.delta !== null
+                              ? `${cp.delta > 0 ? "+" : ""}${(cp.delta * 100).toFixed(1)} pp`
+                              : "—"}
+                          </td>
+                          <td className="py-2 pl-2 text-right font-sans">
+                            {cp.intervalsOverlap === null ? (
+                              <span className="rounded border border-slate-700 bg-slate-800/70 px-1.5 py-0.5 text-[10px] text-slate-400">
+                                Single-sided
+                              </span>
+                            ) : cp.intervalsOverlap ? (
+                              <span
+                                title={cp.interpretationNote}
+                                className="rounded border border-amber-500/35 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-300"
+                              >
+                                CIs Overlap (Sampling Noise)
+                              </span>
+                            ) : (
+                              <span
+                                title={cp.interpretationNote}
+                                className="rounded border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-300"
+                              >
+                                Separated CIs
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             )}

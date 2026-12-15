@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { AnalysisLruCache, normalizeAnalyzeCacheKey } from "../src/lib/analysisCache.ts";
 import { buildCardInspectorData } from "../src/lib/cardInspector.ts";
-import { compareDeckAnalyses } from "../src/lib/deckCompare.ts";
+import { compareDeckAnalyses, compareEventCheckpoints, resolveComboLookupUnavailable } from "../src/lib/deckCompare.ts";
 import {
   type StorageLike,
   clearAllSnapshots,
@@ -21,15 +21,22 @@ import {
   buildTurnManaRows,
   computeLandFailureBreakdown,
   computeOpeningHandBreakdown,
+  extractEventCurveCheckpoints,
   formatSimRate,
   formatSimTurn,
+  getScenarioResult,
 } from "../src/lib/simulation.ts";
 import {
   buildSynergyIndex,
   extractTwoHopChains,
   filterSynergyLinks,
 } from "../src/lib/synergy.ts";
-import type { DeckAnalyzeResponse, ResolvedDeckCard } from "../src/types/api.ts";
+import type {
+  DeckAnalyzeResponse,
+  EventCurveSummary,
+  ResolvedDeckCard,
+  ScenarioSimulationResult,
+} from "../src/types/api.ts";
 
 function makeCard(
   name: string,
@@ -464,4 +471,125 @@ test("intelligence, synergy index, and cardInspector build evidence and 2-hop ch
   const inspected = buildCardInspectorData(fixture, "Sol Ring");
   assert.equal(inspected.combos.length, 1);
   assert.equal(inspected.futureV3Metadata, null);
+  assert.equal(inspected.v3Attributes, null);
+});
+
+test("R1-R5 readiness handles EventCurve Wilson CIs, combos_status unavailable, formulaVersion mismatches, V3+ attributes, and live scenarios", () => {
+  const curveA: EventCurveSummary = {
+    horizon: 10,
+    waiting_turns: 4.1,
+    median_turn: 4,
+    checkpoints: [
+      { turn: 3, rate: 0.42, ci_low: 0.39, ci_high: 0.45 },
+      { turn: 4, rate: 0.72, ci_low: 0.69, ci_high: 0.75 },
+    ],
+  };
+  const curveB: EventCurveSummary = {
+    horizon: 10,
+    waiting_turns: 3.4,
+    median_turn: 3,
+    checkpoints: [
+      { turn: 3, rate: 0.44, ci_low: 0.41, ci_high: 0.47 },
+      { turn: 4, rate: 0.84, ci_low: 0.81, ci_high: 0.87 },
+      { turn: 5, rate: 0.93, ci_low: 0.91, ci_high: 0.95 },
+    ],
+  };
+
+  const extracted = extractEventCurveCheckpoints(curveB, [3, 4, 5]);
+  assert.deepEqual(
+    extracted.map((cp) => cp.turn),
+    [3, 4, 5],
+  );
+
+  const eventComparisons = compareEventCheckpoints("commander", "Commander Cast", curveA, curveB);
+  assert.equal(eventComparisons.length, 3);
+  assert.equal(eventComparisons[0]?.intervalsOverlap, true);
+  assert.equal(eventComparisons[1]?.intervalsOverlap, false);
+  assert.equal(eventComparisons[2]?.intervalsOverlap, null);
+
+  const scenarioPayload: ScenarioSimulationResult = {
+    scenario_id: "boardwipe_recovery",
+    iterations: 500,
+    commander_cast_rate: 0.78,
+    commander_recast_rate: 0.61,
+    post_wipe_mana_t6: 6.4,
+    protection_saves: 42,
+    limitations: ["Models Turn 5 symmetrical creature wipe only."],
+  };
+
+  const base = makeFixtureResponse({
+    engine_version: "0.4.2",
+    formula_version: "f-2026-12-a",
+    combos_status: "unavailable",
+    combo_warning: null,
+  });
+  base.simulation = {
+    ...base.simulation!,
+    commander_event: curveA,
+    scenarios: { boardwipe_recovery: scenarioPayload },
+  };
+  base.intelligence = {
+    ...base.intelligence!,
+    profiles: [
+      {
+        name: "Sol Ring",
+        commander: false,
+        signals: base.intelligence!.profiles[0].signals,
+        colors_produced: ["C"],
+        activation_speed: "instant_speed",
+        summoning_sick_relevant: false,
+        conditions: ["Untapped on cast"],
+        back_face_signals: [
+          { channel: "artifact", direction: "provides", evidence: "Transform back", origin: "text" },
+        ],
+      },
+      ...base.intelligence!.profiles.slice(1),
+    ],
+    strategies: [
+      {
+        ...base.intelligence!.strategies[0],
+        untruncated_edge_count: 145,
+        truncated_link_count: 25,
+      },
+    ],
+  };
+
+  assert.equal(resolveComboLookupUnavailable(base), true);
+  assert.equal(getScenarioResult(base.simulation, "boardwipe_recovery")?.protection_saves, 42);
+  assert.equal(getScenarioResult(base.simulation, "interaction_removal"), null);
+
+  const v3Inspected = buildCardInspectorData(base, "Sol Ring");
+  assert.deepEqual(v3Inspected.v3Attributes?.colorsProduced, ["C"]);
+  assert.equal(v3Inspected.v3Attributes?.activationSpeed, "instant_speed");
+  assert.equal(v3Inspected.v3Attributes?.summoningSickRelevant, false);
+  assert.equal(v3Inspected.v3Attributes?.backFaceSignals.length, 1);
+
+  const revised = makeFixtureResponse({
+    engine_version: "0.4.2",
+    formula_version: "f-2026-12-b",
+    combos_status: "ok",
+  });
+  revised.simulation = {
+    ...revised.simulation!,
+    commander_event: curveB,
+  };
+
+  const compared = compareDeckAnalyses(
+    { label: "Baseline", engineVersion: "0.4.0", data: base },
+    { label: "Updated", engineVersion: "0.4.0", data: revised },
+  );
+  assert.equal(compared.engineVersionMismatch, false);
+  assert.equal(compared.formulaVersionMismatch, true);
+  assert.equal(compared.combos.unavailableA, true);
+  assert.equal(compared.combos.unavailableB, false);
+  assert.equal(compared.simulation.hasConfidenceIntervals, true);
+  assert.equal(compared.strategies[0]?.edgeCountA, 145);
+
+  const storage = new MemoryStorage();
+  const saved = saveSnapshot(
+    { deckName: "Provenance Test", engineVersion: "0.4.0", response: base },
+    storage,
+  );
+  assert.equal(saved.snapshot.engineVersion, "0.4.2");
+  assert.equal(saved.snapshot.formulaVersion, "f-2026-12-a");
 });

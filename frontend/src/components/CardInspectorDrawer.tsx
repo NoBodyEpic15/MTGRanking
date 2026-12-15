@@ -13,7 +13,7 @@ import {
 import { useEffect, useState } from "react";
 
 import { buildCardInspectorData } from "../lib/cardInspector";
-import { getCardImageUrl, hasDoubleFacedImages } from "../lib/cards";
+import { MANA_COLOR_META, getCardImageUrl, hasDoubleFacedImages } from "../lib/cards";
 import { formatArchetypeLabel, formatChannelLabel } from "../lib/intelligence";
 import type { DeckAnalyzeResponse } from "../types/api";
 
@@ -600,6 +600,94 @@ export function CardInspectorDrawer({
               </div>
             )}
           </div>
+
+          {/* Structured R4 Card Intelligence V3+ Attributes */}
+          {info.v3Attributes && (
+            <div className="rounded-xl border border-slate-800 bg-[#0f1520] p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-mono text-[11px] uppercase tracking-wider text-sky-300">
+                  Card Intelligence V3+ Attributes
+                </h4>
+                <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
+                  {info.v3Attributes.activationSpeed && (
+                    <span className="rounded border border-sky-500/35 bg-sky-500/10 px-2 py-0.5 text-sky-200">
+                      Timing: {info.v3Attributes.activationSpeed.replace(/_/g, " ")}
+                    </span>
+                  )}
+                  {info.v3Attributes.summoningSickRelevant !== null && (
+                    <span className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-amber-200">
+                      Summoning Sickness:{" "}
+                      {info.v3Attributes.summoningSickRelevant ? "Relevant" : "Unaffected"}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {info.v3Attributes.colorsProduced.length > 0 && (
+                <div>
+                  <p className="mb-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    Mana Colors Produced
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {info.v3Attributes.colorsProduced.map((color) => {
+                      const meta = MANA_COLOR_META[color] ?? MANA_COLOR_META.C;
+                      return (
+                        <span
+                          key={color}
+                          className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10px] font-semibold ${meta.badgeClass}`}
+                        >
+                          {color} · {meta.name}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {info.v3Attributes.conditions.length > 0 && (
+                <div>
+                  <p className="mb-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    Detected Conditions
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {info.v3Attributes.conditions.map((cond) => (
+                      <span
+                        key={cond}
+                        className="rounded border border-slate-700 bg-[#0b1019] px-2 py-0.5 text-[11px] text-slate-200"
+                      >
+                        {cond}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {info.v3Attributes.backFaceSignals.length > 0 && (
+                <div>
+                  <p className="mb-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    Back-Face Mechanical Signals ({info.v3Attributes.backFaceSignals.length})
+                  </p>
+                  <div className="space-y-1.5">
+                    {info.v3Attributes.backFaceSignals.map((sig, idx) => (
+                      <div
+                        key={`${sig.channel}-${sig.direction}-${idx}`}
+                        className="rounded border border-slate-800 bg-[#0b1019] p-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+                          <span className="text-sky-300">
+                            {sig.direction === "provides" ? "Provides" : "Uses"} ·{" "}
+                            {formatChannelLabel(sig.channel)}
+                          </span>
+                          <span className="text-slate-500">{sig.origin}</span>
+                        </div>
+                        <p className="mt-1 text-[11px] text-slate-300">{sig.evidence}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Forward-compatible slot for future Card Intelligence V3+ extensions */}
           {info.futureV3Metadata && Object.keys(info.futureV3Metadata).length > 0 && (

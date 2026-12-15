@@ -32,8 +32,11 @@ import {
   buildTurnManaRows,
   computeLandFailureBreakdown,
   computeOpeningHandBreakdown,
+  extractEventCurveCheckpoints,
+  formatEventCheckpointRange,
   formatSimRate,
   formatSimTurn,
+  getScenarioResult,
   summarizeModeledInputs,
 } from "../lib/simulation";
 import type { DeckAnalyzeResponse, PillarKey } from "../types/api";
@@ -92,6 +95,12 @@ export function SimulationExplorer({
   const turnRows = simulation ? buildTurnManaRows(simulation) : [];
   const handBreakdown = simulation ? computeOpeningHandBreakdown(simulation) : null;
   const landBreakdown = simulation ? computeLandFailureBreakdown(simulation) : null;
+  const commanderCheckpoints = extractEventCurveCheckpoints(simulation?.commander_event);
+  const payoffCheckpoints = extractEventCurveCheckpoints(simulation?.payoff_event);
+  const hasEventCurves = commanderCheckpoints.length > 0 || payoffCheckpoints.length > 0;
+  const liveScenarioCount = FUTURE_SIMULATION_SCENARIOS.filter((slot) =>
+    Boolean(getScenarioResult(simulation, slot.id)),
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -641,12 +650,97 @@ export function SimulationExplorer({
               </div>
               <div className="rounded-lg border border-slate-800 bg-[#0b1019] p-3">
                 <span className="text-[11px] text-slate-400">Wilson 95% CIs / By-T4</span>
-                <p className="mt-0.5 font-mono text-sm font-semibold text-slate-300">Not Exported</p>
-                <p className="mt-0.5 text-[10px] text-slate-500">
-                  Requested from API (EventCurve)
-                </p>
+                {commanderCheckpoints.length > 0 ? (
+                  (() => {
+                    const t4 =
+                      commanderCheckpoints.find((cp) => cp.turn === 4) ?? commanderCheckpoints[0];
+                    return (
+                      <>
+                        <p className="mt-0.5 font-mono text-sm font-semibold text-emerald-300">
+                          T{t4.turn}: {formatSimRate(t4.rate)}
+                        </p>
+                        <p className="mt-0.5 font-mono text-[10px] text-slate-400">
+                          95% Wilson CI: {formatEventCheckpointRange(t4)}
+                        </p>
+                      </>
+                    );
+                  })()
+                ) : (
+                  <>
+                    <p className="mt-0.5 font-mono text-sm font-semibold text-slate-300">
+                      Not Exported
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-slate-500">
+                      Requested from API (EventCurve)
+                    </p>
+                  </>
+                )}
               </div>
             </div>
+
+            {hasEventCurves && (
+              <div className="rounded-lg border border-emerald-500/25 bg-[#0b1019] p-3.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-300">
+                    Fixed-Horizon EventCurve Checkpoints · 95% Wilson CIs
+                  </span>
+                  <span className="text-[10px] text-slate-400">
+                    Sampling uncertainty only (not win probability or opponent interaction)
+                  </span>
+                </div>
+                <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
+                  {simulation.commander_event && commanderCheckpoints.length > 0 && (
+                    <div className="rounded border border-slate-800 bg-[#0f1520] p-2.5">
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <span className="font-semibold text-sky-200">Commander Cast Curve</span>
+                        <span className="font-mono text-[10px] text-slate-400">
+                          Median{" "}
+                          {simulation.commander_event.median_turn !== null
+                            ? `T${simulation.commander_event.median_turn}`
+                            : "Unknown"}{" "}
+                          · Wait {simulation.commander_event.waiting_turns.toFixed(2)}T
+                        </span>
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-[10px]">
+                        {commanderCheckpoints.map((cp) => (
+                          <span
+                            key={`cmd-cp-${cp.turn}`}
+                            className="rounded border border-sky-500/30 bg-sky-500/10 px-2 py-1 text-sky-200"
+                          >
+                            T{cp.turn}: {formatSimRate(cp.rate)} ({formatEventCheckpointRange(cp)})
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {simulation.payoff_event && payoffCheckpoints.length > 0 && (
+                    <div className="rounded border border-slate-800 bg-[#0f1520] p-2.5">
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <span className="font-semibold text-amber-200">Lens Payoff Curve</span>
+                        <span className="font-mono text-[10px] text-slate-400">
+                          Median{" "}
+                          {simulation.payoff_event.median_turn !== null
+                            ? `T${simulation.payoff_event.median_turn}`
+                            : "Unknown"}{" "}
+                          · Wait {simulation.payoff_event.waiting_turns.toFixed(2)}T
+                        </span>
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-[10px]">
+                        {payoffCheckpoints.map((cp) => (
+                          <span
+                            key={`pay-cp-${cp.turn}`}
+                            className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-amber-200"
+                          >
+                            T{cp.turn}: {formatSimRate(cp.rate)} ({formatEventCheckpointRange(cp)})
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -753,6 +847,15 @@ export function SimulationExplorer({
                   <span>{item}</span>
                 </li>
               ))}
+              {hasEventCurves && (
+                <li className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                  <span>
+                    Exports fixed-horizon EventCurve reach checkpoints, restricted waiting turns,
+                    median turns, and 95% Wilson Monte Carlo sampling intervals.
+                  </span>
+                </li>
+              )}
             </ul>
           </div>
 
@@ -762,12 +865,14 @@ export function SimulationExplorer({
               What Goldfish v1 Does Not Model
             </h4>
             <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-slate-300">
-              {GOLDFISH_V1_ASSUMPTIONS.notModeled.map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
-                  <span>{item}</span>
-                </li>
-              ))}
+              {GOLDFISH_V1_ASSUMPTIONS.notModeled
+                .filter((item) => !(hasEventCurves && item.includes("Wilson confidence intervals")))
+                .map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+                    <span>{item}</span>
+                  </li>
+                ))}
             </ul>
           </div>
         </div>
@@ -784,64 +889,140 @@ export function SimulationExplorer({
               </p>
             </div>
             <h3 className="mt-0.5 text-base font-semibold text-white">
-              Planned Simulation Scenarios (Awaiting Backend API Exposure)
+              {liveScenarioCount > 0
+                ? "Simulation Scenarios & Stress Diagnostics"
+                : "Planned Simulation Scenarios (Awaiting Backend API Exposure)"}
             </h3>
             <p className="mt-1 text-xs text-slate-400">
-              Typed scenario slots prepared for future backend endpoints (`SequencedSimulator` and
-              multiplayer table runs). No placeholder numbers or synthetic stress-test outcomes are
-              displayed until measured by the engine.
+              Typed scenario slots prepared for `SequencedSimulator` and multiplayer table runs.
+              Live diagnostics do not change Power Rating, and unexported slots show zero
+              fabricated numbers.
             </p>
           </div>
-          <span className="rounded border border-slate-700 bg-[#0b1019] px-2.5 py-1 font-mono text-[10px] uppercase text-slate-400">
-            0 Fabricated Metrics
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {liveScenarioCount > 0 && (
+              <span className="rounded border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] uppercase text-emerald-300">
+                {liveScenarioCount} Live Diagnostic{liveScenarioCount === 1 ? "" : "s"}
+              </span>
+            )}
+            <span className="rounded border border-slate-700 bg-[#0b1019] px-2.5 py-1 font-mono text-[10px] uppercase text-slate-400">
+              0 Fabricated Metrics
+            </span>
+          </div>
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {FUTURE_SIMULATION_SCENARIOS.map((slot) => (
-            <div
-              key={slot.id}
-              className="flex flex-col justify-between rounded-lg border border-dashed border-slate-700/80 bg-[#0b1019] p-4"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                    {slot.category}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800/70 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
-                    <Clock className="h-3 w-3 text-slate-400" />
-                    Awaiting API
-                  </span>
-                </div>
-                <h4 className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-slate-100">
-                  {slot.id === "commander_removal" || slot.id === "boardwipe_recovery" ? (
-                    <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
-                  ) : (
-                    <Activity className="h-4 w-4 shrink-0 text-sky-400" />
-                  )}
-                  {slot.title}
-                </h4>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{slot.description}</p>
-              </div>
-
-              <div className="mt-3 border-t border-slate-800/80 pt-2.5">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-                  Planned Metrics ({slot.backendHook})
-                </p>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  {slot.plannedMetrics.map((metric) => (
-                    <span
-                      key={metric}
-                      className="inline-flex items-center gap-1 rounded border border-slate-800 bg-[#0f1520] px-2 py-0.5 text-[11px] text-slate-400"
-                    >
-                      <Layers className="h-2.5 w-2.5 text-slate-500" />
-                      {metric}
+          {FUTURE_SIMULATION_SCENARIOS.map((slot) => {
+            const liveScenario = getScenarioResult(simulation, slot.id);
+            return (
+              <div
+                key={slot.id}
+                className={`flex flex-col justify-between rounded-lg border p-4 ${
+                  liveScenario
+                    ? "border-emerald-500/40 bg-[#0b1019]"
+                    : "border-dashed border-slate-700/80 bg-[#0b1019]"
+                }`}
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                      {slot.category}
                     </span>
-                  ))}
+                    {liveScenario ? (
+                      <span className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                        <CheckCircle2 className="h-3 w-3" />
+                        Live Diagnostic
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800/70 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                        <Clock className="h-3 w-3 text-slate-400" />
+                        Awaiting API
+                      </span>
+                    )}
+                  </div>
+                  <h4 className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-slate-100">
+                    {slot.id === "commander_removal" || slot.id === "boardwipe_recovery" ? (
+                      <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
+                    ) : (
+                      <Activity className="h-4 w-4 shrink-0 text-sky-400" />
+                    )}
+                    {slot.title}
+                  </h4>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                    {slot.description}
+                  </p>
                 </div>
+
+                {liveScenario ? (
+                  <div className="mt-3 space-y-2 border-t border-slate-800/80 pt-2.5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-1 font-mono text-[10px]">
+                      <span className="text-slate-400">
+                        {liveScenario.iterations.toLocaleString()} runs
+                      </span>
+                      <span className="rounded border border-slate-700 bg-[#0f1520] px-1.5 py-0.5 text-slate-300">
+                        Does Not Affect Power Rating
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
+                      <div className="rounded border border-slate-800 bg-[#0f1520] px-2 py-1.5">
+                        <span className="block text-[10px] text-slate-500">Commander Cast</span>
+                        <span className="text-sky-300">
+                          {formatSimRate(liveScenario.commander_cast_rate)}
+                        </span>
+                      </div>
+                      <div className="rounded border border-slate-800 bg-[#0f1520] px-2 py-1.5">
+                        <span className="block text-[10px] text-slate-500">Recast Rate</span>
+                        <span className="text-emerald-300">
+                          {formatSimRate(liveScenario.commander_recast_rate)}
+                        </span>
+                      </div>
+                      <div className="rounded border border-slate-800 bg-[#0f1520] px-2 py-1.5">
+                        <span className="block text-[10px] text-slate-500">Post-Wipe Mana T6</span>
+                        <span className="text-slate-200">
+                          {liveScenario.post_wipe_mana_t6 !== null
+                            ? liveScenario.post_wipe_mana_t6.toFixed(2)
+                            : "Unknown"}
+                        </span>
+                      </div>
+                      <div className="rounded border border-slate-800 bg-[#0f1520] px-2 py-1.5">
+                        <span className="block text-[10px] text-slate-500">Protection Saves</span>
+                        <span className="text-amber-300">
+                          {liveScenario.protection_saves.toLocaleString()}
+                        </span>
+                      </div>
+                    </div>
+                    {liveScenario.limitations.length > 0 && (
+                      <ul className="space-y-1 text-[10px] text-slate-400">
+                        {liveScenario.limitations.map((lim) => (
+                          <li key={lim} className="flex items-start gap-1.5">
+                            <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-amber-400" />
+                            <span>{lim}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ) : (
+                  <div className="mt-3 border-t border-slate-800/80 pt-2.5">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                      Planned Metrics ({slot.backendHook})
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {slot.plannedMetrics.map((metric) => (
+                        <span
+                          key={metric}
+                          className="inline-flex items-center gap-1 rounded border border-slate-800 bg-[#0f1520] px-2 py-0.5 text-[11px] text-slate-400"
+                        >
+                          <Layers className="h-2.5 w-2.5 text-slate-500" />
+                          {metric}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>

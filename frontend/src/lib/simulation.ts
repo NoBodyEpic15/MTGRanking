@@ -1,4 +1,10 @@
-import type { DeckAnalyzeResponse, SimulationReportPayload } from "../types/api.ts";
+import type {
+  DeckAnalyzeResponse,
+  EventCurveSummary,
+  EventTurnMetric,
+  ScenarioSimulationResult,
+  SimulationReportPayload,
+} from "../types/api.ts";
 
 export interface SimulationTurnRow {
   turn: number;
@@ -63,6 +69,44 @@ export function formatSimRate(
     return options.zeroLabel;
   }
   return `${(value * 100).toFixed(1)}%`;
+}
+
+export function extractEventCurveCheckpoints(
+  curve: EventCurveSummary | null | undefined,
+  preferredTurns: number[] = [3, 4, 5, 6],
+): EventTurnMetric[] {
+  if (!curve || !Array.isArray(curve.checkpoints) || curve.checkpoints.length === 0) {
+    return [];
+  }
+  const byTurn = new Map<number, EventTurnMetric>();
+  for (const cp of curve.checkpoints) {
+    if (Number.isFinite(cp.turn) && Number.isFinite(cp.rate)) {
+      byTurn.set(cp.turn, cp);
+    }
+  }
+  if (preferredTurns.length > 0) {
+    const picked = preferredTurns
+      .map((turn) => byTurn.get(turn))
+      .filter((cp): cp is EventTurnMetric => Boolean(cp));
+    if (picked.length > 0) {
+      return picked;
+    }
+  }
+  return Array.from(byTurn.values()).sort((a, b) => a.turn - b.turn);
+}
+
+export function formatEventCheckpointRange(metric: EventTurnMetric): string {
+  const low = `${(metric.ci_low * 100).toFixed(1)}%`;
+  const high = `${(metric.ci_high * 100).toFixed(1)}%`;
+  return `${low}–${high}`;
+}
+
+export function getScenarioResult(
+  simulation: SimulationReportPayload | null | undefined,
+  scenarioId: string,
+): ScenarioSimulationResult | null {
+  if (!simulation?.scenarios) return null;
+  return simulation.scenarios[scenarioId] ?? null;
 }
 
 export function formatSimTurn(value: number | null | undefined): string {

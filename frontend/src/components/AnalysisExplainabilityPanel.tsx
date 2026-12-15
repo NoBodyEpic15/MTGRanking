@@ -307,12 +307,16 @@ export function AnalysisExplainabilityPanel({
           <div className="flex flex-col justify-between gap-1 rounded-lg border border-slate-800 bg-[#0b1019] px-3.5 py-2.5 sm:flex-row sm:items-center">
             <dt className="text-slate-400">Spellbook Combo Coverage</dt>
             <dd className="font-mono text-slate-200">
-              {combo_warning ? (
+              {data.combos_status === "unavailable" || combo_warning ? (
                 <span className="text-amber-300">Lookup Unavailable (Coverage Unknown)</span>
+              ) : data.combos_status === "skipped" ? (
+                <span className="text-slate-400">Lookup Skipped (Draft / Incomplete Deck)</span>
               ) : (
                 <span className="text-emerald-300">
-                  {combos.cached ? "Cached Match" : "Live Spellbook"} ·{" "}
-                  {combos.total_exact_combos} exact / {combos.total_near_combos} near
+                  {data.combos_status === "cached" || combos.cached
+                    ? "Cached Match"
+                    : "Live Spellbook"}{" "}
+                  · {combos.total_exact_combos} exact / {combos.total_near_combos} near
                 </span>
               )}
             </dd>
@@ -340,9 +344,14 @@ export function AnalysisExplainabilityPanel({
                 <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
                 Model Boundaries
               </span>
-              {engineVersion && (
+              {(data.engine_version || engineVersion || data.formula_version) && (
                 <span className="font-mono text-[10px] text-slate-500">
-                  Engine v{engineVersion}
+                  {data.engine_version ?? engineVersion
+                    ? `Engine v${data.engine_version ?? engineVersion}`
+                    : ""}
+                  {data.formula_version
+                    ? `${data.engine_version ?? engineVersion ? " · " : ""}Formula ${data.formula_version}`
+                    : ""}
                 </span>
               )}
             </div>

@@ -19,6 +19,7 @@ export interface DeckSnapshot {
   sourceType: AnalyzeSourceType;
   sourceUrl: string | null;
   engineVersion: string | null;
+  formulaVersion?: string | null;
   decklistText: string;
   response: DeckAnalyzeResponse;
 }
@@ -28,6 +29,7 @@ export interface SaveSnapshotInput {
   versionName?: string;
   notes?: string;
   engineVersion: string | null;
+  formulaVersion?: string | null;
   decklistText?: string | null;
   response: DeckAnalyzeResponse;
 }
@@ -192,7 +194,8 @@ export function saveSnapshot(
     deckHash: input.response.deck_hash,
     sourceType: input.response.source_type,
     sourceUrl: input.response.source_url,
-    engineVersion: input.engineVersion,
+    engineVersion: input.response.engine_version ?? input.engineVersion,
+    formulaVersion: input.formulaVersion ?? input.response.formula_version ?? null,
     decklistText,
     response: input.response,
   };
@@ -309,7 +312,8 @@ export function parseImportedSnapshotsJson(
       id,
       notes: typeof item.notes === "string" ? item.notes : "",
       sourceUrl: item.sourceUrl ?? null,
-      engineVersion: item.engineVersion ?? null,
+      engineVersion: item.engineVersion ?? item.response.engine_version ?? null,
+      formulaVersion: item.formulaVersion ?? item.response.formula_version ?? null,
       decklistText:
         typeof item.decklistText === "string" && item.decklistText.trim()
           ? item.decklistText

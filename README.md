@@ -86,4 +86,15 @@ npm run dev
 ```bash
 engine/.venv/bin/ruff check engine database
 cd engine && .venv/bin/pytest -v
+cd frontend && npm run typecheck && npm run build
 ```
+
+## Cloud Deployment
+
+Production configuration is ready for **Supabase** (PostgreSQL + Supavisor pooler), **Render / Docker** ([`engine/Dockerfile`](engine/Dockerfile), [`render.yaml`](render.yaml)), and **Vercel** ([`frontend/vercel.json`](frontend/vercel.json)).
+
+- Test the containerized API + PostgreSQL stack locally:
+  ```bash
+  docker compose --profile full up --build
+  ```
+- Follow the step-by-step cloud setup instructions in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).

@@ -79,6 +79,8 @@ export function InspectorTabs({
     return true;
   });
 
+  const comboLookupUnavailable = Boolean(comboWarning);
+
   return (
     <section className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-5 sm:p-6">
       <div className="flex flex-col gap-3 border-b border-slate-800/80 pb-4 sm:flex-row sm:items-center sm:justify-between">
@@ -103,8 +105,16 @@ export function InspectorTabs({
           >
             <Swords className="h-3.5 w-3.5" />
             Combos
-            <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px]">
-              {combos.total_exact_combos}
+            <span
+              className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${
+                comboLookupUnavailable && combos.total_exact_combos === 0
+                  ? "bg-amber-500/20 text-amber-300"
+                  : "bg-slate-800"
+              }`}
+            >
+              {comboLookupUnavailable && combos.total_exact_combos === 0
+                ? "N/A"
+                : combos.total_exact_combos}
             </span>
           </button>
 
@@ -191,15 +201,27 @@ export function InspectorTabs({
                 />
                 Uses Commander ({combos.commander_combo_count})
               </label>
-              <span className="rounded border border-slate-800 bg-[#0b1019] px-2 py-0.5 font-mono text-[10px] text-slate-400">
-                {combos.cached ? "Cache Hit" : "Live Spellbook"}
+              <span
+                className={`rounded border px-2 py-0.5 font-mono text-[10px] ${
+                  comboLookupUnavailable
+                    ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
+                    : "border-slate-800 bg-[#0b1019] text-slate-400"
+                }`}
+              >
+                {comboLookupUnavailable
+                  ? "Lookup Unavailable"
+                  : combos.cached
+                    ? "Cache Hit"
+                    : "Live Spellbook"}
               </span>
             </div>
           </div>
 
           {filteredCombos.length === 0 ? (
             <div className="rounded-lg border border-slate-800 bg-[#0b1019] p-6 text-center text-xs text-slate-400">
-              No combos match the current filter.
+              {comboLookupUnavailable
+                ? "Commander Spellbook lookup unavailable — combo coverage is unknown."
+                : "No combos match the current filter."}
             </div>
           ) : (
             <div className="space-y-2.5">

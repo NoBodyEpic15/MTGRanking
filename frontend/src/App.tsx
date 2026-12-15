@@ -1,13 +1,10 @@
 import { Activity, Database, Layers, Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 
-import { ChartsSection } from "./components/ChartsSection";
 import { CommanderLensCard } from "./components/CommanderLensCard";
-import { DecklistExplorer } from "./components/DecklistExplorer";
 import { ImportPanel } from "./components/ImportPanel";
 import { InspectorTabs } from "./components/InspectorTabs";
 import { ScoreHeroBanner } from "./components/ScoreHeroBanner";
-import { TransparentMathDrawer } from "./components/TransparentMathDrawer";
 import { ApiRequestError, analyzeDeck, fetchHealth, fetchSamples } from "./lib/api";
 import type {
   DeckAnalyzeRequest,
@@ -16,6 +13,18 @@ import type {
   PillarKey,
   SampleDeckSummary,
 } from "./types/api";
+
+const ChartsSection = lazy(() =>
+  import("./components/ChartsSection").then((m) => ({ default: m.ChartsSection })),
+);
+const DecklistExplorer = lazy(() =>
+  import("./components/DecklistExplorer").then((m) => ({ default: m.DecklistExplorer })),
+);
+const TransparentMathDrawer = lazy(() =>
+  import("./components/TransparentMathDrawer").then((m) => ({
+    default: m.TransparentMathDrawer,
+  })),
+);
 
 export default function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -188,16 +197,24 @@ export default function App() {
               effectiveAvgCmc={analysisData.analysis.effective_avg_cmc}
             />
 
-            <ChartsSection
-              pillars={analysisData.analysis.pillars}
-              manaCurve={analysisData.analysis.mana_curve}
-              colorFixing={analysisData.analysis.color_fixing}
-              untappedLandRatio={analysisData.analysis.untapped_land_ratio}
-              totalLands={analysisData.analysis.total_lands}
-              simulation={analysisData.simulation}
-              simulationWarning={analysisData.simulation_warning}
-              onSelectPillar={(key) => handleInspectPillar(key)}
-            />
+            <Suspense
+              fallback={
+                <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                  Loading interactive charts...
+                </div>
+              }
+            >
+              <ChartsSection
+                pillars={analysisData.analysis.pillars}
+                manaCurve={analysisData.analysis.mana_curve}
+                colorFixing={analysisData.analysis.color_fixing}
+                untappedLandRatio={analysisData.analysis.untapped_land_ratio}
+                totalLands={analysisData.analysis.total_lands}
+                simulation={analysisData.simulation}
+                simulationWarning={analysisData.simulation_warning}
+                onSelectPillar={(key) => handleInspectPillar(key)}
+              />
+            </Suspense>
 
             <InspectorTabs
               combos={analysisData.combos}
@@ -210,22 +227,30 @@ export default function App() {
               officialBracket={analysisData.analysis.official_bracket}
             />
 
-            <DecklistExplorer
-              commanders={analysisData.commanders}
-              mainboard={analysisData.mainboard}
-              cardBreakdowns={analysisData.analysis.card_breakdowns}
-              comboCardNames={Array.from(
-                new Set(
-                  [
-                    ...analysisData.combos.two_card_combos,
-                    ...analysisData.combos.three_card_combos,
-                    ...analysisData.combos.four_plus_card_combos,
-                  ].flatMap((entry) =>
-                    entry.pieces.filter((p) => p.is_in_deck).map((p) => p.name),
+            <Suspense
+              fallback={
+                <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                  Loading decklist explorer...
+                </div>
+              }
+            >
+              <DecklistExplorer
+                commanders={analysisData.commanders}
+                mainboard={analysisData.mainboard}
+                cardBreakdowns={analysisData.analysis.card_breakdowns}
+                comboCardNames={Array.from(
+                  new Set(
+                    [
+                      ...analysisData.combos.two_card_combos,
+                      ...analysisData.combos.three_card_combos,
+                      ...analysisData.combos.four_plus_card_combos,
+                    ].flatMap((entry) =>
+                      entry.pieces.filter((p) => p.is_in_deck).map((p) => p.name),
+                    ),
                   ),
-                ),
-              )}
-            />
+                )}
+              />
+            </Suspense>
           </div>
         )}
 
@@ -265,15 +290,18 @@ export default function App() {
         )}
       </main>
 
-      {analysisData && (
-        <TransparentMathDrawer
-          open={drawerOpen}
-          pillars={analysisData.analysis.pillars}
-          selectedPillarKey={selectedPillarKey}
-          cardBreakdowns={analysisData.analysis.card_breakdowns}
-          onSelectPillar={setSelectedPillarKey}
-          onClose={() => setDrawerOpen(false)}
-        />
+      {analysisData && drawerOpen && (
+        <Suspense fallback={null}>
+          <TransparentMathDrawer
+            open={drawerOpen}
+            pillars={analysisData.analysis.pillars}
+            powerRating={analysisData.analysis.power_rating}
+            selectedPillarKey={selectedPillarKey}
+            cardBreakdowns={analysisData.analysis.card_breakdowns}
+            onSelectPillar={setSelectedPillarKey}
+            onClose={() => setDrawerOpen(false)}
+          />
+        </Suspense>
       )}
     </div>
   );

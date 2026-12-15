@@ -52,9 +52,10 @@ Every deck evaluation answers 3 distinct questions:
   - Updated `ChartsSection` and `ScoreHeroBanner` to render the P25/Mean/P75 quartile mana curve, simulation count & turn window, commander and payoff reach rates, `"Unknown"` for unmeasured fields, and prominent `"Static Analysis Only"` status on incomplete or unresolved imports.
   - Verified with `ruff check`, `pytest`, `python -m benchmarks.calibrate --check`, and `npm run typecheck` / `npm run build` (offline integration and latency tests in `test_analyze_api.py`).
 
-### [ ] Step 5 — Cloud Deployment & Automation
-- Supabase PostgreSQL connection + GitHub Secrets (`DATABASE_URL`).
-- Vercel frontend deployment + backend container deployment.
+### [x] Step 5 — Cloud Deployment & Frontend Handoff Polish (`feat/step-5-deploy-and-ui-polish` — READY)
+- Production container & Blueprint configs: added [`engine/Dockerfile`](engine/Dockerfile), `.dockerignore`, [`render.yaml`](render.yaml), and optional `api` service profile in `docker-compose.yml`, plus [`frontend/vercel.json`](frontend/vercel.json) and [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+- Supabase PostgreSQL readiness: automatic `sslmode=require`, `postgres://` normalization, and Supavisor Transaction Pooler (`prepare_threshold=None`) handling in `engine/app/db.py`, `database/db_utils.py`, `database/migrate.py`, and `database/sync_scryfall.py`.
+- Frontend performance & PR #5 handoff polish: Vite 8 Rolldown chunk splitting + `React.lazy` dashboard loading (0 >500 kB chunks), unopposed-simulation labeling with `Unavailable` vs `0 hits` payoff distinction, Spellbook `Lookup Unavailable` states, and calibration-gated pillar weight display in `TransparentMathDrawer`.
 
 ---
 

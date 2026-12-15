@@ -390,10 +390,10 @@ export function ChartsSection({
                 </h3>
                 <p className="text-xs text-slate-400">
                   {simulation
-                    ? `${simulation.iterations.toLocaleString()} simulations · ${horizon} turns${
+                    ? `${simulation.iterations.toLocaleString()} unopposed role simulations · ${horizon} turns${
                         simulation.seed !== null ? ` · seed ${simulation.seed}` : ""
                       }`
-                    : "Static analysis only — goldfish simulation did not run"}
+                    : "Static analysis only — unopposed role simulation did not run"}
                 </p>
               </div>
             </div>
@@ -404,7 +404,7 @@ export function ChartsSection({
                   : "border-amber-500/40 bg-amber-500/12 text-amber-300"
               }`}
             >
-              {simulation ? "Goldfish Sidecar · Static Score Kept" : "Static Analysis Only"}
+              {simulation ? "Unopposed Role Simulation · Static Score Kept" : "Static Analysis Only"}
             </span>
           </div>
 
@@ -493,21 +493,45 @@ export function ChartsSection({
                 <div className="rounded border border-slate-800 bg-[#0b1019] p-2.5">
                   <span className="text-slate-400">Commander Reached (T1–T{horizon})</span>
                   <p className="mt-0.5 font-mono font-semibold text-sky-300">
-                    {formatRate(simulation.commander_cast_rate)}
+                    {simulation.commander_cast_rate === 0
+                      ? "0.0% (0 hits)"
+                      : formatRate(simulation.commander_cast_rate)}
                   </p>
                   <p className="font-mono text-[10px] text-slate-400">
-                    Avg when reached: {formatTurn(simulation.avg_commander_cast_turn)}
+                    {simulation.commander_cast_rate === 0
+                      ? `No hits in T1–T${horizon} window`
+                      : `Avg when reached: ${formatTurn(simulation.avg_commander_cast_turn)}`}
                   </p>
                 </div>
 
                 <div className="rounded border border-slate-800 bg-[#0b1019] p-2.5">
                   <span className="text-slate-400">Lens Payoff Reached (T1–T{horizon})</span>
-                  <p className="mt-0.5 font-mono font-semibold text-amber-300">
-                    {formatRate(simulation.lens_payoff_rate)}
-                  </p>
-                  <p className="font-mono text-[10px] text-slate-400">
-                    Avg when reached: {formatTurn(simulation.avg_lens_payoff_turn)}
-                  </p>
+                  {simulation.lens_payoff_rate === null ||
+                  simulation.lens_payoff_rate === undefined ||
+                  Number.isNaN(simulation.lens_payoff_rate) ? (
+                    <>
+                      <p className="mt-0.5 font-mono font-semibold text-slate-300">Unavailable</p>
+                      <p className="font-mono text-[10px] text-slate-500">
+                        No modeled payoff in deck
+                      </p>
+                    </>
+                  ) : simulation.lens_payoff_rate === 0 ? (
+                    <>
+                      <p className="mt-0.5 font-mono font-semibold text-amber-300">0.0% (0 hits)</p>
+                      <p className="font-mono text-[10px] text-slate-400">
+                        No hits in T1–T{horizon} window
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="mt-0.5 font-mono font-semibold text-amber-300">
+                        {formatRate(simulation.lens_payoff_rate)}
+                      </p>
+                      <p className="font-mono text-[10px] text-slate-400">
+                        Avg when reached: {formatTurn(simulation.avg_lens_payoff_turn)}
+                      </p>
+                    </>
+                  )}
                 </div>
 
                 <div className="rounded border border-slate-800 bg-[#0b1019] p-2.5">

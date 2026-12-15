@@ -15,5 +15,31 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: "d3-vendor",
+                test: /node_modules[\\/](d3-|victory-vendor|internmap)/,
+              },
+              {
+                name: "charts-vendor",
+                test: /node_modules[\\/]recharts/,
+              },
+              {
+                name: "react-vendor",
+                test: /node_modules[\\/](react|react-dom|scheduler)/,
+              },
+              {
+                name: "icons-vendor",
+                test: /node_modules[\\/]lucide-react/,
+              },
+            ],
+          },
+        },
+      },
+    },
   };
 });

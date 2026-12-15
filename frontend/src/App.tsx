@@ -214,7 +214,8 @@ export default function App() {
         deckName: deriveDefaultDeckName(analysisData),
         versionName,
         notes,
-        engineVersion: health?.version ?? null,
+        engineVersion: analysisData.engine_version ?? health?.version ?? null,
+        formulaVersion: analysisData.formula_version ?? null,
         decklistText: lastSubmittedDecklistText ?? reconstructDecklistText(analysisData),
         response: analysisData,
       });
@@ -301,12 +302,14 @@ export default function App() {
     setComparisonSeed({
       sideA: {
         label: `${snapA.deckName} (${snapA.versionName})`,
-        engineVersion: snapA.engineVersion,
+        engineVersion: snapA.engineVersion ?? snapA.response.engine_version ?? null,
+        formulaVersion: snapA.formulaVersion ?? snapA.response.formula_version ?? null,
         data: snapA.response,
       },
       sideB: {
         label: `${snapB.deckName} (${snapB.versionName})`,
-        engineVersion: snapB.engineVersion,
+        engineVersion: snapB.engineVersion ?? snapB.response.engine_version ?? null,
+        formulaVersion: snapB.formulaVersion ?? snapB.response.formula_version ?? null,
         data: snapB.response,
       },
     });
@@ -318,12 +321,14 @@ export default function App() {
     setComparisonSeed({
       sideA: {
         label: `${snap.deckName} (${snap.versionName})`,
-        engineVersion: snap.engineVersion,
+        engineVersion: snap.engineVersion ?? snap.response.engine_version ?? null,
+        formulaVersion: snap.formulaVersion ?? snap.response.formula_version ?? null,
         data: snap.response,
       },
       sideB: {
         label: `${deriveDefaultDeckName(analysisData)} (Active)`,
-        engineVersion: health?.version ?? null,
+        engineVersion: analysisData.engine_version ?? health?.version ?? null,
+        formulaVersion: analysisData.formula_version ?? null,
         data: analysisData,
       },
     });
@@ -565,6 +570,11 @@ export default function App() {
                     {activeSnapshot.engineVersion
                       ? `Engine v${activeSnapshot.engineVersion}`
                       : "Engine unknown"}
+                    {activeSnapshot.formulaVersion ?? activeSnapshot.response.formula_version
+                      ? ` · Formula ${
+                          activeSnapshot.formulaVersion ?? activeSnapshot.response.formula_version
+                        }`
+                      : ""}
                     ).
                     {health?.version &&
                     activeSnapshot.engineVersion &&
@@ -779,7 +789,8 @@ export default function App() {
                 >
                   <DeckHistoryView
                     snapshots={snapshots}
-                    currentEngineVersion={health?.version ?? null}
+                    currentEngineVersion={analysisData.engine_version ?? health?.version ?? null}
+                    currentFormulaVersion={analysisData.formula_version ?? null}
                     activeSnapshotId={activeSnapshotId}
                     storageError={storageError}
                     onLoadSnapshot={handleLoadSnapshot}
@@ -805,7 +816,7 @@ export default function App() {
                   <DeckComparisonView
                     activeDeck={analysisData}
                     activeDeckLabel={deriveDefaultDeckName(analysisData)}
-                    currentEngineVersion={health?.version ?? null}
+                    currentEngineVersion={analysisData.engine_version ?? health?.version ?? null}
                     snapshots={snapshots}
                     samples={samples}
                     initialSideA={comparisonSeed?.sideA}
@@ -826,7 +837,7 @@ export default function App() {
                 >
                   <AnalysisExplainabilityPanel
                     data={analysisData}
-                    engineVersion={health?.version ?? null}
+                    engineVersion={analysisData.engine_version ?? health?.version ?? null}
                     onInspectPillar={(key) => handleInspectPillar(key)}
                     onInspectCard={handleInspectCard}
                   />

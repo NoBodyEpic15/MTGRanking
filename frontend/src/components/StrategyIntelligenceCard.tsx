@@ -100,7 +100,11 @@ function StrategyPanel({
             {strategy.direct_support.length} direct support
           </span>
           <span className="rounded border border-slate-700 bg-slate-800/80 px-2 py-0.5 text-slate-300">
-            {strategy.support.length} support · {strategy.edge_count} links
+            {strategy.support.length} support ·{" "}
+            {strategy.untruncated_edge_count ?? strategy.edge_count} links
+            {strategy.truncated_link_count && strategy.truncated_link_count > 0
+              ? ` (${strategy.truncated_link_count} truncated)`
+              : ""}
           </span>
         </div>
       </div>
@@ -198,8 +202,8 @@ function StrategyPanel({
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
                 Directed Links in Preview ({matchingLinks.length}
-                {strategy.edge_count > matchingLinks.length
-                  ? ` of ${strategy.edge_count} total`
+                {(strategy.untruncated_edge_count ?? strategy.edge_count) > matchingLinks.length
+                  ? ` of ${strategy.untruncated_edge_count ?? strategy.edge_count} total`
                   : ""}
                 )
               </p>

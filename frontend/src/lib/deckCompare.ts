@@ -1,7 +1,10 @@
 import type {
   ColorFixingMetric,
   ComboEntry,
+  CombosStatus,
   DeckAnalyzeResponse,
+  EventCurveSummary,
+  EventTurnMetric,
   PillarKey,
   ResolvedDeckCard,
   SimulationReportPayload,
@@ -10,6 +13,7 @@ import type {
 export interface ComparisonSideInput {
   label: string;
   engineVersion: string | null;
+  formulaVersion?: string | null;
   data: DeckAnalyzeResponse;
 }
 
@@ -75,6 +79,17 @@ export interface SimulationTurnCompareRow {
   avgB: number | null;
 }
 
+export interface EventCheckpointComparison {
+  eventKey: "commander" | "payoff";
+  eventLabel: string;
+  turn: number;
+  metricA: EventTurnMetric | null;
+  metricB: EventTurnMetric | null;
+  delta: number | null;
+  intervalsOverlap: boolean | null;
+  interpretationNote: string;
+}
+
 export interface TradeOffHighlight {
   id: string;
   tone: "tradeoff" | "gain" | "caution";
@@ -86,6 +101,7 @@ export interface DeckComparisonReport {
   sideA: ComparisonSideInput;
   sideB: ComparisonSideInput;
   engineVersionMismatch: boolean;
+  formulaVersionMismatch: boolean;
   commandersChanged: boolean;
   commandersAdded: CardDiffItem[];
   commandersRemoved: CardDiffItem[];
@@ -138,6 +154,10 @@ export interface DeckComparisonReport {
   combos: {
     warningA: string | null;
     warningB: string | null;
+    statusA: CombosStatus | null;
+    statusB: CombosStatus | null;
+    unavailableA: boolean;
+    unavailableB: boolean;
     exactTotalA: number;
     exactTotalB: number;
     twoCardDelta: number;
@@ -154,6 +174,8 @@ export interface DeckComparisonReport {
     iterationsB: number | null;
     metricRows: SimulationMetricRow[];
     turnOverlay: SimulationTurnCompareRow[];
+    eventComparisons: EventCheckpointComparison[];
+    hasConfidenceIntervals: boolean;
     smallDifferenceNoiseRisk: boolean;
   };
   tradeOffs: TradeOffHighlight[];
@@ -360,6 +382,58 @@ function buildSimulationMetricRows(
     rows,
     smallDifferenceNoiseRisk: Boolean(simA && simB && (smallRateDiffs || smallManaDiffs)),
   };
+}
+
+export function resolveComboLookupUnavailable(data: DeckAnalyzeResponse): boolean {
+  return data.combos_status === "unavailable" || Boolean(data.combo_warning);
+}
+
+export function compareEventCheckpoints(
+  eventKey: "commander" | "payoff",
+  eventLabel: string,
+  curveA?: EventCurveSummary | null,
+  curveB?: EventCurveSummary | null,
+): EventCheckpointComparison[] {
+  const mapA = new Map<number, EventTurnMetric>(
+    (curveA?.checkpoints ?? []).map((cp) => [cp.turn, cp]),
+  );
+  const mapB = new Map<number, EventTurnMetric>(
+    (curveB?.checkpoints ?? []).map((cp) => [cp.turn, cp]),
+  );
+  const turns = Array.from(new Set([...mapA.keys(), ...mapB.keys()])).sort((a, b) => a - b);
+
+  return turns.map((turn) => {
+    const metricA = mapA.get(turn) ?? null;
+    const metricB = mapB.get(turn) ?? null;
+    if (metricA && metricB) {
+      const delta = metricB.rate - metricA.rate;
+      const intervalsOverlap =
+        Math.max(metricA.ci_low, metricB.ci_low) <= Math.min(metricA.ci_high, metricB.ci_high);
+      return {
+        eventKey,
+        eventLabel,
+        turn,
+        metricA,
+        metricB,
+        delta,
+        intervalsOverlap,
+        interpretationNote: intervalsOverlap
+          ? "95% Wilson CIs overlap — difference may reflect Monte Carlo sampling variance."
+          : "95% Wilson CIs are disjoint — statistically separated under Goldfish assumptions.",
+      };
+    }
+
+    return {
+      eventKey,
+      eventLabel,
+      turn,
+      metricA,
+      metricB,
+      delta: null,
+      intervalsOverlap: null,
+      interpretationNote: "Single-sided EventCurve checkpoint — missing on comparator side.",
+    };
+  });
 }
 
 function buildTradeOffHighlights(params: {
@@ -581,8 +655,8 @@ export function compareDeckAnalyses(
       directSupportB: sB?.direct_support.length ?? 0,
       supportA: sA?.support.length ?? 0,
       supportB: sB?.support.length ?? 0,
-      edgeCountA: sA?.edge_count ?? 0,
-      edgeCountB: sB?.edge_count ?? 0,
+      edgeCountA: sA?.untruncated_edge_count ?? sA?.edge_count ?? 0,
+      edgeCountB: sB?.untruncated_edge_count ?? sB?.edge_count ?? 0,
     };
   });
 
@@ -618,6 +692,22 @@ export function compareDeckAnalyses(
     avgB: turnMapB.has(turn) ? Number((turnMapB.get(turn) ?? 0).toFixed(2)) : null,
   }));
 
+  const eventComparisons: EventCheckpointComparison[] = [
+    ...compareEventCheckpoints(
+      "commander",
+      "Commander Cast",
+      a.simulation?.commander_event,
+      b.simulation?.commander_event,
+    ),
+    ...compareEventCheckpoints(
+      "payoff",
+      "Lens Payoff",
+      a.simulation?.payoff_event,
+      b.simulation?.payoff_event,
+    ),
+  ];
+  const hasConfidenceIntervals = eventComparisons.some((c) => c.intervalsOverlap !== null);
+
   const powerDelta = b.analysis.power_rating - a.analysis.power_rating;
   const deckbuildingDelta = b.analysis.deckbuilding_score - a.analysis.deckbuilding_score;
   const effectiveAvgCmcDelta = b.analysis.effective_avg_cmc - a.analysis.effective_avg_cmc;
@@ -638,12 +728,32 @@ export function compareDeckAnalyses(
     antiSynergiesRemoved: antiDiff.removed,
   });
 
+  const engineA = a.engine_version ?? sideA.engineVersion;
+  const engineB = b.engine_version ?? sideB.engineVersion;
+  const formulaA = a.formula_version ?? sideA.formulaVersion ?? null;
+  const formulaB = b.formula_version ?? sideB.formulaVersion ?? null;
+
+  const comboStatusA = a.combos_status ?? null;
+  const comboStatusB = b.combos_status ?? null;
+  const comboUnavailableA = resolveComboLookupUnavailable(a);
+  const comboUnavailableB = resolveComboLookupUnavailable(b);
+
+  const normalizedSideA: ComparisonSideInput = {
+    ...sideA,
+    engineVersion: engineA,
+    formulaVersion: formulaA,
+  };
+  const normalizedSideB: ComparisonSideInput = {
+    ...sideB,
+    engineVersion: engineB,
+    formulaVersion: formulaB,
+  };
+
   return {
-    sideA,
-    sideB,
-    engineVersionMismatch:
-      Boolean(sideA.engineVersion && sideB.engineVersion) &&
-      sideA.engineVersion !== sideB.engineVersion,
+    sideA: normalizedSideA,
+    sideB: normalizedSideB,
+    engineVersionMismatch: Boolean(engineA && engineB) && engineA !== engineB,
+    formulaVersionMismatch: Boolean(formulaA && formulaB) && formulaA !== formulaB,
     commandersChanged:
       commanderDiff.added.length > 0 || commanderDiff.removed.length > 0,
     commandersAdded: commanderDiff.added,
@@ -699,6 +809,10 @@ export function compareDeckAnalyses(
     combos: {
       warningA: a.combo_warning,
       warningB: b.combo_warning,
+      statusA: comboStatusA,
+      statusB: comboStatusB,
+      unavailableA: comboUnavailableA,
+      unavailableB: comboUnavailableB,
       exactTotalA: a.combos.total_exact_combos,
       exactTotalB: b.combos.total_exact_combos,
       twoCardDelta: b.combos.two_card_combos.length - a.combos.two_card_combos.length,
@@ -715,6 +829,8 @@ export function compareDeckAnalyses(
       iterationsB: b.simulation?.iterations ?? null,
       metricRows: simRows,
       turnOverlay,
+      eventComparisons,
+      hasConfidenceIntervals,
       smallDifferenceNoiseRisk,
     },
     tradeOffs,

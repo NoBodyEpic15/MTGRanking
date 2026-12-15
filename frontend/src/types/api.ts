@@ -381,6 +381,30 @@ export interface SimulationTurnPoint {
   p75_mana: number | null;
 }
 
+export interface EventTurnMetric {
+  turn: number;
+  rate: number;
+  ci_low: number;
+  ci_high: number;
+}
+
+export interface EventCurveSummary {
+  horizon: number;
+  waiting_turns: number;
+  median_turn: number | null;
+  checkpoints: EventTurnMetric[];
+}
+
+export interface ScenarioSimulationResult {
+  scenario_id: string;
+  iterations: number;
+  commander_cast_rate: number | null;
+  commander_recast_rate: number | null;
+  post_wipe_mana_t6: number | null;
+  protection_saves: number;
+  limitations: string[];
+}
+
 export interface SimulationReportPayload {
   iterations: number;
   turns: number;
@@ -399,6 +423,9 @@ export interface SimulationReportPayload {
   avg_combo_assembly_turn: number | null;
   color_hit_rate_t3: number | null;
   mana_by_turn: SimulationTurnPoint[];
+  commander_event?: EventCurveSummary | null;
+  payoff_event?: EventCurveSummary | null;
+  scenarios?: Record<string, ScenarioSimulationResult> | null;
 }
 
 export interface DeckAnalyzeRequest {
@@ -410,29 +437,51 @@ export interface DeckAnalyzeRequest {
   bypass_combo_cache?: boolean;
 }
 
+export type IntelligenceActivationSpeed =
+  | "instant_speed"
+  | "sorcery_speed"
+  | "triggered"
+  | "static"
+  | "mixed";
+
+export interface IntelligenceSignal {
+  channel: string;
+  direction: "provides" | "uses";
+  evidence: string;
+  origin: "type" | "text" | "keyword";
+}
+
+export interface IntelligenceProfile {
+  name: string;
+  commander: boolean;
+  signals: IntelligenceSignal[];
+  colors_produced?: string[];
+  activation_speed?: IntelligenceActivationSpeed | null;
+  summoning_sick_relevant?: boolean | null;
+  back_face_signals?: IntelligenceSignal[];
+  conditions?: string[];
+}
+
+export interface IntelligenceStrategy {
+  archetype: string;
+  commanders: string[];
+  direct_support: string[];
+  support: string[];
+  recipients: string[];
+  edge_count: number;
+  untruncated_edge_count?: number;
+  truncated_link_count?: number;
+}
+
 export interface DeckIntelligence {
-  profiles: Array<{
-    name: string;
-    commander: boolean;
-    signals: Array<{
-      channel: string;
-      direction: "provides" | "uses";
-      evidence: string;
-      origin: "type" | "text" | "keyword";
-    }>;
-  }>;
-  strategies: Array<{
-    archetype: string;
-    commanders: string[];
-    direct_support: string[];
-    support: string[];
-    recipients: string[];
-    edge_count: number;
-  }>;
+  profiles: IntelligenceProfile[];
+  strategies: IntelligenceStrategy[];
   links: Array<{ source: string; target: string; channel: string }>;
   total_links: number;
   skipped: string[];
 }
+
+export type CombosStatus = "ok" | "cached" | "unavailable" | "skipped";
 
 export interface DeckAnalyzeResponse {
   intelligence?: DeckIntelligence | null;
@@ -448,6 +497,9 @@ export interface DeckAnalyzeResponse {
   legality: LegalityReport;
   combos: ComboLookupResponse;
   combo_warning: string | null;
+  combos_status?: CombosStatus | null;
+  engine_version?: string | null;
+  formula_version?: string | null;
   lens_evaluation: DeckLensEvaluation;
   analysis: DeckAnalysisReport;
   simulation: SimulationReportPayload | null;

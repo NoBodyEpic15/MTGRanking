@@ -6,6 +6,8 @@ import type {
   DeckAnalyzeResponse,
   GameChangerMatch,
   ImprovementSuggestion,
+  IntelligenceActivationSpeed,
+  IntelligenceSignal,
   ResolvedDeckCard,
 } from "../types/api";
 import { type CardIntelligenceSummary, getCardIntelligenceSummary } from "./intelligence.ts";
@@ -13,6 +15,14 @@ import { type CardIntelligenceSummary, getCardIntelligenceSummary } from "./inte
 export interface CardComboMatch {
   bucket: "2" | "3" | "4+" | "near";
   entry: ComboEntry;
+}
+
+export interface CardV3Attributes {
+  colorsProduced: string[];
+  activationSpeed: IntelligenceActivationSpeed | null;
+  summoningSickRelevant: boolean | null;
+  backFaceSignals: IntelligenceSignal[];
+  conditions: string[];
 }
 
 export interface CardInspectorData {
@@ -26,7 +36,9 @@ export interface CardInspectorData {
   gameChanger: GameChangerMatch | null;
   bracketTriggers: BracketTrigger[];
   relatedImprovements: ImprovementSuggestion[];
-  /** Extension slot reserved for future Card Intelligence V3+ attributes. */
+  /** Structured R4 attributes extracted when Card Intelligence V3+ fields are present. */
+  v3Attributes?: CardV3Attributes | null;
+  /** Extension slot reserved for future unmodeled Card Intelligence V3+ attributes. */
   futureV3Metadata?: Record<string, unknown> | null;
 }
 
@@ -138,6 +150,22 @@ export function buildCardInspectorData(
     imp.target_cards.some((target) => matchesAnyVariant(target, variants)),
   );
 
+  const profile = intelligenceSummary.profile;
+  const colorsProduced = profile?.colors_produced ?? [];
+  const activationSpeed = profile?.activation_speed ?? null;
+  const summoningSickRelevant =
+    typeof profile?.summoning_sick_relevant === "boolean"
+      ? profile.summoning_sick_relevant
+      : null;
+  const backFaceSignals = profile?.back_face_signals ?? [];
+  const conditions = profile?.conditions ?? [];
+  const hasV3Attributes =
+    colorsProduced.length > 0 ||
+    activationSpeed !== null ||
+    summoningSickRelevant !== null ||
+    backFaceSignals.length > 0 ||
+    conditions.length > 0;
+
   return {
     requestedName,
     displayName,
@@ -149,6 +177,15 @@ export function buildCardInspectorData(
     gameChanger,
     bracketTriggers,
     relatedImprovements,
+    v3Attributes: hasV3Attributes
+      ? {
+          colorsProduced,
+          activationSpeed,
+          summoningSickRelevant,
+          backFaceSignals,
+          conditions,
+        }
+      : null,
     futureV3Metadata: null,
   };
 }

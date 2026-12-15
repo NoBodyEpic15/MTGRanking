@@ -27,6 +27,7 @@ import {
 interface DeckHistoryViewProps {
   snapshots: DeckSnapshot[];
   currentEngineVersion: string | null;
+  currentFormulaVersion?: string | null;
   activeSnapshotId: string | null;
   storageError?: string | null;
   onLoadSnapshot: (snapshot: DeckSnapshot) => void;
@@ -68,6 +69,7 @@ function formatSavedDate(iso: string): string {
 export function DeckHistoryView({
   snapshots,
   currentEngineVersion,
+  currentFormulaVersion,
   activeSnapshotId,
   storageError,
   onLoadSnapshot,
@@ -103,6 +105,7 @@ export function DeckHistoryView({
       snap.deckHash,
       commanders,
       snap.engineVersion ?? "",
+      snap.formulaVersion ?? snap.response.formula_version ?? "",
     ]
       .join(" ")
       .toLowerCase();
@@ -400,10 +403,15 @@ export function DeckHistoryView({
                         const powerDiff = prev
                           ? ver.response.analysis.power_rating - prev.response.analysis.power_rating
                           : null;
+                        const verFormula = ver.formulaVersion ?? ver.response.formula_version ?? null;
                         const engineDiffers =
                           Boolean(currentEngineVersion) &&
                           Boolean(ver.engineVersion) &&
                           ver.engineVersion !== currentEngineVersion;
+                        const formulaDiffers =
+                          Boolean(currentFormulaVersion) &&
+                          Boolean(verFormula) &&
+                          verFormula !== currentFormulaVersion;
 
                         return (
                           <tr key={ver.id} className="hover:bg-[#0f1520]">
@@ -451,12 +459,13 @@ export function DeckHistoryView({
                             <td className="py-2 pl-2">
                               <span
                                 className={`rounded border px-1.5 py-0.5 text-[10px] ${
-                                  engineDiffers
+                                  engineDiffers || formulaDiffers
                                     ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
                                     : "border-slate-700 bg-slate-800/70 text-slate-400"
                                 }`}
                               >
                                 {ver.engineVersion ? `v${ver.engineVersion}` : "Unknown"}
+                                {verFormula ? ` · ${verFormula}` : ""}
                               </span>
                             </td>
                           </tr>
@@ -493,10 +502,15 @@ export function DeckHistoryView({
             const isActive = snap.id === activeSnapshotId;
             const isEditing = editingId === snap.id;
             const isSelectedForCompare = selectedCompareIds.includes(snap.id);
+            const snapFormula = snap.formulaVersion ?? snap.response.formula_version ?? null;
             const engineDiffers =
               Boolean(currentEngineVersion) &&
               Boolean(snap.engineVersion) &&
               snap.engineVersion !== currentEngineVersion;
+            const formulaDiffers =
+              Boolean(currentFormulaVersion) &&
+              Boolean(snapFormula) &&
+              snapFormula !== currentFormulaVersion;
             const offBracket = getBracketColors(analysis.official_bracket.official_bracket);
 
             return (
@@ -652,11 +666,12 @@ export function DeckHistoryView({
                     <span>#{snap.deckHash.slice(0, 8)}</span>
                     <span
                       className={`inline-flex items-center gap-1 ${
-                        engineDiffers ? "text-amber-300" : "text-slate-400"
+                        engineDiffers || formulaDiffers ? "text-amber-300" : "text-slate-400"
                       }`}
                     >
-                      {engineDiffers && <AlertTriangle className="h-3 w-3" />}
+                      {(engineDiffers || formulaDiffers) && <AlertTriangle className="h-3 w-3" />}
                       Engine {snap.engineVersion ? `v${snap.engineVersion}` : "unknown"}
+                      {snapFormula ? ` · Formula ${snapFormula}` : ""}
                       {engineDiffers && currentEngineVersion ? ` (live v${currentEngineVersion})` : ""}
                     </span>
                     <span>{simulation ? `${simulation.iterations} sim runs` : "Static only"}</span>

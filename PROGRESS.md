@@ -120,6 +120,16 @@ Every deck evaluation answers 3 distinct questions:
 - Hardened product resilience & accessibility: added [`ViewErrorBoundary`](frontend/src/components/ViewErrorBoundary.tsx) around lazy routes, global `:focus-visible` outlines and `overflow-x: clip` in [`index.css`](frontend/src/index.css), an inline SVG favicon in [`index.html`](frontend/index.html) (eliminating `/favicon.ico` 404), and fixed mobile (`375px`) wrapping/overflow in header, sample cards, and comparison selects.
 - Added Node 22 native unit tests ([`helpers.test.ts`](frontend/tests/helpers.test.ts), `npm run test` — 5/5 passing) and completed FastAPI `TestClient` + Desktop (`1440×900`) / Mobile (`375×812`) browser QA.
 
+## 2026-12-15 — Architecture Roadmap & Codex Backend Capability Requests (`docs/architecture-roadmap-and-backend-requests`)
+
+- Audited the end-to-end codebase against the nine-part long-term vision and published [`ARCHITECTURE_ROADMAP.md`](docs/ARCHITECTURE_ROADMAP.md), [`BACKEND_CAPABILITY_REQUESTS.md`](docs/BACKEND_CAPABILITY_REQUESTS.md), and a [`README.md`](README.md) roadmap link (`R1–R5` typed backend extension contracts).
+
+## 2026-12-15 — R1–R5 Frontend Readiness & CI Hardening (`feat/r1-r5-frontend-ready-and-ci`)
+
+- Hardened [`.github/workflows/ci.yml`](.github/workflows/ci.yml) to run `python -m benchmarks.calibrate --check` in the engine job and `npm run test` before `typecheck` / `build` in the frontend job, and updated [`ARCHITECTURE_ROADMAP.md`](docs/ARCHITECTURE_ROADMAP.md) §5.2 to accurately reflect existing `postgres:16-alpine` CI test coverage.
+- Extended [`api.ts`](frontend/src/types/api.ts), [`simulation.ts`](frontend/src/lib/simulation.ts), [`deckCompare.ts`](frontend/src/lib/deckCompare.ts), [`cardInspector.ts`](frontend/src/lib/cardInspector.ts), and [`historyStorage.ts`](frontend/src/lib/historyStorage.ts) with strictly optional, zero-placeholder support for backend requests `R1` (`EventCurveSummary` checkpoints + 95% Wilson sampling CIs), `R2` (`engine_version`, `formula_version`, `combos_status`), `R3` (`untruncated_edge_count`, `truncated_link_count`), `R4` (Card Intelligence V3+ attributes), and `R5` (stress-test diagnostic `scenarios`).
+- Updated [`SimulationExplorer`](frontend/src/components/SimulationExplorer.tsx), [`DeckComparisonView`](frontend/src/components/DeckComparisonView.tsx), [`AnalysisExplainabilityPanel`](frontend/src/components/AnalysisExplainabilityPanel.tsx), [`StrategyIntelligenceCard`](frontend/src/components/StrategyIntelligenceCard.tsx), [`CardInspectorDrawer`](frontend/src/components/CardInspectorDrawer.tsx), [`DeckHistoryView`](frontend/src/components/DeckHistoryView.tsx), and [`App.tsx`](frontend/src/App.tsx) to auto-activate each capability cleanly as backend PRs land while preserving honest unknown/awaiting states beforehand.
+
 
 
 

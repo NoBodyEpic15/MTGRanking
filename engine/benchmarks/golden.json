@@ -178,8 +178,8 @@
     "official": 5,
     "effective": 3,
     "power": {
-      "min": 6.53,
-      "max": 7.03
+      "min": 5.93,
+      "max": 6.43
     },
     "building": {
       "min": 57.1,

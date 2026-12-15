@@ -45,10 +45,10 @@ Every deck evaluation answers 3 distinct questions:
   - Decoupled `BaseSimulator` + NumPy `GoldfishSimulator` (opening hands, free mulligan, effective curve via `eCMC`, mana/turn, commander cast turn, lens payoff turns) wired into `SimulationMetricsInput`.
   - Benchmark calibration suite and golden test decklists in `engine/benchmarks/`.
 
-### [ ] Step 4 — Vertical Slice Frontend Dashboard (React + Tailwind)
-- Unified import bar (Archidekt/Moxfield/paste) + sample decks.
-- Top banner (Power `0–10`, Deckbuilding `%`, Official vs. Effective Bracket, Mismatch alert).
-- Active Commander Lens card, 6-axis radar chart, Mana vs. Effective Curve chart, Combo Inspector, Scryfall card grid, Transparent Math drawer.
+### [x] Step 4 — Vertical Slice Frontend Dashboard (React + Tailwind)
+- Unified backend endpoints: `GET /api/v1/samples` (3 complete 100-card decks + offline 248-card Scryfall `InMemoryCardCatalog` fallback with DFC images) and `POST /api/v1/analyze` (text/URL/sample import, Commander legality, Commander Spellbook lookup with graceful fallback, Lens evaluation, and 6-pillar analysis with Track B `simulation` payload hook + `FRONTEND_ORIGIN` CORS).
+- React + TypeScript + Tailwind + Recharts dashboard (`frontend/src/`): unified import bar with automatic Moxfield 403 paste fallback, 3 one-click sample cards, Score Hero Banner (Power `0–10`, Deckbuilding `%`, Official vs. Effective Bracket + Mismatch Alert), Active Commander Lens card, 6-Axis Radar, Raw vs. Effective `eCMC` Bar Chart, hypergeometric Color Fixing & Goldfish placeholder/chart, Combo/Synergy/Advisor inspector, Scryfall Role/Visual Decklist Explorer (lazy loading, hover zoom, DFC flip), and Transparent Math slide-over drawer.
+- Verified with `ruff check`, `pytest`, and `npm run typecheck` / `npm run build` (`test_analyze_api.py` offline API suite passing).
 
 ### [ ] Step 5 — Cloud Deployment & Automation
 - Supabase PostgreSQL connection + GitHub Secrets (`DATABASE_URL`).

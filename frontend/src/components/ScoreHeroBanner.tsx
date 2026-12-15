@@ -1,0 +1,318 @@
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Info,
+  ShieldAlert,
+} from "lucide-react";
+import { useState } from "react";
+
+import { MANA_COLOR_META, getBracketColors, getCardImageUrl } from "../lib/cards";
+import type { DeckAnalyzeResponse, PillarKey } from "../types/api";
+
+interface ScoreHeroBannerProps {
+  data: DeckAnalyzeResponse;
+  onInspectPillar: (key?: PillarKey) => void;
+}
+
+export function ScoreHeroBanner({ data, onInspectPillar }: ScoreHeroBannerProps) {
+  const [warningsExpanded, setWarningsExpanded] = useState(false);
+
+  const { analysis, legality, commanders, deck_name, combo_warning } = data;
+  const offStyle = getBracketColors(analysis.official_bracket.official_bracket);
+  const effStyle = getBracketColors(analysis.effective_bracket);
+  const { mismatch_alert } = analysis;
+
+  const issueCount =
+    legality.errors.length + legality.warnings.length + (combo_warning ? 1 : 0);
+
+  const mismatchClasses =
+    mismatch_alert.direction === "aligned"
+      ? "border-emerald-500/30 bg-emerald-500/8 text-emerald-200"
+      : mismatch_alert.direction === "under_bracketed"
+        ? "border-amber-500/40 bg-amber-500/10 text-amber-200"
+        : "border-rose-500/40 bg-rose-500/10 text-rose-200";
+
+  return (
+    <section className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-5 sm:p-6">
+      <div className="flex flex-col gap-4 border-b border-slate-800/80 pb-5 md:flex-row md:items-center md:justify-between">
+        <div className="flex items-center gap-4">
+          <div className="flex -space-x-3">
+            {commanders.length > 0 ? (
+              commanders.map((cmd, idx) => {
+                const img = getCardImageUrl(cmd, 0, "art_crop");
+                return img ? (
+                  <img
+                    key={`${cmd.input_name}-${idx}`}
+                    src={img}
+                    alt={cmd.name ?? cmd.input_name}
+                    className="h-14 w-20 rounded-lg border border-slate-700 object-cover shadow"
+                  />
+                ) : (
+                  <div
+                    key={`${cmd.input_name}-${idx}`}
+                    className="flex h-14 w-16 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 font-mono text-xs text-slate-400"
+                  >
+                    CMD
+                  </div>
+                );
+              })
+            ) : (
+              <div className="flex h-14 w-16 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 font-mono text-xs text-slate-400">
+                DECK
+              </div>
+            )}
+          </div>
+
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="truncate text-lg font-semibold tracking-tight text-white sm:text-xl">
+                {deck_name ||
+                  commanders.map((c) => c.name ?? c.input_name).join(" & ") ||
+                  "Untitled Commander Deck"}
+              </h2>
+              <span className="rounded border border-slate-700 bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] uppercase text-slate-300">
+                {data.source_type}
+              </span>
+              <span
+                className={`rounded border px-2 py-0.5 font-mono text-[10px] font-medium ${
+                  legality.is_legal
+                    ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
+                    : "border-rose-500/35 bg-rose-500/10 text-rose-300"
+                }`}
+              >
+                {legality.total_cards} Cards · {legality.is_legal ? "Legal" : "Draft / Warnings"}
+              </span>
+            </div>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              <span>
+                {commanders.length > 0
+                  ? commanders.map((c) => c.name ?? c.input_name).join(" // ")
+                  : "No commander specified"}
+              </span>
+              <span className="text-slate-700">|</span>
+              <div className="flex items-center gap-1">
+                {(legality.color_identity.length > 0 ? legality.color_identity : ["C"]).map(
+                  (pip) => (
+                    <span
+                      key={pip}
+                      className={`inline-flex h-4 w-4 items-center justify-center rounded-full border font-mono text-[9px] font-bold ${
+                        MANA_COLOR_META[pip]?.badgeClass ?? MANA_COLOR_META.C.badgeClass
+                      }`}
+                    >
+                      {pip}
+                    </span>
+                  ),
+                )}
+              </div>
+              <span className="text-slate-700">|</span>
+              <span>{analysis.total_lands} Lands</span>
+              <span className="font-mono text-slate-500">#{data.deck_hash.slice(0, 8)}</span>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onInspectPillar()}
+          className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-slate-700 bg-[#151d2b] px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-amber-500/45 hover:text-amber-200 md:self-center"
+        >
+          <Info className="h-3.5 w-3.5 text-amber-400" />
+          Transparent Math Breakdown
+        </button>
+      </div>
+
+      <div className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <button
+          type="button"
+          onClick={() => onInspectPillar("effective_speed")}
+          className="rounded-lg border border-slate-800 bg-[#0b1019] p-4 text-left transition hover:border-slate-700"
+        >
+          <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+            Absolute Power Rating
+          </p>
+          <div className="mt-2 flex items-baseline gap-1.5">
+            <span className="font-mono text-3xl font-bold text-white">
+              {analysis.power_rating.toFixed(2)}
+            </span>
+            <span className="font-mono text-xs text-slate-500">/ 10.0</span>
+          </div>
+          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div
+              className="h-full rounded-full bg-amber-400 transition-all"
+              style={{ width: `${Math.min(100, Math.max(4, analysis.power_rating * 10))}%` }}
+            />
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onInspectPillar("synergy")}
+          className="rounded-lg border border-slate-800 bg-[#0b1019] p-4 text-left transition hover:border-slate-700"
+        >
+          <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+            Deckbuilding Score
+          </p>
+          <div className="mt-2 flex items-baseline gap-1">
+            <span className="font-mono text-3xl font-bold text-sky-300">
+              {analysis.deckbuilding_score.toFixed(1)}%
+            </span>
+          </div>
+          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div
+              className="h-full rounded-full bg-sky-400 transition-all"
+              style={{ width: `${Math.min(100, Math.max(4, analysis.deckbuilding_score))}%` }}
+            />
+          </div>
+        </button>
+
+        <div className="rounded-lg border border-slate-800 bg-[#0b1019] p-4">
+          <div className="flex items-center justify-between">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+              Official WotC Bracket
+            </p>
+            <span className="font-mono text-[10px] text-slate-500">Dec 2026</span>
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            <span
+              className={`rounded-md border px-2.5 py-1 font-mono text-lg font-bold ${offStyle.badge}`}
+            >
+              Bracket {analysis.official_bracket.official_bracket}
+            </span>
+            <span className="text-sm font-medium text-slate-200">
+              {analysis.official_bracket.bracket_name}
+            </span>
+          </div>
+          <p className="mt-2.5 truncate font-mono text-[11px] text-slate-400">
+            {analysis.official_bracket.game_changer_count} Game Changers (
+            {analysis.official_bracket.permanent_fast_mana_count} Fast Mana)
+          </p>
+        </div>
+
+        <div className="rounded-lg border border-slate-800 bg-[#0b1019] p-4">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+            Effective Play Bracket
+          </p>
+          <div className="mt-2 flex items-center gap-2">
+            <span
+              className={`rounded-md border px-2.5 py-1 font-mono text-lg font-bold ${effStyle.badge}`}
+            >
+              Bracket {analysis.effective_bracket}
+            </span>
+            <span className="text-sm font-medium text-slate-200">
+              {analysis.effective_bracket_name}
+            </span>
+          </div>
+          <p className="mt-2.5 font-mono text-[11px] text-slate-400">
+            Avg CMC {analysis.raw_avg_cmc.toFixed(2)} -&gt; eCMC{" "}
+            <span className="text-emerald-300">{analysis.effective_avg_cmc.toFixed(2)}</span>
+          </p>
+        </div>
+      </div>
+
+      {analysis.official_bracket.reasons.length > 0 && (
+        <div className="mt-3.5 rounded-lg border border-slate-800/80 bg-[#0b1019] px-4 py-3">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+            Official Bracket Triggers
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {analysis.official_bracket.reasons.map((trigger, idx) => (
+              <div
+                key={`${trigger.rule}-${idx}`}
+                className="rounded-md border border-slate-700/80 bg-[#151d2b] px-2.5 py-1.5 text-xs text-slate-200"
+              >
+                <span className="font-mono font-semibold text-amber-300">
+                  B{trigger.minimum_bracket}+
+                </span>{" "}
+                <span>{trigger.message}</span>
+              </div>
+            ))}
+          </div>
+          {analysis.official_bracket.game_changers.length > 0 && (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] text-slate-400">Game Changers:</span>
+              {analysis.official_bracket.game_changers.map((gc) => (
+                <span
+                  key={gc.name}
+                  className={`rounded border px-2 py-0.5 text-[11px] ${
+                    gc.is_permanent_fast_mana
+                      ? "border-rose-500/40 bg-rose-500/10 text-rose-300"
+                      : "border-slate-700 bg-slate-800/80 text-slate-200"
+                  }`}
+                >
+                  {gc.name}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className={`mt-3.5 flex items-start gap-3 rounded-lg border px-4 py-3 ${mismatchClasses}`}>
+        {mismatch_alert.direction === "aligned" ? (
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+        ) : (
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+        )}
+        <div>
+          <p className="text-sm font-semibold">{mismatch_alert.headline}</p>
+          <p className="mt-0.5 text-xs leading-relaxed opacity-90">{mismatch_alert.explanation}</p>
+        </div>
+      </div>
+
+      {issueCount > 0 && (
+        <div className="mt-3 rounded-lg border border-slate-800 bg-[#0b1019]">
+          <button
+            type="button"
+            onClick={() => setWarningsExpanded((v) => !v)}
+            className="flex w-full items-center justify-between px-4 py-2.5 text-left text-xs font-medium text-slate-300 hover:text-white"
+          >
+            <span className="flex items-center gap-2">
+              <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
+              {issueCount} Deck Validation / Upstream Notice{issueCount === 1 ? "" : "s"}
+              {!legality.is_legal && (
+                <span className="rounded bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] text-rose-300">
+                  Non-Fatal Draft Warnings
+                </span>
+              )}
+            </span>
+            {warningsExpanded ? (
+              <ChevronUp className="h-4 w-4 text-slate-400" />
+            ) : (
+              <ChevronDown className="h-4 w-4 text-slate-400" />
+            )}
+          </button>
+
+          {warningsExpanded && (
+            <div className="space-y-1.5 border-t border-slate-800 px-4 py-3 text-xs">
+              {combo_warning && (
+                <div className="flex items-start gap-2 text-amber-300">
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>{combo_warning}</span>
+                </div>
+              )}
+              {legality.errors.map((err, i) => (
+                <div key={`err-${i}`} className="flex items-start gap-2 text-rose-300">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    <strong className="font-mono">[{err.code}]</strong> {err.message}
+                  </span>
+                </div>
+              ))}
+              {legality.warnings.map((warn, i) => (
+                <div key={`warn-${i}`} className="flex items-start gap-2 text-amber-200/90">
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    <strong className="font-mono">[{warn.code}]</strong> {warn.message}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

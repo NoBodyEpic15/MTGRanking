@@ -1,0 +1,278 @@
+"""Unit and API tests for Step 4 `/api/v1/samples`, `/api/v1/analyze`, and CORS."""
+
+from __future__ import annotations
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api.analyze import (
+    get_analyze_card_catalog,
+    get_analyze_http_client,
+    get_analyze_spellbook_client,
+)
+from app.api.samples import get_sample_card_catalog
+from app.combos.spellbook import (
+    ComboEntry,
+    ComboLookupResponse,
+    ComboPiece,
+    SpellbookLookupError,
+    compute_deck_hash,
+)
+from app.main import app, create_app
+
+
+class _StubSpellbookClient:
+    """Offline Commander Spellbook stub returning canned combo results."""
+
+    def find_combos(
+        self,
+        *,
+        mainboard: list[str],
+        commanders: list[str],
+        bypass_cache: bool = False,  # noqa: ARG002
+    ) -> ComboLookupResponse:
+        deck_hash = compute_deck_hash(mainboard=mainboard, commanders=commanders)
+        main_set = {name.lower() for name in mainboard}
+
+        two_card: list[ComboEntry] = []
+        if "thassa's oracle" in main_set and "demonic consultation" in main_set:
+            two_card.append(
+                ComboEntry(
+                    id="oracle-consult",
+                    piece_count=2,
+                    pieces=[
+                        ComboPiece(name="Thassa's Oracle", is_in_deck=True),
+                        ComboPiece(name="Demonic Consultation", is_in_deck=True),
+                    ],
+                    uses_commander=False,
+                    identity="ub",
+                    mana_needed="{U}{U}{B}",
+                    produces=["Win the game"],
+                    description="Cast Thassa's Oracle and exile library with Demonic Consultation.",
+                )
+            )
+
+        return ComboLookupResponse(
+            deck_hash=deck_hash,
+            cached=False,
+            total_exact_combos=len(two_card),
+            total_near_combos=0,
+            commander_combo_count=0,
+            two_card_combos=two_card,
+        )
+
+
+class _FailingSpellbookClient:
+    """Stub simulating an unreachable Commander Spellbook upstream API."""
+
+    def find_combos(
+        self,
+        *,
+        mainboard: list[str],  # noqa: ARG002
+        commanders: list[str],  # noqa: ARG002
+        bypass_cache: bool = False,  # noqa: ARG002
+    ) -> ComboLookupResponse:
+        raise SpellbookLookupError("Commander Spellbook timed out after 5s")
+
+
+@pytest.fixture()
+def offline_client() -> TestClient:
+    """TestClient wired to the offline sample catalog and offline Spellbook stub."""
+    app.dependency_overrides[get_analyze_card_catalog] = lambda: get_sample_card_catalog()
+    app.dependency_overrides[get_analyze_spellbook_client] = lambda: _StubSpellbookClient()
+    try:
+        yield TestClient(app)
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_get_samples_returns_three_curated_decks(offline_client: TestClient) -> None:
+    response = offline_client.get("/api/v1/samples")
+    assert response.status_code == 200
+    payload = response.json()
+    samples = payload["samples"]
+
+    assert [s["id"] for s in samples] == [
+        "precon_simic",
+        "jace_polymorph",
+        "cedh_blue_farm",
+    ]
+    for sample in samples:
+        assert sample["card_count"] == 100
+        assert sample["decklist_text"].strip()
+        assert sample["preview_image_uri"]
+        assert len(sample["commanders"]) >= 1
+
+
+def test_analyze_sample_decks_offline(offline_client: TestClient) -> None:
+    # 1. Upgraded Precon (Bracket 2 baseline)
+    precon_res = offline_client.post(
+        "/api/v1/analyze",
+        json={"sample_deck_id": "precon_simic"},
+    )
+    assert precon_res.status_code == 200
+    precon = precon_res.json()
+    assert precon["source_type"] == "sample"
+    assert precon["sample_deck_id"] == "precon_simic"
+    assert precon["legality"]["is_legal"] is True
+    assert precon["legality"]["total_cards"] == 100
+    assert precon["unresolved_cards"] == []
+    assert precon["simulation"] is None
+    assert precon["analysis"]["official_bracket"]["official_bracket"] == 2
+
+    # 2. Jace, Multiverse Architect — Polymorph Cheat Lens + Anti-Synergy + DFC images
+    jace_res = offline_client.post(
+        "/api/v1/analyze",
+        json={"sample_deck_id": "jace_polymorph"},
+    )
+    assert jace_res.status_code == 200
+    jace = jace_res.json()
+    assert jace["legality"]["is_legal"] is True
+    assert jace["legality"]["total_cards"] == 100
+    assert jace["unresolved_cards"] == []
+    assert jace["simulation"] is None
+
+    lenses = [lens["lens_type"] for lens in jace["analysis"]["active_lenses"]]
+    assert "POLYMORPH_CHEAT_LENS" in lenses
+    assert jace["analysis"]["effective_avg_cmc"] < jace["analysis"]["raw_avg_cmc"]
+
+    anti_names = {item["name"] for item in jace["analysis"]["anti_synergies"]}
+    assert "Ornithopter of Paradise" in anti_names
+    assert "Silver Myr" in anti_names
+
+    dfc_cards = [
+        card
+        for card in jace["mainboard"]
+        if (card.get("name") or "")
+        in {
+            "Sink into Stupor // Soporific Springs",
+            "Sea Gate Restoration // Sea Gate, Reborn",
+        }
+    ]
+    assert len(dfc_cards) >= 1
+    for dfc in dfc_cards:
+        assert dfc["image_uris"]["normal"]
+        assert len(dfc["card_faces"]) == 2
+        assert dfc["card_faces"][0]["image_uris"]["normal"]
+        assert dfc["card_faces"][1]["image_uris"]["normal"]
+
+    # 3. Blue Farm cEDH (Bracket 5 + Fast Mana + 2-Card Combos)
+    cedh_res = offline_client.post(
+        "/api/v1/analyze",
+        json={"sample_deck_id": "cedh_blue_farm"},
+    )
+    assert cedh_res.status_code == 200
+    cedh = cedh_res.json()
+    assert cedh["legality"]["is_legal"] is True
+    assert cedh["legality"]["total_cards"] == 100
+    assert cedh["legality"]["commander_count"] == 2
+    assert cedh["unresolved_cards"] == []
+    assert cedh["simulation"] is None
+    assert cedh["analysis"]["official_bracket"]["official_bracket"] == 5
+    assert cedh["analysis"]["official_bracket"]["permanent_fast_mana_count"] > 0
+    assert len(cedh["combos"]["two_card_combos"]) >= 1
+
+
+def test_analyze_plain_text_with_commander_override_and_draft_warnings(
+    offline_client: TestClient,
+) -> None:
+    response = offline_client.post(
+        "/api/v1/analyze",
+        json={
+            "decklist_text": (
+                "1 Sol Ring\n"
+                "1 Brainstorm\n"
+                "1 Polymorph\n"
+                "1 Hullbreaker Horror\n"
+                "5 Island\n"
+            ),
+            "commander_overrides": ["Jace, Multiverse Architect"],
+            "deck_name": "Jace Polymorph Draft",
+        },
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["source_type"] == "text"
+    assert payload["deck_name"] == "Jace Polymorph Draft"
+    assert [c["name"] for c in payload["commanders"]] == ["Jace, Multiverse Architect"]
+    assert payload["legality"]["is_legal"] is False
+    assert any(err["code"] == "INVALID_DECK_SIZE" for err in payload["legality"]["errors"])
+    lenses = [lens["lens_type"] for lens in payload["analysis"]["active_lenses"]]
+    assert "POLYMORPH_CHEAT_LENS" in lenses
+
+
+def test_analyze_moxfield_403_returns_structured_fallback() -> None:
+    def _mock_moxfield_403(request: httpx.Request) -> httpx.Response:  # noqa: ARG001
+        return httpx.Response(status_code=403, json={"message": "Cloudflare challenge"})
+
+    mock_http = httpx.Client(transport=httpx.MockTransport(_mock_moxfield_403))
+    app.dependency_overrides[get_analyze_card_catalog] = lambda: get_sample_card_catalog()
+    app.dependency_overrides[get_analyze_spellbook_client] = lambda: _StubSpellbookClient()
+    app.dependency_overrides[get_analyze_http_client] = lambda: mock_http
+    try:
+        client = TestClient(app)
+        response = client.post(
+            "/api/v1/analyze",
+            json={"url": "https://www.moxfield.com/decks/abc123XYZ"},
+        )
+        assert response.status_code == 502
+        detail = response.json()["detail"]
+        assert detail["code"] == "MOXFIELD_CLOUDFLARE_BLOCKED"
+        assert detail["fallback_action"] == "paste_plain_text"
+    finally:
+        mock_http.close()
+        app.dependency_overrides.clear()
+
+
+def test_analyze_graceful_fallback_when_spellbook_fails() -> None:
+    app.dependency_overrides[get_analyze_card_catalog] = lambda: get_sample_card_catalog()
+    app.dependency_overrides[get_analyze_spellbook_client] = lambda: _FailingSpellbookClient()
+    try:
+        client = TestClient(app)
+        response = client.post(
+            "/api/v1/analyze",
+            json={"sample_deck_id": "jace_polymorph"},
+        )
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["combo_warning"] is not None
+        assert "unavailable" in payload["combo_warning"].lower()
+        assert payload["combos"]["total_exact_combos"] == 0
+        assert payload["analysis"]["power_rating"] > 0
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_analyze_invalid_sample_returns_404(offline_client: TestClient) -> None:
+    response = offline_client.post(
+        "/api/v1/analyze",
+        json={"sample_deck_id": "does_not_exist"},
+    )
+    assert response.status_code == 404
+    assert response.json()["detail"]["code"] == "SAMPLE_DECK_NOT_FOUND"
+
+
+def test_analyze_empty_payload_returns_422(offline_client: TestClient) -> None:
+    response = offline_client.post("/api/v1/analyze", json={})
+    assert response.status_code == 422
+
+
+def test_cors_allows_localhost_and_frontend_origin_env(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("FRONTEND_ORIGIN", "https://mtgranking.vercel.app")
+    configured_app = create_app()
+    client = TestClient(configured_app)
+
+    for origin in ("http://localhost:5173", "https://mtgranking.vercel.app"):
+        resp = client.options(
+            "/api/v1/analyze",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+        assert resp.status_code == 200
+        assert resp.headers.get("access-control-allow-origin") == origin

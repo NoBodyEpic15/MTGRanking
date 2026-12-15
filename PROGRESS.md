@@ -35,15 +35,15 @@ Every deck evaluation answers 3 distinct questions:
 - Fixed `.github/workflows/sync-scryfall.yml` to guard empty `DATABASE_URL` in bash instead of job-level `if:`.
 - Verified with `ruff check`, `pytest` (25 passing with PostgreSQL 16; 22 passing / 3 DB-skipped offline), and frontend `typecheck`/`build`.
 
-### [x] Step 3 — Commander Lenses, Monte Carlo Simulator & Scoring Engine (Track A & Track B DONE)
-- **[x] Track A (`feat/step-3-lenses-brackets` — DONE, PR #2):**
+### [~] Step 3 — Commander Lenses, Monte Carlo Simulator & Scoring Engine (Track A and B merged, calibration ongoing)
+- **[x] Track A (`feat/step-3-lenses-brackets` — DONE):**
   - Commander Lens system (`engine/app/lenses/`): rule-based DNA detector + `commander_overrides.json` + evaluator covering `POLYMORPH_CHEAT_LENS` (*Jace, Multiverse Architect*, *Kaalia*, *Winota*, *Jalira*), `GRAVEYARD_ENGINE_LENS` (*Muldrotha*, *Meren*, *Teval*), `COST_REDUCTION_LENS` (*Animar*, *Urza*, *Mizzix*), `COMMAND_ZONE_VALUE_LENS` (*Tymna*, *Kraum*, *Korvold*, *Yuriko*, *Kinnan*), and `STAX_CONTROL_LENS` (*Grand Arbiter Augustin IV*).
   - Official Dec 2026 WotC Brackets (`engine/config/wotc_brackets.json`, `engine/app/analyzer/brackets.py`): all 59 categorized Game Changers (`Sol Ring` exempt), 2-card combo / multi-extra-turn / MLD triggers, and downgrade cuts.
   - Static Analyzer & Score Aggregator (`engine/app/analyzer/`): hypergeometric color fixing (`mana_math.py`), 6-pillar scoring (`pillars.py`) with optional `SimulationMetricsInput` hook, Power Rating (`0–10`), Deckbuilding Score (`0–100%`), Official vs. Effective Bracket mismatch alerts, and Improvement Advisor (`scoring.py`).
   - Verified with `ruff check` and `pytest` (35 passing offline; 13 new unit tests across `test_lenses.py`, `test_brackets.py`, `test_analyzer.py`).
-- **[x] Track B (`feat/step-3-simulator-benchmarks` — DONE, PR #4):**
-  - Decoupled `BaseSimulator`, immutable `Deck`/`Card`/`Config`/`SimulationReport`, NumPy `GoldfishSimulator` (opening hands, free redraw, untapped land priority, `eCMC` gating, quartiles `p25_mana`/`p75_mana`, commander/payoff reach rates), and `from_resolved()` adapter inside `engine/app/simulator/`.
-  - 18 offline calibration decklists, golden expectations (`engine/benchmarks/golden.json`), calibration CLI (`python -m benchmarks.calibrate --check`), and unit tests (`test_goldfish_simulator.py`).
+- **[x] Track B (PR #4 merged, offline):**
+  - Decoupled `BaseSimulator` + NumPy `GoldfishSimulator` (opening hands, free mulligan, effective curve via `eCMC`, mana/turn, commander cast turn, lens payoff turns) wired into `SimulationMetricsInput`.
+  - Benchmark calibration suite and golden test decklists in `engine/benchmarks/`.
 
 ### [x] Step 4 — Vertical Slice Frontend Dashboard (React + Tailwind) & Goldfish Sidecar
 - Unified backend endpoints: `GET /api/v1/samples` (3 complete 100-card decks + offline 248-card Scryfall `InMemoryCardCatalog` fallback with DFC images) and `POST /api/v1/analyze` (text/URL/sample import, Commander legality, Commander Spellbook lookup with graceful fallback, Lens evaluation, and 6-pillar analysis with `FRONTEND_ORIGIN` CORS).
@@ -59,6 +59,7 @@ Every deck evaluation answers 3 distinct questions:
 ---
 
 ## Open Issues & Safe Parallel Tasks
-Track A and Track B are complete and merged; remaining work:
-1. **Score Calibration Validation:** Validate with Codex how `GoldfishSimulator` metrics and reach rates should weight into `SimulationMetricsInput` and `effective_speed` before replacing the static reference score.
-2. **Step 5 (Cloud Deployment & Automation):** Configure Supabase `DATABASE_URL`, Vercel frontend deploy, and production backend container deploy.
+PR #4 is merged. The live endpoint still uses static scoring.
+1. **Simulation calibration** — First-hit curves, matched controls and a three-horizon study on 18 fixtures plus two controls. See [findings](engine/benchmarks/RESEARCH.md). Production scores unchanged.
+2. **API and UI** — [Integration handoff](engine/benchmarks/ANTIGRAVITY.md). Display coverage with conditional averages.
+3. **Analyzer** — Reconcile displayed weights, test bonus discontinuities and classify combo outcomes before enabling simulation-based ranking.

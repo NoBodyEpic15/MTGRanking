@@ -2,6 +2,7 @@ import {
   Activity,
   Database,
   Gauge,
+  GitCompare,
   History,
   Layers,
   LayoutDashboard,
@@ -16,6 +17,7 @@ import { ImportPanel, type RestoredDeckDraft } from "./components/ImportPanel";
 import { InspectorTabs } from "./components/InspectorTabs";
 import { ScoreHeroBanner } from "./components/ScoreHeroBanner";
 import { ApiRequestError, analyzeDeck, fetchHealth, fetchSamples } from "./lib/api";
+import type { ComparisonSideInput } from "./lib/deckCompare";
 import {
   type DeckSnapshot,
   clearAllSnapshots,
@@ -63,6 +65,11 @@ const DeckHistoryView = lazy(() =>
     default: m.DeckHistoryView,
   })),
 );
+const DeckComparisonView = lazy(() =>
+  import("./components/DeckComparisonView").then((m) => ({
+    default: m.DeckComparisonView,
+  })),
+);
 const ChartsSection = lazy(() =>
   import("./components/ChartsSection").then((m) => ({ default: m.ChartsSection })),
 );
@@ -80,7 +87,7 @@ const CardInspectorDrawer = lazy(() =>
   })),
 );
 
-type WorkspaceTab = "overview" | "synergy" | "simulation" | "history";
+type WorkspaceTab = "overview" | "synergy" | "simulation" | "history" | "compare";
 
 export default function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -99,6 +106,10 @@ export default function App() {
   const [snapshotNotice, setSnapshotNotice] = useState<string | null>(null);
   const [storageError, setStorageError] = useState<string | null>(null);
   const [restoredDraft, setRestoredDraft] = useState<RestoredDeckDraft | null>(null);
+  const [comparisonSeed, setComparisonSeed] = useState<{
+    sideA: ComparisonSideInput;
+    sideB: ComparisonSideInput;
+  } | null>(null);
 
   const [errorBanner, setErrorBanner] = useState<{
     code: string;
@@ -111,7 +122,10 @@ export default function App() {
   const [synergyFocusCard, setSynergyFocusCard] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedPillarKey, setSelectedPillarKey] = useState<PillarKey>("effective_speed");
-  const [inspectedCardName, setInspectedCardName] = useState<string | null>(null);
+  const [inspectedCardContext, setInspectedCardContext] = useState<{
+    cardName: string;
+    data: DeckAnalyzeResponse;
+  } | null>(null);
 
   useEffect(() => {
     fetchHealth()
@@ -141,7 +155,7 @@ export default function App() {
     setActiveSnapshotId(null);
     setSnapshotNotice(null);
     setErrorBanner(null);
-    setInspectedCardName(null);
+    setInspectedCardContext(null);
     setSynergyFocusCard(null);
     setActiveView("overview");
     setLastSubmittedDecklistText(req.decklist_text?.trim() ? req.decklist_text : null);
@@ -210,7 +224,7 @@ export default function App() {
 
   function handleLoadSnapshot(snapshot: DeckSnapshot) {
     setErrorBanner(null);
-    setInspectedCardName(null);
+    setInspectedCardContext(null);
     setSynergyFocusCard(null);
     setSnapshotNotice(null);
     setActiveSampleId(snapshot.response.sample_deck_id ?? null);
@@ -270,24 +284,63 @@ export default function App() {
     return { importedCount: imported.length, skippedCount };
   }
 
+  function handleCompareSnapshots(snapA: DeckSnapshot, snapB: DeckSnapshot) {
+    setComparisonSeed({
+      sideA: {
+        label: `${snapA.deckName} (${snapA.versionName})`,
+        engineVersion: snapA.engineVersion,
+        data: snapA.response,
+      },
+      sideB: {
+        label: `${snapB.deckName} (${snapB.versionName})`,
+        engineVersion: snapB.engineVersion,
+        data: snapB.response,
+      },
+    });
+    setActiveView("compare");
+  }
+
+  function handleCompareVsActive(snap: DeckSnapshot) {
+    if (!analysisData) return;
+    setComparisonSeed({
+      sideA: {
+        label: `${snap.deckName} (${snap.versionName})`,
+        engineVersion: snap.engineVersion,
+        data: snap.response,
+      },
+      sideB: {
+        label: `${deriveDefaultDeckName(analysisData)} (Active)`,
+        engineVersion: health?.version ?? null,
+        data: analysisData,
+      },
+    });
+    setActiveView("compare");
+  }
+
   function handleInspectPillar(key?: PillarKey) {
     if (key) {
       setSelectedPillarKey(key);
     } else if (analysisData?.analysis.pillars.length) {
       setSelectedPillarKey(analysisData.analysis.pillars[0].key);
     }
-    setInspectedCardName(null);
+    setInspectedCardContext(null);
     setDrawerOpen(true);
   }
 
   function handleInspectCard(cardName: string) {
+    if (!analysisData) return;
     setDrawerOpen(false);
-    setInspectedCardName(cardName);
+    setInspectedCardContext({ cardName, data: analysisData });
+  }
+
+  function handleInspectCardFromDeck(cardName: string, data: DeckAnalyzeResponse) {
+    setDrawerOpen(false);
+    setInspectedCardContext({ cardName, data });
   }
 
   function handleExploreSynergyCard(cardName?: string) {
     setDrawerOpen(false);
-    setInspectedCardName(null);
+    setInspectedCardContext(null);
     setSynergyFocusCard(cardName ?? null);
     setActiveView("synergy");
   }
@@ -323,6 +376,23 @@ export default function App() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setActiveView((prev) =>
+                  prev === "compare" && analysisData ? "overview" : "compare",
+                )
+              }
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                activeView === "compare"
+                  ? "border-sky-500/50 bg-sky-500/15 text-sky-200"
+                  : "border-slate-800 bg-[#0f1520] text-slate-300 hover:border-slate-700 hover:text-white"
+              }`}
+            >
+              <GitCompare className="h-3.5 w-3.5 text-sky-400" />
+              <span>Compare</span>
+            </button>
+
             <button
               type="button"
               onClick={() =>
@@ -422,6 +492,28 @@ export default function App() {
               onDeleteSnapshot={handleDeleteSnapshot}
               onClearAll={handleClearAllSnapshots}
               onImportJson={handleImportSnapshotsJson}
+              onCompareSnapshots={handleCompareSnapshots}
+            />
+          </Suspense>
+        )}
+
+        {!isAnalyzing && !analysisData && activeView === "compare" && (
+          <Suspense
+            fallback={
+              <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                Loading deck comparison...
+              </div>
+            }
+          >
+            <DeckComparisonView
+              activeDeck={null}
+              activeDeckLabel={null}
+              currentEngineVersion={health?.version ?? null}
+              snapshots={snapshots}
+              samples={samples}
+              initialSideA={comparisonSeed?.sideA}
+              initialSideB={comparisonSeed?.sideB}
+              onInspectCardFromDeck={handleInspectCardFromDeck}
             />
           </Suspense>
         )}
@@ -566,6 +658,21 @@ export default function App() {
                   {snapshots.length}
                 </span>
               </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === "compare"}
+                onClick={() => setActiveView("compare")}
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-medium transition ${
+                  activeView === "compare"
+                    ? "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/35"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                <GitCompare className="h-3.5 w-3.5" />
+                Compare Decks
+              </button>
             </nav>
 
             {activeView === "synergy" ? (
@@ -615,6 +722,27 @@ export default function App() {
                   onDeleteSnapshot={handleDeleteSnapshot}
                   onClearAll={handleClearAllSnapshots}
                   onImportJson={handleImportSnapshotsJson}
+                  onCompareSnapshots={handleCompareSnapshots}
+                  onCompareVsActive={handleCompareVsActive}
+                />
+              </Suspense>
+            ) : activeView === "compare" ? (
+              <Suspense
+                fallback={
+                  <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                    Loading deck comparison...
+                  </div>
+                }
+              >
+                <DeckComparisonView
+                  activeDeck={analysisData}
+                  activeDeckLabel={deriveDefaultDeckName(analysisData)}
+                  currentEngineVersion={health?.version ?? null}
+                  snapshots={snapshots}
+                  samples={samples}
+                  initialSideA={comparisonSeed?.sideA}
+                  initialSideB={comparisonSeed?.sideB}
+                  onInspectCardFromDeck={handleInspectCardFromDeck}
                 />
               </Suspense>
             ) : (
@@ -718,7 +846,10 @@ export default function App() {
           </div>
         )}
 
-        {!isAnalyzing && !analysisData && activeView !== "history" && (
+        {!isAnalyzing &&
+          !analysisData &&
+          activeView !== "history" &&
+          activeView !== "compare" && (
           <section className="grid gap-4 md:grid-cols-3">
             <div className="rounded-xl border border-slate-800/80 bg-[#0f1520]/70 p-5">
               <p className="font-mono text-xs text-amber-400">01 / TABLE POWER</p>
@@ -769,15 +900,19 @@ export default function App() {
         </Suspense>
       )}
 
-      {analysisData && inspectedCardName && (
+      {inspectedCardContext && (
         <Suspense fallback={null}>
           <CardInspectorDrawer
-            open={Boolean(inspectedCardName)}
-            data={analysisData}
-            cardName={inspectedCardName}
-            onSelectCard={handleInspectCard}
-            onOpenSynergyExplorer={handleExploreSynergyCard}
-            onClose={() => setInspectedCardName(null)}
+            open={Boolean(inspectedCardContext)}
+            data={inspectedCardContext.data}
+            cardName={inspectedCardContext.cardName}
+            onSelectCard={(name) => handleInspectCardFromDeck(name, inspectedCardContext.data)}
+            onOpenSynergyExplorer={
+              analysisData && inspectedCardContext.data === analysisData
+                ? handleExploreSynergyCard
+                : undefined
+            }
+            onClose={() => setInspectedCardContext(null)}
           />
         </Suspense>
       )}

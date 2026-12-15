@@ -11,6 +11,8 @@
 3. **Keep `BaseSimulator` decoupled.** Never import FastAPI or DB models inside `engine/app/simulator/`.
 4. **Database changes require migrations.** Add numbered SQL files in `database/migrations/`; never assume manual DB edits.
 5. **No secrets or bulk data in Git.** Never commit `.env` files, API keys, card images, or Scryfall `.json`/`.gz` dumps.
+6. **Always read `PROGRESS.md` first** to understand completed steps, active branches, and architectural decisions before writing code.
+7. **Update `PROGRESS.md`** in your PR whenever you finish a milestone, fix an open issue, or add a major module.
 
 ## Required Verification Before Finishing Any Task
 - **Backend (`engine/`):** Run `ruff check .` and `pytest` — all tests must pass.

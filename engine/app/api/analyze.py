@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, model_validator
 
 from app.analyzer import DeckAnalysisReport, analyze_deck
+from app.analyzer.scoring import FORMULA_VERSION
 from app.api.samples import get_sample_card_catalog, get_sample_deck
 from app.card_intel.strategy import Intelligence, inspect_deck
 from app.combos.spellbook import (
@@ -43,6 +44,7 @@ from app.lenses import (
     evaluate_deck_with_lenses,
 )
 from app.simulator import BaseSimulator, Config, GoldfishSimulator, from_resolved
+from app.simulator.events import EventCurve
 
 logger = logging.getLogger("mtgranking.analyze")
 
@@ -106,9 +108,40 @@ class SimulationReportPayload(BaseModel):
     mana_by_turn: list[SimulationTurnPoint] = Field(default_factory=list)
 
 
+class EventTurnMetric(BaseModel):
+    turn: int = Field(ge=1)
+    rate: float = Field(ge=0, le=1)
+    ci_low: float = Field(ge=0, le=1)
+    ci_high: float = Field(ge=0, le=1)
+
+
+class EventCurveSummary(BaseModel):
+    """Cumulative reach and pointwise 95% Wilson intervals for sampling error only."""
+
+    horizon: int = Field(ge=1)
+    waiting_turns: float = Field(ge=0)
+    median_turn: int | None = None
+    checkpoints: list[EventTurnMetric]
+
+
+def summarize_event(curve: EventCurve | None) -> EventCurveSummary | None:
+    if curve is None:
+        return None
+    points = []
+    for turn in range(1, curve.horizon + 1):
+        low, high = curve.interval(turn)
+        points.append(EventTurnMetric(turn=turn, rate=curve.by(turn), ci_low=low, ci_high=high))
+    return EventCurveSummary(
+        horizon=curve.horizon, waiting_turns=curve.waiting_turns,
+        median_turn=curve.median, checkpoints=points,
+    )
+
+
 class AnalyzeSimulationPayload(SimulationReportPayload):
     """API response simulation payload extending `SimulationReport.payload()` with reach rates."""
 
+    commander_event: EventCurveSummary | None = None
+    payoff_event: EventCurveSummary | None = None
     turns: int = Field(default=10, ge=1)
     seed: int | None = None
     commander_cast_rate: float | None = Field(default=None, ge=0.0, le=1.0)
@@ -140,6 +173,9 @@ class DeckAnalyzeRequest(BaseModel):
 class DeckAnalyzeResponse(BaseModel):
     """Full vertical-slice deck analysis response for the MTGRanking dashboard."""
 
+    engine_version: str
+    formula_version: str
+    combos_status: Literal["ok", "cached", "unavailable", "skipped"]
     intelligence: Intelligence | None = None
 
     source_type: Literal["text", "archidekt", "moxfield", "sample"]
@@ -279,6 +315,7 @@ def analyze_deck_endpoint(
 
     combos_for_analyzer: ComboLookupResponse | None = None
     combo_warning: str | None = None
+    combo_status: Literal["ok", "cached", "unavailable", "skipped"] = "skipped"
     if commander_names or mainboard_names:
         try:
             combos_for_analyzer = spellbook_client.find_combos(
@@ -286,7 +323,9 @@ def analyze_deck_endpoint(
                 commanders=commander_names,
                 bypass_cache=request.bypass_combo_cache,
             )
+            combo_status = "cached" if combos_for_analyzer.cached else "ok"
         except SpellbookLookupError as exc:
+            combo_status = "unavailable"
             logger.warning("Commander Spellbook lookup failed during /analyze: %s", exc.message)
             combo_warning = (
                 f"Commander Spellbook combo lookup unavailable ({exc.message}). "
@@ -320,6 +359,7 @@ def analyze_deck_endpoint(
     try:
         sim_deck = from_resolved(commanders, mainboard, lens_evaluation)
         sim_report = simulator.simulate(sim_deck, sim_config)
+        has_payoff = any(c.payoff and not c.land for c in sim_deck.library)
         base_payload = SimulationReportPayload(**sim_report.payload())
         simulation_payload = AnalyzeSimulationPayload(
             **{
@@ -328,9 +368,11 @@ def analyze_deck_endpoint(
                 "commander_cast_rate": sim_report.commander_cast_rate,
                 "lens_payoff_rate": (
                     sim_report.lens_payoff_rate
-                    if any(c.payoff and not c.land for c in sim_deck.library)
+                    if has_payoff
                     else None
                 ),
+                "commander_event": summarize_event(sim_report.commander_curve),
+                "payoff_event": summarize_event(sim_report.payoff_curve) if has_payoff else None,
                 **base_payload.model_dump(),
             }
         )
@@ -341,6 +383,9 @@ def analyze_deck_endpoint(
         )
 
     return DeckAnalyzeResponse(
+        engine_version=get_settings().engine_version,
+        formula_version=FORMULA_VERSION,
+        combos_status=combo_status,
         source_type=resolved_source_type,
         sample_deck_id=sample_id,
         source_url=parsed.source_url,

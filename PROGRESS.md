@@ -27,16 +27,21 @@ Every deck evaluation answers 3 distinct questions:
 - Streaming `database/sync_scryfall.py` supporting `oracle_cards` + `oracle_tags` (incl. DFC handling and `--local-file`).
 - Verified with `ruff`, `pytest` (11 passing), and frontend `typecheck`/`build`.
 
-### [~] Step 2 — Importers & Combos (`feat/step-2-importers-combos` — IN PROGRESS by Antigravity)
-- Text decklist parser, Archidekt URL importer, Moxfield URL importer (with 403 paste fallback).
-- Commander legality validator (partners, color identity, singleton exceptions).
-- Cached Commander Spellbook client + FastAPI endpoints (`/api/v1/import`, `/api/v1/combos`).
+### [x] Step 2 — Importers & Combos (`feat/step-2-importers-combos` — DONE)
+- Plain-text decklist parser (`engine/app/importers/text_parser.py`) supporting Moxfield, Archidekt, and MTGO formats + PostgreSQL/trigram card catalog resolution (`resolver.py`).
+- Archidekt URL importer (`archidekt.py`) and Moxfield URL importer (`moxfield.py`, with `MOXFIELD_USER_AGENT` and structured HTTP 502 plain-text fallback on Cloudflare/403).
+- Commander legality validator (`validator.py`) covering 100-card total, partner/background/Doctor's Companion pairings, banlist, color identity, and singleton exceptions (*Relentless Rats*, *Seven Dwarves*, *Nazgûl*, Basic Lands).
+- Cached Commander Spellbook client (`engine/app/combos/spellbook.py`) backed by PostgreSQL `combo_cache` + FastAPI routes (`POST /api/v1/import`, `POST /api/v1/combos`) and synchronized TypeScript contracts (`frontend/src/types/api.ts`).
+- Fixed `.github/workflows/sync-scryfall.yml` to guard empty `DATABASE_URL` in bash instead of job-level `if:`.
+- Verified with `ruff check`, `pytest` (25 passing with PostgreSQL 16; 22 passing / 3 DB-skipped offline), and frontend `typecheck`/`build`.
 
-### [ ] Step 3 — Commander Lenses, Monte Carlo Simulator & Scoring Engine (NEXT)
-- `BaseSimulator` + NumPy `GoldfishSimulator` (opening hands, free mulligan, effective curve via `eCMC`, mana/turn, commander cast turn, lens payoff turns).
-- Commander Lenses (`POLYMORPH_CHEAT_LENS`, `GRAVEYARD_ENGINE_LENS`, `COST_REDUCTION_LENS`, `COMMAND_ZONE_VALUE_LENS`, `STAX_CONTROL_LENS`) + `commander_overrides.json`.
-- Official Dec 2026 WotC Brackets (`config/wotc_brackets.json`) + 6-pillar breakdown (Card Quality, Synergy/Anti-Synergy, Wincons/Combos, Effective Speed, Interaction/Resilience, Mana Base/Consistency).
-- Benchmark calibration suite in `engine/benchmarks/`.
+### [ ] Step 3 — Commander Lenses, Monte Carlo Simulator & Scoring Engine (NEXT — 2 Parallel Tracks)
+- **Track A (`feat/step-3-lenses-brackets`):**
+  - Commander Lenses (`POLYMORPH_CHEAT_LENS`, `GRAVEYARD_ENGINE_LENS`, `COST_REDUCTION_LENS`, `COMMAND_ZONE_VALUE_LENS`, `STAX_CONTROL_LENS`) + `commander_overrides.json`.
+  - Official Dec 2026 WotC Brackets (`config/wotc_brackets.json`) + 6-pillar breakdown (Card Quality, Synergy/Anti-Synergy, Wincons/Combos, Effective Speed, Interaction/Resilience, Mana Base/Consistency), Power Rating (`0–10`), Deckbuilding Score (`0–100%`), and Improvement Advisor.
+- **Track B (`feat/step-3-simulator-benchmarks`):**
+  - Decoupled `BaseSimulator` + NumPy `GoldfishSimulator` (opening hands, free mulligan, effective curve via `eCMC`, mana/turn, commander cast turn, lens payoff turns).
+  - Benchmark calibration suite and golden test decklists in `engine/benchmarks/`.
 
 ### [ ] Step 4 — Vertical Slice Frontend Dashboard (React + Tailwind)
 - Unified import bar (Archidekt/Moxfield/paste) + sample decks.
@@ -49,8 +54,7 @@ Every deck evaluation answers 3 distinct questions:
 
 ---
 
-## Open Issues & Safe Parallel Tasks (No Conflicts with Step 2)
-Pick any of these on a new branch while Step 2 is running:
-1. **`fix/sync-workflow` (Quick Win):** Fix `.github/workflows/sync-scryfall.yml` line 18 (`Unrecognized named-value: 'secrets'` in job-level `if:`). Move `DATABASE_URL` into step `env:` and skip gracefully if empty.
-2. **`feat/benchmark-decks`:** Create `engine/benchmarks/` with 15–25 real reference Commander decks (Precons ~3.5, casual Bracket 2–3, a *Jace, Multiverse Architect* Polymorph deck, Bracket 4, and cEDH ~9.5–10.0) with expected score ranges + JSON schema for automated calibration.
-3. **`feat/simulator-design`:** Implement the decoupled `BaseSimulator` abstract interface and standalone NumPy `GoldfishSimulator` prototype + unit tests inside `engine/app/simulator/` (touching zero files in `importers/` or `combos/`).
+## Open Issues & Safe Parallel Tasks
+Pick either parallel Step 3 track on a dedicated branch after Step 2 merges:
+1. **`feat/step-3-lenses-brackets`:** Implement the Commander Lens system (`engine/app/lenses/`), Dec 2026 WotC Brackets (`config/wotc_brackets.json`), and the 6-pillar Power + Deckbuilding Score analyzer (`engine/app/analyzer/`).
+2. **`feat/step-3-simulator-benchmarks`:** Implement the decoupled `BaseSimulator` abstract interface and NumPy `GoldfishSimulator` inside `engine/app/simulator/` plus 15–25 golden benchmark Commander decklists and calibration CLI in `engine/benchmarks/` (touching zero files in `lenses/`, `analyzer/`, or `api/`).

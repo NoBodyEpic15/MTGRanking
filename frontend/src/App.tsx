@@ -1,11 +1,7 @@
 import { Activity, Database, Gauge, Layers, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 
-interface HealthStatus {
-  status: string;
-  version: string;
-  database: string;
-}
+import type { HealthResponse } from "./types/api";
 
 const CORE_QUESTIONS = [
   {
@@ -32,7 +28,7 @@ const CORE_QUESTIONS = [
 ];
 
 export default function App() {
-  const [health, setHealth] = useState<HealthStatus | null>(null);
+  const [health, setHealth] = useState<HealthResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -44,7 +40,7 @@ export default function App() {
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
-        return (await res.json()) as HealthStatus;
+        return (await res.json()) as HealthResponse;
       })
       .then((data) => {
         setHealth(data);

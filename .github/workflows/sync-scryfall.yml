@@ -15,7 +15,6 @@ jobs:
   sync-scryfall:
     name: Sync Scryfall Bulk Data to PostgreSQL
     runs-on: ubuntu-latest
-    if: ${{ secrets.DATABASE_URL != '' }}
 
     steps:
       - name: Checkout repository
@@ -34,12 +33,21 @@ jobs:
       - name: Apply database migrations
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: python database/migrate.py
+        run: |
+          if [ -z "${DATABASE_URL:-}" ]; then
+            echo "DATABASE_URL secret is not set; skipping."
+            exit 0
+          fi
+          python database/migrate.py
 
       - name: Stream Scryfall oracle_cards and oracle_tags
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
+          if [ -z "${DATABASE_URL:-}" ]; then
+            echo "DATABASE_URL secret is not set; skipping."
+            exit 0
+          fi
           ARGS=""
           if [ -n "${{ github.event.inputs.limit }}" ]; then
             ARGS="--limit ${{ github.event.inputs.limit }}"

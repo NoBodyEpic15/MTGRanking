@@ -98,3 +98,10 @@ Production configuration is ready for **Supabase** (PostgreSQL + Supavisor poole
   docker compose --profile full up --build
   ```
 - Follow the step-by-step cloud setup instructions in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
+## Architecture & Roadmap
+
+- [`docs/ARCHITECTURE_ROADMAP.md`](docs/ARCHITECTURE_ROADMAP.md) — Current platform audit against our 9-part vision, technical debt, bottlenecks, and proposed API improvements.
+- [`docs/BACKEND_CAPABILITY_REQUESTS.md`](docs/BACKEND_CAPABILITY_REQUESTS.md) — Prioritized backend/API contract requests for Codex (`EventCurve` Wilson CIs, `combos_status`, card-scoped link queries, V3+ card attributes, and opt-in stress simulations).
+- [`engine/benchmarks/INTELLIGENCE.md`](engine/benchmarks/INTELLIGENCE.md) & [`engine/benchmarks/V2.md`](engine/benchmarks/V2.md) — Reproducible benchmarks, strategy specificity audits, and experimental `SequencedSimulator` / 4-seat validation notes.
+

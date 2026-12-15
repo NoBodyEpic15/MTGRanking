@@ -113,5 +113,11 @@ Every deck evaluation answers 3 distinct questions:
 - Built [`DeckComparisonView`](frontend/src/components/DeckComparisonView.tsx) supporting dual deck loading (Active Deck, Saved Snapshot, Calibrated Sample, or Paste/URL), A ↔ B swap, engine-version mismatch warnings, Monte Carlo sampling-noise uncertainty notices, interactive Recharts pillar/curve/simulation overlays, and deck-scoped card inspection.
 - Wired `Compare` workspace tab and header navigation in [`App.tsx`](frontend/src/App.tsx) plus direct **Compare Selected**, **Compare Latest 2**, and **Compare vs Active** triggers in [`DeckHistoryView`](frontend/src/components/DeckHistoryView.tsx).
 
+## 2026-12-15 — Architecture Roadmap & Backend Capability Requests (`docs/architecture-roadmap-and-backend-requests`)
+
+- Added [`docs/ARCHITECTURE_ROADMAP.md`](docs/ARCHITECTURE_ROADMAP.md) auditing current frontend and backend capabilities against the shared 9-part vision, surfacing technical debt, bottlenecks, and concrete architectural critiques (`combos_status` vs string warning, `/analyze` engine provenance, card-scoped `/intelligence/links`, and `EventCurve` Wilson CIs).
+- Added [`docs/BACKEND_CAPABILITY_REQUESTS.md`](docs/BACKEND_CAPABILITY_REQUESTS.md) defining P0/P1/P2 Pydantic schema extensions (`R1–R5`) for Codex and linked both documents from [`README.md`](README.md).
+
+
 
 

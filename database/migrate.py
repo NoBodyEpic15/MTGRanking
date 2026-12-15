@@ -9,6 +9,11 @@ from pathlib import Path
 
 import psycopg
 
+try:
+    from database.db_utils import build_psycopg_connect_kwargs, normalize_psycopg_url
+except ImportError:  # pragma: no cover - direct script execution (`python database/migrate.py`)
+    from db_utils import build_psycopg_connect_kwargs, normalize_psycopg_url
+
 DEFAULT_MIGRATIONS_DIR = Path(__file__).resolve().parent / "migrations"
 logger = logging.getLogger("mtgranking.migrate")
 
@@ -32,7 +37,10 @@ def apply_migrations(
     migration_files = sorted(target_dir.glob("*.sql"))
     applied_now: list[str] = []
 
-    with psycopg.connect(database_url) as conn:
+    psycopg_url = normalize_psycopg_url(database_url)
+    connect_kwargs = build_psycopg_connect_kwargs(database_url)
+
+    with psycopg.connect(psycopg_url, **connect_kwargs) as conn:
         with conn.transaction():
             conn.execute(ENSURE_MIGRATIONS_TABLE_SQL)
 

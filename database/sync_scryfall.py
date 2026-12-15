@@ -23,6 +23,11 @@ import httpx
 import psycopg
 from psycopg.types.json import Jsonb
 
+try:
+    from database.db_utils import build_psycopg_connect_kwargs, normalize_psycopg_url
+except ImportError:  # pragma: no cover - direct script execution (`python database/sync_scryfall.py`)
+    from db_utils import build_psycopg_connect_kwargs, normalize_psycopg_url
+
 if TYPE_CHECKING:
     from app.card_intel.oracle_tags import TagHierarchy
 
@@ -537,7 +542,9 @@ def run_sync(
                 batch.clear()
         else:
             assert database_url is not None
-            with psycopg.connect(database_url) as conn:
+            psycopg_url = normalize_psycopg_url(database_url)
+            connect_kwargs = build_psycopg_connect_kwargs(database_url)
+            with psycopg.connect(psycopg_url, **connect_kwargs) as conn:
                 if tags_loaded and hierarchy.definitions:
                     with conn.transaction():
                         _upsert_tag_definitions(conn, hierarchy, batch_size=batch_size)

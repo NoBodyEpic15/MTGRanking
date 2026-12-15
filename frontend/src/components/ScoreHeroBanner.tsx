@@ -104,7 +104,7 @@ export function ScoreHeroBanner({ data, onInspectPillar }: ScoreHeroBannerProps)
                 }`}
               >
                 {simulation
-                  ? `Goldfish: ${simulation.iterations.toLocaleString()} runs (Sidecar)`
+                  ? `Unopposed Role Sim: ${simulation.iterations.toLocaleString()} runs`
                   : "Static Analysis Only"}
               </span>
             </div>

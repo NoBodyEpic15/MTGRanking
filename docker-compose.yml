@@ -17,5 +17,22 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build:
+      context: .
+      dockerfile: engine/Dockerfile
+    container_name: mtgranking-api
+    profiles: ["full"]
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://mtgranking:mtgranking@db:5432/mtgranking
+      FRONTEND_ORIGIN: http://localhost:5173
+      CORS_ORIGINS: http://localhost:5173
+    ports:
+      - "8000:8000"
+
 volumes:
   mtgranking_pgdata:

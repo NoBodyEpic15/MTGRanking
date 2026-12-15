@@ -5,6 +5,7 @@ import type { CardScoreBreakdown, PillarKey, PillarScore } from "../types/api";
 interface TransparentMathDrawerProps {
   open: boolean;
   pillars: PillarScore[];
+  powerRating: number;
   selectedPillarKey: PillarKey;
   cardBreakdowns: CardScoreBreakdown[];
   onSelectPillar: (key: PillarKey) => void;
@@ -14,6 +15,7 @@ interface TransparentMathDrawerProps {
 export function TransparentMathDrawer({
   open,
   pillars,
+  powerRating,
   selectedPillarKey,
   cardBreakdowns,
   onSelectPillar,
@@ -23,6 +25,10 @@ export function TransparentMathDrawer({
 
   const activePillar =
     pillars.find((p) => p.key === selectedPillarKey) ?? pillars[0] ?? null;
+
+  const weightedSum = pillars.reduce((sum, p) => sum + p.score * p.weight, 0);
+  const weightsReconcile =
+    pillars.length > 0 && Math.abs(weightedSum - powerRating) <= 0.05;
 
   const relevantCards = [...cardBreakdowns]
     .sort((a, b) => {
@@ -92,7 +98,9 @@ export function TransparentMathDrawer({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
-                      Pillar Rating ({(activePillar.weight * 100).toFixed(0)}% Power Weight)
+                      {weightsReconcile
+                        ? `Pillar Rating (${(activePillar.weight * 100).toFixed(0)}% Power Weight)`
+                        : "Pillar Rating (Weights under calibration)"}
                     </p>
                     <h4 className="mt-1 text-lg font-semibold text-white">
                       {activePillar.label}
@@ -105,6 +113,13 @@ export function TransparentMathDrawer({
                     <span className="font-mono text-xs text-slate-500"> / 10.0</span>
                   </div>
                 </div>
+
+                {!weightsReconcile && (
+                  <p className="mt-2 text-[11px] text-amber-300/90">
+                    Per-pillar weight percentages are hidden while overall power formula calibration
+                    is in progress.
+                  </p>
+                )}
 
                 <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
                   {activePillar.summary}

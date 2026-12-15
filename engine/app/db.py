@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Iterator
+from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
@@ -27,6 +29,46 @@ def normalize_sqlalchemy_url(database_url: str) -> str:
     return url
 
 
+def is_supabase_host(hostname: str | None) -> bool:
+    """Return True when ``hostname`` targets a managed Supabase Postgres endpoint."""
+    if not hostname:
+        return False
+    normalized = hostname.strip().lower().rstrip(".")
+    return normalized.endswith((".supabase.co", ".supabase.com"))
+
+
+def _safe_port(parsed_url: Any) -> int | None:
+    try:
+        return parsed_url.port
+    except ValueError:
+        return None
+
+
+def is_supabase_pooler_url(database_url: str) -> bool:
+    """Return True when the URL targets Supabase's Supavisor transaction pooler."""
+    parsed = urlsplit(database_url.strip())
+    hostname = (parsed.hostname or "").strip().lower().rstrip(".")
+    return hostname.endswith(".pooler.supabase.com") or (
+        is_supabase_host(hostname) and _safe_port(parsed) == 6543
+    )
+
+
+def build_db_connect_args(database_url: str) -> dict[str, Any]:
+    """Build SQLAlchemy/psycopg ``connect_args`` for Supabase SSL and pooler compatibility."""
+    parsed = urlsplit(database_url.strip())
+    query_keys = {key.lower() for key in parse_qs(parsed.query)}
+    connect_args: dict[str, Any] = {}
+
+    if is_supabase_host(parsed.hostname) and "sslmode" not in query_keys:
+        connect_args["sslmode"] = "require"
+
+    if is_supabase_pooler_url(database_url):
+        # psycopg v3 prepared statements must be disabled behind Supavisor transaction pooling.
+        connect_args["prepare_threshold"] = None
+
+    return connect_args
+
+
 def get_engine(database_url: str | None = None) -> Engine | None:
     """Return a SQLAlchemy Engine for the configured database URL, or None if unconfigured."""
     global _cached_url, _cached_engine
@@ -38,7 +80,13 @@ def get_engine(database_url: str | None = None) -> Engine | None:
     if _cached_engine is not None and _cached_url == normalized:
         return _cached_engine
 
-    _cached_engine = create_engine(normalized, pool_pre_ping=True, future=True)
+    _cached_engine = create_engine(
+        normalized,
+        pool_pre_ping=True,
+        pool_recycle=300,
+        connect_args=build_db_connect_args(raw_url),
+        future=True,
+    )
     _cached_url = normalized
     return _cached_engine
 

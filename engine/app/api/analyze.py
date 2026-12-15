@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from app.analyzer import DeckAnalysisReport, analyze_deck
 from app.api.samples import get_sample_card_catalog, get_sample_deck
+from app.card_intel.strategy import Intelligence, inspect_deck
 from app.combos.spellbook import (
     ComboLookupResponse,
     CommanderSpellbookClient,
@@ -138,6 +139,8 @@ class DeckAnalyzeRequest(BaseModel):
 
 class DeckAnalyzeResponse(BaseModel):
     """Full vertical-slice deck analysis response for the MTGRanking dashboard."""
+
+    intelligence: Intelligence | None = None
 
     source_type: Literal["text", "archidekt", "moxfield", "sample"]
     sample_deck_id: str | None = None
@@ -352,6 +355,9 @@ def analyze_deck_endpoint(
         combo_warning=combo_warning,
         lens_evaluation=lens_evaluation,
         analysis=analysis,
+        intelligence=(
+            inspect_deck(commanders, mainboard) if len(commanders) + len(mainboard) <= 100 else None
+        ),
         simulation=simulation_payload,
         simulation_warning=simulation_warning,
     )

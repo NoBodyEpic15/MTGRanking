@@ -37,6 +37,7 @@ interface ChartsSectionProps {
   simulation: SimulationReportPayload | null;
   simulationWarning?: string | null;
   onSelectPillar: (key: PillarKey) => void;
+  onOpenSimulationExplorer?: () => void;
 }
 
 const SHORT_PILLAR_LABEL: Record<PillarKey, string> = {
@@ -107,6 +108,7 @@ export function ChartsSection({
   simulation,
   simulationWarning,
   onSelectPillar,
+  onOpenSimulationExplorer,
 }: ChartsSectionProps) {
   const radarData = pillars.map((p) => ({
     key: p.key,
@@ -404,15 +406,26 @@ export function ChartsSection({
                 </p>
               </div>
             </div>
-            <span
-              className={`rounded border px-2 py-0.5 font-mono text-[10px] uppercase ${
-                simulation
-                  ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
-                  : "border-amber-500/40 bg-amber-500/12 text-amber-300"
-              }`}
-            >
-              {simulation ? "Unopposed Role Simulation · Static Score Kept" : "Static Analysis Only"}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`rounded border px-2 py-0.5 font-mono text-[10px] uppercase ${
+                  simulation
+                    ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
+                    : "border-amber-500/40 bg-amber-500/12 text-amber-300"
+                }`}
+              >
+                {simulation ? "Unopposed Role Simulation · Static Score Kept" : "Static Analysis Only"}
+              </span>
+              {onOpenSimulationExplorer && (
+                <button
+                  type="button"
+                  onClick={onOpenSimulationExplorer}
+                  className="rounded border border-slate-700 bg-[#0b1019] px-2.5 py-1 text-xs font-medium text-emerald-300 transition hover:border-emerald-500/45"
+                >
+                  Open Simulation Explorer
+                </button>
+              )}
+            </div>
           </div>
 
           {simulation ? (

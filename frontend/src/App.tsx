@@ -1,4 +1,4 @@
-import { Activity, Database, Layers, LayoutDashboard, Loader2, Network } from "lucide-react";
+import { Activity, Database, Gauge, Layers, LayoutDashboard, Loader2, Network } from "lucide-react";
 import { Suspense, lazy, useEffect, useState } from "react";
 
 import { CommanderLensCard } from "./components/CommanderLensCard";
@@ -29,6 +29,11 @@ const SynergyExplorer = lazy(() =>
     default: m.SynergyExplorer,
   })),
 );
+const SimulationExplorer = lazy(() =>
+  import("./components/SimulationExplorer").then((m) => ({
+    default: m.SimulationExplorer,
+  })),
+);
 const ChartsSection = lazy(() =>
   import("./components/ChartsSection").then((m) => ({ default: m.ChartsSection })),
 );
@@ -46,7 +51,7 @@ const CardInspectorDrawer = lazy(() =>
   })),
 );
 
-type WorkspaceTab = "overview" | "synergy";
+type WorkspaceTab = "overview" | "synergy" | "simulation";
 
 export default function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -279,6 +284,26 @@ export default function App() {
                     : "N/A"}
                 </span>
               </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === "simulation"}
+                onClick={() => setActiveView("simulation")}
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-medium transition ${
+                  activeView === "simulation"
+                    ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/35"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                <Gauge className="h-3.5 w-3.5" />
+                Simulation Explorer
+                <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                  {analysisData.simulation
+                    ? `${analysisData.simulation.iterations.toLocaleString()} runs`
+                    : "Static"}
+                </span>
+              </button>
             </nav>
 
             {activeView === "synergy" ? (
@@ -293,6 +318,20 @@ export default function App() {
                   data={analysisData}
                   initialFocusCard={synergyFocusCard}
                   onInspectCard={handleInspectCard}
+                />
+              </Suspense>
+            ) : activeView === "simulation" ? (
+              <Suspense
+                fallback={
+                  <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                    Loading simulation explorer...
+                  </div>
+                }
+              >
+                <SimulationExplorer
+                  data={analysisData}
+                  onInspectCard={handleInspectCard}
+                  onInspectPillar={handleInspectPillar}
                 />
               </Suspense>
             ) : (
@@ -350,6 +389,7 @@ export default function App() {
                     simulation={analysisData.simulation}
                     simulationWarning={analysisData.simulation_warning}
                     onSelectPillar={(key) => handleInspectPillar(key)}
+                    onOpenSimulationExplorer={() => setActiveView("simulation")}
                   />
                 </Suspense>
 

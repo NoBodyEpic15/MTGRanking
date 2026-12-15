@@ -1,6 +1,8 @@
 import {
   AlertCircle,
   AlertTriangle,
+  BookmarkPlus,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -17,14 +19,23 @@ interface ScoreHeroBannerProps {
   data: DeckAnalyzeResponse;
   onInspectPillar: (key?: PillarKey) => void;
   onInspectCard?: (cardName: string) => void;
+  onSaveSnapshot?: (params: { versionName: string; notes: string }) => boolean;
+  suggestedVersionName?: string;
+  snapshotNotice?: string | null;
 }
 
 export function ScoreHeroBanner({
   data,
   onInspectPillar,
   onInspectCard,
+  onSaveSnapshot,
+  suggestedVersionName = "v1",
+  snapshotNotice,
 }: ScoreHeroBannerProps) {
   const [warningsExpanded, setWarningsExpanded] = useState(false);
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [versionInput, setVersionInput] = useState(suggestedVersionName);
+  const [notesInput, setNotesInput] = useState("");
 
   const {
     analysis,
@@ -167,15 +178,85 @@ export function ScoreHeroBanner({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onInspectPillar()}
-          className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-slate-700 bg-[#151d2b] px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-amber-500/45 hover:text-amber-200 md:self-center"
-        >
-          <Info className="h-3.5 w-3.5 text-amber-400" />
-          Transparent Math Breakdown
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start md:self-center">
+          {onSaveSnapshot && (
+            <button
+              type="button"
+              onClick={() => {
+                setVersionInput(suggestedVersionName);
+                setSaveOpen((v) => !v);
+              }}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-200 transition hover:bg-amber-500/20"
+            >
+              <BookmarkPlus className="h-3.5 w-3.5 text-amber-400" />
+              Save Snapshot
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onInspectPillar()}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#151d2b] px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-amber-500/45 hover:text-amber-200"
+          >
+            <Info className="h-3.5 w-3.5 text-amber-400" />
+            Transparent Math Breakdown
+          </button>
+        </div>
       </div>
+
+      {onSaveSnapshot && saveOpen && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const saved = onSaveSnapshot({
+              versionName: versionInput,
+              notes: notesInput,
+            });
+            if (saved) {
+              setSaveOpen(false);
+              setNotesInput("");
+            }
+          }}
+          className="mt-4 flex flex-col gap-2.5 rounded-lg border border-amber-500/35 bg-[#0b1019] p-3.5 sm:flex-row sm:items-center"
+        >
+          <input
+            type="text"
+            value={versionInput}
+            onChange={(e) => setVersionInput(e.target.value)}
+            placeholder="Version tag (e.g. v2 - added interaction)"
+            className="rounded border border-slate-700 bg-[#0f1520] px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-amber-500/60 focus:outline-none sm:w-52"
+          />
+          <input
+            type="text"
+            value={notesInput}
+            onChange={(e) => setNotesInput(e.target.value)}
+            placeholder="Optional version notes (cuts, swaps, goals)..."
+            className="flex-1 rounded border border-slate-700 bg-[#0f1520] px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-amber-500/60 focus:outline-none"
+          />
+          <div className="flex items-center gap-2">
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1 rounded bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-amber-400"
+            >
+              <Check className="h-3.5 w-3.5" />
+              Save Locally
+            </button>
+            <button
+              type="button"
+              onClick={() => setSaveOpen(false)}
+              className="rounded border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {snapshotNotice && (
+        <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-200">
+          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+          <span>{snapshotNotice}</span>
+        </div>
+      )}
 
       <div className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <div

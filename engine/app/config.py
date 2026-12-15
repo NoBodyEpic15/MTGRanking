@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     )
 
     database_url: str = ""
+    profile_snapshot_path: str = ""
     moxfield_user_agent: str = "MTGRanking/0.1 (contact: maintainers@mtgranking.dev)"
     scryfall_user_agent: str = "MTGRanking/0.1 (+https://github.com/NoBodyEpic15/MTGRanking)"
     commander_spellbook_api_url: str = "https://backend.commanderspellbook.com/find-my-combos"

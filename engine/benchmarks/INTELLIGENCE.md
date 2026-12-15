@@ -27,6 +27,20 @@ miss wording variants, conditional restrictions, token subtypes and alternate
 faces. Retain the full evidence line when reviewing timing and restrictions.
 A link alone establishes neither simultaneous availability nor a legal combo.
 
+## Commander requirements (V3)
+
+Event channels include dice, surveil, energy, convoke and turning cards face up.
+Printed eligibility accounts for creature type, color, mana value and exclusions
+such as Equipment or Auras. The type evidence for multicolored and mana-value
+filters includes the relevant printed values. An eligible card may still need
+to reach a particular zone or satisfy timing and payment requirements.
+
+For full-party requirements the graph checks whether four distinct card names
+can cover Cleric, Rogue, Warrior and Wizard. Leaders may participate. A multiclass
+creature fills at most one position. Individual links survive incomplete coverage.
+Party matching considers printed roles only. It can miss changelings, tokens
+and type changes. It does not simulate simultaneous battlefield presence.
+
 ## Reproduce the specificity check
 
 Use the [same inputs and exclusions as V2](V2.md#external-reference-audit).
@@ -36,18 +50,25 @@ Run from engine and compare the output to [the recorded rows](strategy_audit.csv
 python -m benchmarks.strategy_audit oracle.jsonl.gz decks_v2.json > audit.csv
 ```
 
-Of 133 accepted decks, 79 had a commander theme, 41 only other themes and
-13 neither. For each original command zone, substitute every other accepted
+Of 133 accepted decks, 103 had a commander theme, 24 only other themes and
+6 neither. For each original command zone, substitute every other accepted
 mainboard with the same commander color identity, excluding overlaps with
 the original commanders in either zone. Seven lists lacked eligible controls.
 These synthetic pairs can differ in deck size and may share genuine themes.
 
-Of the 126 eligible originals, 73 had commander themes. Of 695 directed
-substitutions, 215 still had one. Compare the largest direct support count
+Of the 126 eligible originals, 97 had commander themes. Of 695 directed
+substitutions, 272 still had one. Compare the largest direct support count
 across themes, taking zero for no match. The original exceeded the alternative
-369 times, tied 302 times and fell below it 24 times. CSV wins, ties and losses
+507 times, tied 164 times and fell below it 24 times. CSV wins, ties and losses
 refer solely to this support comparison. Larger color groups contribute more
 pairs. Pairs are dependent and these decks informed rule development.
+
+Compared with [the prior audit](https://github.com/NoBodyEpic15/MTGRanking/blob/074e07e978e0d5933cca91ed66558bd8091b4f55/engine/benchmarks/strategy_audit.csv),
+24 more lists reached a commander theme. Substitution hits also rose from 215
+to 272, so a binary match alone is weak evidence. Giving every eligible deck
+equal weight by averaging wins divided by controls across the 126 rows raises
+the original-board advantage from 54.49% to 73.54%. Losses remain 3.71%.
+The remainder are ties. These figures describe within-sample discrimination.
 
 Timeless Wisdom illustrates the problem. It gets a commander match with all
 ten substitute boards, yet its own support count exceeds all ten. Generic draw

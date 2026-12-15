@@ -5,10 +5,20 @@ from collections.abc import Sequence
 
 from pydantic import BaseModel
 
+from app.card_intel.requirements import covers_party
 from app.card_intel.signals import Profile, profile
 from app.importers.models import ResolvedDeckCard
 
 FAMILY = {
+    "party_member": "party",
+    "outlaw": "outlaws",
+    "creature_mv4_plus": "blitz",
+    "animate_mv4_plus": "animate_artifacts_enchantments",
+    "noncreature_artifact": "artifacts",
+    "non_aura_enchantment": "enchantments",
+    "enchantment_creature": "enchantments",
+    "planeswalker": "planeswalkers",
+    "legendary_creature": "legendary_creatures",
     "mill_event": "mill",
     "large_colorless": "big_colorless",
     "venture": "dungeons",
@@ -74,10 +84,16 @@ def graph(profiles: Sequence[Profile], limit: int = 120) -> Intelligence:
     leaders = {p.name for p in profiles if p.commander}
     supplies = defaultdict(set)
     demands = defaultdict(set)
+    party_roles = defaultdict(set)
+    full_party = set()
     for p in profiles:
-        for s in p.signals:
-            side = supplies if s.direction == "provides" else demands
-            side[s.channel].add(p.name)
+        for signal in p.signals:
+            side = supplies if signal.direction == "provides" else demands
+            side[signal.channel].add(p.name)
+            if signal.channel.startswith("party_role:"):
+                party_roles[p.name].add(signal.channel.split(":")[1])
+            if signal.channel == "party_member" and "full party" in signal.evidence.lower():
+                full_party.add(p.name)
     edges = set()
     groups = defaultdict(set)
     anchors_by_family = defaultdict(lambda: defaultdict(set))
@@ -110,6 +126,14 @@ def graph(profiles: Sequence[Profile], limit: int = 120) -> Intelligence:
         involved = {n for pair in pairs for n in pair}
         neighbors = anchors_by_family[archetype]
         anchors = {name for name, cards in neighbors.items() if len(cards) >= 3}
+        if archetype == "party":
+            # Keep candidate links even when distinct roles cannot be assigned.
+            anchors = {
+                name
+                for name in anchors
+                if name not in full_party
+                or covers_party({card: party_roles[card] for card in neighbors[name] | leaders})
+            }
         direct = {card for name in anchors for card in neighbors[name]}
         support = involved - leaders
         recipients = {b for a, b in pairs}

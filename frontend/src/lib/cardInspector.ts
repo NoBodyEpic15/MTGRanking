@@ -8,7 +8,7 @@ import type {
   ImprovementSuggestion,
   ResolvedDeckCard,
 } from "../types/api";
-import { type CardIntelligenceSummary, getCardIntelligenceSummary } from "./intelligence";
+import { type CardIntelligenceSummary, getCardIntelligenceSummary } from "./intelligence.ts";
 
 export interface CardComboMatch {
   bucket: "2" | "3" | "4+" | "near";

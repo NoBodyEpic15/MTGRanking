@@ -150,7 +150,7 @@ export function ImportPanel({
           </p>
         </div>
 
-        <div className="inline-flex shrink-0 self-start rounded-lg border border-slate-800 bg-[#080c12] p-1">
+        <div className="inline-flex max-w-full flex-wrap self-start rounded-lg border border-slate-800 bg-[#080c12] p-1">
           <button
             type="button"
             onClick={() => {
@@ -280,8 +280,8 @@ export function ImportPanel({
           </div>
         )}
 
-        <div className="grid gap-2.5 pt-1 sm:grid-cols-2">
-          <label className="flex items-center gap-2 rounded-lg border border-slate-800/90 bg-[#080c12]/80 px-3 py-2 text-xs text-slate-300">
+        <div className="grid min-w-0 gap-2.5 pt-1 sm:grid-cols-2">
+          <label className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-800/90 bg-[#080c12]/80 px-3 py-2 text-xs text-slate-300">
             <UserCheck className="h-3.5 w-3.5 shrink-0 text-slate-400" />
             <span className="shrink-0 text-slate-400">Commander override:</span>
             <input
@@ -292,7 +292,7 @@ export function ImportPanel({
               className="min-w-0 flex-1 bg-transparent text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none"
             />
           </label>
-          <label className="flex items-center gap-2 rounded-lg border border-slate-800/90 bg-[#080c12]/80 px-3 py-2 text-xs text-slate-300">
+          <label className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-800/90 bg-[#080c12]/80 px-3 py-2 text-xs text-slate-300">
             <Sparkles className="h-3.5 w-3.5 shrink-0 text-slate-400" />
             <span className="shrink-0 text-slate-400">Deck name:</span>
             <input
@@ -307,7 +307,7 @@ export function ImportPanel({
       </form>
 
       <div className="mt-5 border-t border-slate-800/80 pt-4">
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
             One-Click Calibrated Samples (Works Offline)
           </span>
@@ -316,21 +316,21 @@ export function ImportPanel({
           )}
         </div>
 
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid min-w-0 gap-3 md:grid-cols-3">
           {samples.map((sample) => {
             const bracketStyle = getBracketColors(sample.target_bracket);
             const isActive = activeSampleId === sample.id;
             return (
               <div
                 key={sample.id}
-                className={`group flex flex-col justify-between rounded-lg border p-3.5 transition ${
+                className={`group flex min-w-0 flex-col justify-between overflow-hidden rounded-lg border p-3.5 transition ${
                   isActive
                     ? "border-amber-500/50 bg-[#151d2b]"
                     : "border-slate-800/90 bg-[#0b1019] hover:border-slate-700 hover:bg-[#131a27]"
                 }`}
               >
-                <div>
-                  <div className="flex items-start gap-3">
+                <div className="min-w-0">
+                  <div className="flex min-w-0 items-start gap-3">
                     {sample.preview_image_uri && (
                       <img
                         src={sample.preview_image_uri}

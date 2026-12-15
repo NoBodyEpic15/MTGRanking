@@ -7,6 +7,7 @@
 body {
   background-color: #080c12;
   color: #f1f5f9;
+  overflow-x: clip;
   font-family:
     "Instrument Sans",
     Inter,
@@ -16,6 +17,17 @@ body {
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible,
+[role="tab"]:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
 }
 
 .font-mono,

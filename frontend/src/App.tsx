@@ -10,13 +10,14 @@ import {
   Network,
   RefreshCw,
 } from "lucide-react";
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 
 import { CommanderLensCard } from "./components/CommanderLensCard";
 import { ImportPanel, type RestoredDeckDraft } from "./components/ImportPanel";
 import { InspectorTabs } from "./components/InspectorTabs";
 import { ScoreHeroBanner } from "./components/ScoreHeroBanner";
-import { ApiRequestError, analyzeDeck, fetchHealth, fetchSamples } from "./lib/api";
+import { ViewErrorBoundary } from "./components/ViewErrorBoundary";
+import { ApiRequestError, analyzeDeckCached, fetchHealth, fetchSamples } from "./lib/api";
 import type { ComparisonSideInput } from "./lib/deckCompare";
 import {
   type DeckSnapshot,
@@ -100,6 +101,12 @@ export default function App() {
   const [activeSampleId, setActiveSampleId] = useState<string | null>(null);
   const [analysisData, setAnalysisData] = useState<DeckAnalyzeResponse | null>(null);
   const [lastSubmittedDecklistText, setLastSubmittedDecklistText] = useState<string | null>(null);
+  const [lastRunMeta, setLastRunMeta] = useState<{
+    req: DeckAnalyzeRequest;
+    sampleId: string | null;
+    fromCache: boolean;
+    elapsedMs: number;
+  } | null>(null);
 
   const [snapshots, setSnapshots] = useState<DeckSnapshot[]>(() => loadSnapshots());
   const [activeSnapshotId, setActiveSnapshotId] = useState<string | null>(null);
@@ -149,7 +156,11 @@ export default function App() {
       });
   }, []);
 
-  async function runAnalysis(req: DeckAnalyzeRequest, sampleId: string | null = null) {
+  async function runAnalysis(
+    req: DeckAnalyzeRequest,
+    sampleId: string | null = null,
+    options?: { forceRefresh?: boolean },
+  ) {
     setIsAnalyzing(true);
     setActiveSampleId(sampleId);
     setActiveSnapshotId(null);
@@ -161,8 +172,9 @@ export default function App() {
     setLastSubmittedDecklistText(req.decklist_text?.trim() ? req.decklist_text : null);
 
     try {
-      const result = await analyzeDeck(req);
-      setAnalysisData(result);
+      const { data, fromCache, elapsedMs } = await analyzeDeckCached(req, options);
+      setAnalysisData(data);
+      setLastRunMeta({ req, sampleId, fromCache, elapsedMs });
     } catch (err) {
       if (err instanceof ApiRequestError) {
         const isMoxfieldBlock =
@@ -227,6 +239,7 @@ export default function App() {
     setInspectedCardContext(null);
     setSynergyFocusCard(null);
     setSnapshotNotice(null);
+    setLastRunMeta(null);
     setActiveSampleId(snapshot.response.sample_deck_id ?? null);
     setActiveSnapshotId(snapshot.id);
     setLastSubmittedDecklistText(snapshot.decklistText);
@@ -349,6 +362,24 @@ export default function App() {
     ? snapshots.find((s) => s.id === activeSnapshotId) ?? null
     : null;
 
+  const allDeckCards = useMemo(
+    () => (analysisData ? [...analysisData.commanders, ...analysisData.mainboard] : []),
+    [analysisData],
+  );
+
+  const comboCardNames = useMemo(() => {
+    if (!analysisData) return [];
+    return Array.from(
+      new Set(
+        [
+          ...analysisData.combos.two_card_combos,
+          ...analysisData.combos.three_card_combos,
+          ...analysisData.combos.four_plus_card_combos,
+        ].flatMap((entry) => entry.pieces.filter((p) => p.is_in_deck).map((p) => p.name)),
+      ),
+    );
+  }, [analysisData]);
+
   const suggestedVersionName = analysisData
     ? suggestNextVersionName(
         snapshots,
@@ -360,22 +391,22 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#080c12] text-slate-100">
       <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#080c12]/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-amber-500/35 bg-amber-500/10 text-amber-300">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-500/35 bg-amber-500/10 text-amber-300">
               <Layers className="h-5 w-5" />
             </div>
-            <div>
-              <h1 className="text-base font-semibold tracking-tight text-white sm:text-lg">
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-semibold tracking-tight text-white sm:text-lg">
                 MTGRanking
               </h1>
-              <p className="text-[11px] text-slate-400">
+              <p className="truncate text-[11px] text-slate-400">
                 Context-Aware Commander (EDH) Analyzer
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex max-w-full flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() =>
@@ -413,14 +444,14 @@ export default function App() {
               </span>
             </button>
 
-            <div className="flex items-center gap-2.5 rounded-full border border-slate-800 bg-[#0f1520] px-3 py-1.5 text-xs">
-              <Activity className="h-3.5 w-3.5 text-amber-400" />
+            <div className="flex max-w-full flex-wrap items-center gap-2 rounded-full border border-slate-800 bg-[#0f1520] px-2.5 py-1.5 text-xs sm:px-3">
+              <Activity className="h-3.5 w-3.5 shrink-0 text-amber-400" />
               {health ? (
-                <span className="flex items-center gap-2 text-slate-200">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                <span className="flex flex-wrap items-center gap-1.5 text-slate-200 sm:gap-2">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
                   <span className="hidden sm:inline">Engine</span> v{health.version}
                   <span className="text-slate-600">|</span>
-                  <Database className="h-3.5 w-3.5 text-slate-400" />
+                  <Database className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                   <span className="font-mono text-[11px] text-emerald-300">{health.database}</span>
                 </span>
               ) : healthError ? (
@@ -436,7 +467,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-7xl space-y-6 px-3 py-5 sm:px-6 sm:py-8">
         <ImportPanel
           samples={samples}
           samplesLoading={samplesLoading}
@@ -474,48 +505,52 @@ export default function App() {
         )}
 
         {!isAnalyzing && !analysisData && activeView === "history" && (
-          <Suspense
-            fallback={
-              <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                Loading deck history...
-              </div>
-            }
-          >
-            <DeckHistoryView
-              snapshots={snapshots}
-              currentEngineVersion={health?.version ?? null}
-              activeSnapshotId={activeSnapshotId}
-              storageError={storageError}
-              onLoadSnapshot={handleLoadSnapshot}
-              onRestoreToEditor={handleRestoreToEditor}
-              onUpdateSnapshot={handleUpdateSnapshot}
-              onDeleteSnapshot={handleDeleteSnapshot}
-              onClearAll={handleClearAllSnapshots}
-              onImportJson={handleImportSnapshotsJson}
-              onCompareSnapshots={handleCompareSnapshots}
-            />
-          </Suspense>
+          <ViewErrorBoundary viewName="Deck History">
+            <Suspense
+              fallback={
+                <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                  Loading deck history...
+                </div>
+              }
+            >
+              <DeckHistoryView
+                snapshots={snapshots}
+                currentEngineVersion={health?.version ?? null}
+                activeSnapshotId={activeSnapshotId}
+                storageError={storageError}
+                onLoadSnapshot={handleLoadSnapshot}
+                onRestoreToEditor={handleRestoreToEditor}
+                onUpdateSnapshot={handleUpdateSnapshot}
+                onDeleteSnapshot={handleDeleteSnapshot}
+                onClearAll={handleClearAllSnapshots}
+                onImportJson={handleImportSnapshotsJson}
+                onCompareSnapshots={handleCompareSnapshots}
+              />
+            </Suspense>
+          </ViewErrorBoundary>
         )}
 
         {!isAnalyzing && !analysisData && activeView === "compare" && (
-          <Suspense
-            fallback={
-              <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                Loading deck comparison...
-              </div>
-            }
-          >
-            <DeckComparisonView
-              activeDeck={null}
-              activeDeckLabel={null}
-              currentEngineVersion={health?.version ?? null}
-              snapshots={snapshots}
-              samples={samples}
-              initialSideA={comparisonSeed?.sideA}
-              initialSideB={comparisonSeed?.sideB}
-              onInspectCardFromDeck={handleInspectCardFromDeck}
-            />
-          </Suspense>
+          <ViewErrorBoundary viewName="Deck Comparison">
+            <Suspense
+              fallback={
+                <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                  Loading deck comparison...
+                </div>
+              }
+            >
+              <DeckComparisonView
+                activeDeck={null}
+                activeDeckLabel={null}
+                currentEngineVersion={health?.version ?? null}
+                snapshots={snapshots}
+                samples={samples}
+                initialSideA={comparisonSeed?.sideA}
+                initialSideB={comparisonSeed?.sideB}
+                onInspectCardFromDeck={handleInspectCardFromDeck}
+              />
+            </Suspense>
+          </ViewErrorBoundary>
         )}
 
         {!isAnalyzing && analysisData && (
@@ -673,79 +708,114 @@ export default function App() {
                 <GitCompare className="h-3.5 w-3.5" />
                 Compare Decks
               </button>
+
+              {lastRunMeta && (
+                <div className="ml-auto flex flex-wrap items-center gap-2 px-2 py-1 font-mono text-[11px] text-slate-400">
+                  <span
+                    className={`rounded border px-2 py-0.5 ${
+                      lastRunMeta.fromCache
+                        ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
+                        : "border-slate-700 bg-[#0b1019] text-slate-300"
+                    }`}
+                  >
+                    {lastRunMeta.fromCache
+                      ? `Cached · ${lastRunMeta.elapsedMs} ms`
+                      : `Analyzed in ${lastRunMeta.elapsedMs} ms`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      runAnalysis(lastRunMeta.req, lastRunMeta.sampleId, { forceRefresh: true })
+                    }
+                    className="inline-flex items-center gap-1 rounded border border-slate-700 bg-[#0b1019] px-2 py-0.5 text-[10px] text-slate-200 transition hover:border-amber-400/50 hover:text-amber-200"
+                  >
+                    <RefreshCw className="h-2.5 w-2.5" />
+                    Re-run fresh
+                  </button>
+                </div>
+              )}
             </nav>
 
             {activeView === "synergy" ? (
-              <Suspense
-                fallback={
-                  <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                    Loading interactive synergy explorer...
-                  </div>
-                }
-              >
-                <SynergyExplorer
-                  data={analysisData}
-                  initialFocusCard={synergyFocusCard}
-                  onInspectCard={handleInspectCard}
-                />
-              </Suspense>
+              <ViewErrorBoundary viewName="Synergy Explorer">
+                <Suspense
+                  fallback={
+                    <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                      Loading interactive synergy explorer...
+                    </div>
+                  }
+                >
+                  <SynergyExplorer
+                    data={analysisData}
+                    initialFocusCard={synergyFocusCard}
+                    onInspectCard={handleInspectCard}
+                  />
+                </Suspense>
+              </ViewErrorBoundary>
             ) : activeView === "simulation" ? (
-              <Suspense
-                fallback={
-                  <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                    Loading simulation explorer...
-                  </div>
-                }
-              >
-                <SimulationExplorer
-                  data={analysisData}
-                  onInspectCard={handleInspectCard}
-                  onInspectPillar={handleInspectPillar}
-                />
-              </Suspense>
+              <ViewErrorBoundary viewName="Simulation Explorer">
+                <Suspense
+                  fallback={
+                    <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                      Loading simulation explorer...
+                    </div>
+                  }
+                >
+                  <SimulationExplorer
+                    data={analysisData}
+                    onInspectCard={handleInspectCard}
+                    onInspectPillar={handleInspectPillar}
+                  />
+                </Suspense>
+              </ViewErrorBoundary>
             ) : activeView === "history" ? (
-              <Suspense
-                fallback={
-                  <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                    Loading deck history...
-                  </div>
-                }
-              >
-                <DeckHistoryView
-                  snapshots={snapshots}
-                  currentEngineVersion={health?.version ?? null}
-                  activeSnapshotId={activeSnapshotId}
-                  storageError={storageError}
-                  onLoadSnapshot={handleLoadSnapshot}
-                  onRestoreToEditor={handleRestoreToEditor}
-                  onUpdateSnapshot={handleUpdateSnapshot}
-                  onDeleteSnapshot={handleDeleteSnapshot}
-                  onClearAll={handleClearAllSnapshots}
-                  onImportJson={handleImportSnapshotsJson}
-                  onCompareSnapshots={handleCompareSnapshots}
-                  onCompareVsActive={handleCompareVsActive}
-                />
-              </Suspense>
+              <ViewErrorBoundary viewName="Deck History">
+                <Suspense
+                  fallback={
+                    <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                      Loading deck history...
+                    </div>
+                  }
+                >
+                  <DeckHistoryView
+                    snapshots={snapshots}
+                    currentEngineVersion={health?.version ?? null}
+                    activeSnapshotId={activeSnapshotId}
+                    storageError={storageError}
+                    onLoadSnapshot={handleLoadSnapshot}
+                    onRestoreToEditor={handleRestoreToEditor}
+                    onUpdateSnapshot={handleUpdateSnapshot}
+                    onDeleteSnapshot={handleDeleteSnapshot}
+                    onClearAll={handleClearAllSnapshots}
+                    onImportJson={handleImportSnapshotsJson}
+                    onCompareSnapshots={handleCompareSnapshots}
+                    onCompareVsActive={handleCompareVsActive}
+                  />
+                </Suspense>
+              </ViewErrorBoundary>
             ) : activeView === "compare" ? (
-              <Suspense
-                fallback={
-                  <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                    Loading deck comparison...
-                  </div>
-                }
-              >
-                <DeckComparisonView
-                  activeDeck={analysisData}
-                  activeDeckLabel={deriveDefaultDeckName(analysisData)}
-                  currentEngineVersion={health?.version ?? null}
-                  snapshots={snapshots}
-                  samples={samples}
-                  initialSideA={comparisonSeed?.sideA}
-                  initialSideB={comparisonSeed?.sideB}
-                  onInspectCardFromDeck={handleInspectCardFromDeck}
-                />
-              </Suspense>
+              <ViewErrorBoundary viewName="Deck Comparison">
+                <Suspense
+                  fallback={
+                    <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                      Loading deck comparison...
+                    </div>
+                  }
+                >
+                  <DeckComparisonView
+                    activeDeck={analysisData}
+                    activeDeckLabel={deriveDefaultDeckName(analysisData)}
+                    currentEngineVersion={health?.version ?? null}
+                    snapshots={snapshots}
+                    samples={samples}
+                    initialSideA={comparisonSeed?.sideA}
+                    initialSideB={comparisonSeed?.sideB}
+                    onInspectCardFromDeck={handleInspectCardFromDeck}
+                  />
+                </Suspense>
+              </ViewErrorBoundary>
             ) : (
+              <ViewErrorBoundary viewName="Deck Overview">
               <>
                 <Suspense
                   fallback={
@@ -807,7 +877,7 @@ export default function App() {
                 <InspectorTabs
                   combos={analysisData.combos}
                   comboWarning={analysisData.combo_warning}
-                  allCards={[...analysisData.commanders, ...analysisData.mainboard]}
+                  allCards={allDeckCards}
                   lensEvaluation={analysisData.lens_evaluation}
                   antiSynergies={analysisData.analysis.anti_synergies}
                   topSynergyCards={analysisData.analysis.top_synergy_cards}
@@ -827,21 +897,12 @@ export default function App() {
                     commanders={analysisData.commanders}
                     mainboard={analysisData.mainboard}
                     cardBreakdowns={analysisData.analysis.card_breakdowns}
-                    comboCardNames={Array.from(
-                      new Set(
-                        [
-                          ...analysisData.combos.two_card_combos,
-                          ...analysisData.combos.three_card_combos,
-                          ...analysisData.combos.four_plus_card_combos,
-                        ].flatMap((entry) =>
-                          entry.pieces.filter((p) => p.is_in_deck).map((p) => p.name),
-                        ),
-                      ),
-                    )}
+                    comboCardNames={comboCardNames}
                     onInspectCard={handleInspectCard}
                   />
                 </Suspense>
               </>
+              </ViewErrorBoundary>
             )}
           </div>
         )}

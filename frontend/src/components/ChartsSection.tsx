@@ -26,6 +26,7 @@ import type {
   PillarScore,
   SimulationReportPayload,
 } from "../types/api";
+import { METRIC_EXPLANATIONS, MetricExplainer } from "./MetricExplainer";
 
 interface ChartsSectionProps {
   pillars: PillarScore[];
@@ -385,9 +386,15 @@ export function ChartsSection({
                 className={`h-4 w-4 ${simulation ? "text-emerald-400" : "text-amber-400"}`}
               />
               <div>
-                <h3 className="text-base font-semibold text-white">
-                  Goldfish Mana Curve &amp; Reach (Quartiles)
-                </h3>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base font-semibold text-white">
+                    Goldfish Mana Curve &amp; Reach (Quartiles)
+                  </h3>
+                  <MetricExplainer
+                    explanation={METRIC_EXPLANATIONS.goldfish_simulation}
+                    align="left"
+                  />
+                </div>
                 <p className="text-xs text-slate-400">
                   {simulation
                     ? `${simulation.iterations.toLocaleString()} unopposed role simulations · ${horizon} turns${

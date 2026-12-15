@@ -30,6 +30,7 @@ interface InspectorTabsProps {
   topSynergyCards: CardScoreBreakdown[];
   improvements: ImprovementSuggestion[];
   officialBracket: OfficialBracketReport;
+  onInspectCard?: (cardName: string) => void;
 }
 
 type InspectorTabKey = "combos" | "synergy" | "improvements";
@@ -44,6 +45,7 @@ export function InspectorTabs({
   topSynergyCards,
   improvements,
   officialBracket,
+  onInspectCard,
 }: InspectorTabsProps) {
   const [activeTab, setActiveTab] = useState<InspectorTabKey>("combos");
   const [comboFilter, setComboFilter] = useState<ComboFilterKey>("all");
@@ -293,9 +295,11 @@ export function InspectorTabs({
                               imageByNormalizedName.get(piece.name.toLowerCase()) ??
                               null;
                             return (
-                              <div
+                              <button
                                 key={piece.name}
-                                className={`flex items-center gap-2 rounded-lg border p-2 ${
+                                type="button"
+                                onClick={() => onInspectCard?.(piece.name)}
+                                className={`flex items-center gap-2 rounded-lg border p-2 text-left transition hover:border-amber-400 ${
                                   piece.is_in_deck
                                     ? "border-slate-700/80 bg-[#0f1520]"
                                     : "border-amber-500/40 border-dashed bg-amber-500/5"
@@ -319,7 +323,7 @@ export function InspectorTabs({
                                         : "Not in Deck"}
                                   </p>
                                 </div>
-                              </div>
+                              </button>
                             );
                           })}
                         </div>
@@ -379,9 +383,11 @@ export function InspectorTabs({
               </div>
               <div className="mt-3 space-y-2">
                 {antiSynergies.map((card) => (
-                  <div
+                  <button
                     key={card.name}
-                    className="flex flex-col justify-between gap-2 rounded-lg border border-rose-500/25 bg-[#0b1019] px-3.5 py-2.5 text-xs sm:flex-row sm:items-center"
+                    type="button"
+                    onClick={() => onInspectCard?.(card.name)}
+                    className="flex w-full flex-col justify-between gap-2 rounded-lg border border-rose-500/25 bg-[#0b1019] px-3.5 py-2.5 text-left text-xs transition hover:border-rose-400 sm:flex-row sm:items-center"
                   >
                     <div>
                       <p className="font-semibold text-rose-200">{card.name}</p>
@@ -392,7 +398,7 @@ export function InspectorTabs({
                     <span className="shrink-0 self-start rounded border border-rose-500/40 bg-rose-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-rose-300 sm:self-center">
                       {card.synergy_delta.toFixed(1)} delta
                     </span>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -408,12 +414,14 @@ export function InspectorTabs({
                   <span className="text-xs text-slate-500">None classified by active lens.</span>
                 ) : (
                   lensEvaluation.enablers.map((name) => (
-                    <span
+                    <button
                       key={name}
-                      className="rounded border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-xs text-sky-200"
+                      type="button"
+                      onClick={() => onInspectCard?.(name)}
+                      className="rounded border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-xs text-sky-200 transition hover:border-sky-400"
                     >
                       {name}
-                    </span>
+                    </button>
                   ))
                 )}
               </div>
@@ -428,12 +436,14 @@ export function InspectorTabs({
                   <span className="text-xs text-slate-500">None classified by active lens.</span>
                 ) : (
                   lensEvaluation.payoffs.map((name) => (
-                    <span
+                    <button
                       key={name}
-                      className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-200"
+                      type="button"
+                      onClick={() => onInspectCard?.(name)}
+                      className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-200 transition hover:border-emerald-400"
                     >
                       {name}
-                    </span>
+                    </button>
                   ))
                 )}
               </div>
@@ -448,12 +458,14 @@ export function InspectorTabs({
                   <span className="text-xs text-slate-500">None classified by active lens.</span>
                 ) : (
                   lensEvaluation.multipliers.map((name) => (
-                    <span
+                    <button
                       key={name}
-                      className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-200"
+                      type="button"
+                      onClick={() => onInspectCard?.(name)}
+                      className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-200 transition hover:border-amber-400"
                     >
                       {name}
-                    </span>
+                    </button>
                   ))
                 )}
               </div>
@@ -466,9 +478,11 @@ export function InspectorTabs({
             </h4>
             <div className="grid gap-2 sm:grid-cols-2">
               {topSynergyCards.slice(0, 12).map((card) => (
-                <div
+                <button
                   key={card.name}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#0b1019] px-3.5 py-2.5 text-xs"
+                  type="button"
+                  onClick={() => onInspectCard?.(card.name)}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#0b1019] px-3.5 py-2.5 text-left text-xs transition hover:border-amber-500/45"
                 >
                   <div className="min-w-0">
                     <p className="truncate font-medium text-slate-100">{card.name}</p>
@@ -480,7 +494,7 @@ export function InspectorTabs({
                   <span className="shrink-0 rounded border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 font-mono font-semibold text-emerald-300">
                     +{card.synergy_delta.toFixed(1)}
                   </span>
-                </div>
+                </button>
               ))}
             </div>
           </div>
@@ -541,12 +555,14 @@ export function InspectorTabs({
                     {item.target_cards.length > 0 && (
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {item.target_cards.map((name) => (
-                          <span
+                          <button
                             key={name}
-                            className="rounded border border-slate-700 bg-[#151d2b] px-2 py-0.5 text-xs text-slate-200"
+                            type="button"
+                            onClick={() => onInspectCard?.(name)}
+                            className="rounded border border-slate-700 bg-[#151d2b] px-2 py-0.5 text-xs text-slate-200 transition hover:border-amber-400"
                           >
                             {name}
-                          </span>
+                          </button>
                         ))}
                       </div>
                     )}

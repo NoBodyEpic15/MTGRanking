@@ -58,8 +58,14 @@ Every deck evaluation answers 3 distinct questions:
 
 ---
 
+## Scoring and simulation lab
+
+- PRs #4–#6 merged. Static scoring remains the live reference. The dashboard shows vectorized simulation alongside it.
+- Power uses the reported six weights. Exact combo credit depends on outcome and shared pieces. A missing payoff role yields unknown coverage.
+- [V2 study](engine/benchmarks/V2.md) covers the optional sequenced engine, 133 accepted public precons and a four-seat pressure test. [Historical findings](engine/benchmarks/RESEARCH.md) predate the formula change.
+
 ## Open Issues & Safe Parallel Tasks
-PR #4 is merged. The live endpoint still uses static scoring.
-1. **Simulation calibration** — First-hit curves, matched controls and a three-horizon study on 18 fixtures plus two controls. See [findings](engine/benchmarks/RESEARCH.md). Production scores unchanged.
-2. **API and UI** — [Integration handoff](engine/benchmarks/ANTIGRAVITY.md). Display coverage with conditional averages.
-3. **Analyzer** — Reconcile displayed weights, test bonus discontinuities and classify combo outcomes before enabling simulation-based ranking.
+
+1. Check Spacecraft and Vehicle subtype validation against current commander rules. Review excluded reference lists.
+2. Expand payoff detection with enriched tags and measure role coverage separately from success.
+3. Validate timing against held-out real games before using the experimental models in ranking. Add real combat and combo resolution before interpreting multiplayer finishes.

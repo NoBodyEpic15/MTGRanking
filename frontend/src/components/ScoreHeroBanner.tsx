@@ -6,17 +6,25 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Copy,
+  Download,
   Info,
+  Printer,
   ShieldAlert,
 } from "lucide-react";
 import { useState } from "react";
 
 import { MANA_COLOR_META, getBracketColors, getCardImageUrl } from "../lib/cards";
+import {
+  buildSafeReportFilename,
+  formatDeckAnalysisMarkdown,
+} from "../lib/reportExport";
 import type { DeckAnalyzeResponse, PillarKey } from "../types/api";
 import { METRIC_EXPLANATIONS, MetricExplainer } from "./MetricExplainer";
 
 interface ScoreHeroBannerProps {
   data: DeckAnalyzeResponse;
+  engineVersion?: string | null;
   onInspectPillar: (key?: PillarKey) => void;
   onInspectCard?: (cardName: string) => void;
   onSaveSnapshot?: (params: { versionName: string; notes: string }) => boolean;
@@ -26,6 +34,7 @@ interface ScoreHeroBannerProps {
 
 export function ScoreHeroBanner({
   data,
+  engineVersion,
   onInspectPillar,
   onInspectCard,
   onSaveSnapshot,
@@ -36,6 +45,41 @@ export function ScoreHeroBanner({
   const [saveOpen, setSaveOpen] = useState(false);
   const [versionInput, setVersionInput] = useState(suggestedVersionName);
   const [notesInput, setNotesInput] = useState("");
+  const [copiedReport, setCopiedReport] = useState(false);
+
+  async function handleCopyMarkdown() {
+    try {
+      const md = formatDeckAnalysisMarkdown(data, {
+        engineVersion: data.engine_version ?? engineVersion ?? null,
+      });
+      await navigator.clipboard.writeText(md);
+      setCopiedReport(true);
+      window.setTimeout(() => setCopiedReport(false), 2000);
+    } catch {
+      // Fallback: download file if clipboard permission is unavailable.
+      handleDownloadMarkdown();
+    }
+  }
+
+  function handleDownloadMarkdown() {
+    const md = formatDeckAnalysisMarkdown(data, {
+      engineVersion: data.engine_version ?? engineVersion ?? null,
+    });
+    const label =
+      data.deck_name ||
+      data.commanders.map((c) => c.name ?? c.input_name).join(" ") ||
+      "commander-deck";
+    const filename = buildSafeReportFilename("mtgranking-report", label);
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
 
   const {
     analysis,
@@ -178,7 +222,7 @@ export function ScoreHeroBanner({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start md:self-center">
+        <div className="flex flex-wrap items-center gap-2 self-start md:self-center print:hidden">
           {onSaveSnapshot && (
             <button
               type="button"
@@ -192,6 +236,39 @@ export function ScoreHeroBanner({
               Save Snapshot
             </button>
           )}
+          <button
+            type="button"
+            onClick={handleCopyMarkdown}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#151d2b] px-2.5 py-2 text-xs font-medium text-slate-200 transition hover:border-sky-400/50 hover:text-sky-200"
+          >
+            {copiedReport ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                Copied .md
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5 text-sky-400" />
+                Copy .md
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadMarkdown}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#151d2b] px-2.5 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-400/50 hover:text-emerald-200"
+          >
+            <Download className="h-3.5 w-3.5 text-emerald-400" />
+            Download .md
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#151d2b] px-2.5 py-2 text-xs font-medium text-slate-200 transition hover:border-slate-500 hover:text-white"
+          >
+            <Printer className="h-3.5 w-3.5 text-slate-300" />
+            Print / PDF
+          </button>
           <button
             type="button"
             onClick={() => onInspectPillar()}

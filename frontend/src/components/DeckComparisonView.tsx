@@ -1,12 +1,16 @@
 import {
   AlertTriangle,
   ArrowLeftRight,
+  Check,
   CheckCircle2,
+  Copy,
+  Download,
   GitCompare,
   Layers,
   Loader2,
   MinusCircle,
   PlusCircle,
+  Printer,
   Scale,
   ShieldAlert,
   Sparkles,
@@ -34,6 +38,10 @@ import {
 } from "../lib/deckCompare";
 import { type DeckSnapshot, deriveDefaultDeckName } from "../lib/historyStorage";
 import { formatArchetypeLabel } from "../lib/intelligence";
+import {
+  buildSafeReportFilename,
+  formatDeckComparisonMarkdown,
+} from "../lib/reportExport";
 import { formatEventCheckpointRange, formatSimRate } from "../lib/simulation";
 import type { DeckAnalyzeResponse, PillarKey, SampleDeckSummary } from "../types/api";
 
@@ -209,7 +217,7 @@ function ComparisonSlotPicker({
         {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-amber-400" />}
       </div>
 
-      <div className="mt-3 flex min-w-0 flex-wrap gap-2">
+      <div className="mt-3 flex min-w-0 flex-wrap gap-2 print:hidden">
         {activeDeck && (
           <button
             type="button"
@@ -367,6 +375,7 @@ export function DeckComparisonView({
   });
 
   const [curveMetricMode, setCurveMetricMode] = useState<"effective" | "raw">("effective");
+  const [copiedComparison, setCopiedComparison] = useState(false);
 
   useEffect(() => {
     if (initialSideA) setSideA(initialSideA);
@@ -381,6 +390,36 @@ export function DeckComparisonView({
   function handleSwapSides() {
     setSideA(sideB);
     setSideB(sideA);
+  }
+
+  async function handleCopyComparisonMarkdown() {
+    if (!report) return;
+    try {
+      const md = formatDeckComparisonMarkdown(report);
+      await navigator.clipboard.writeText(md);
+      setCopiedComparison(true);
+      window.setTimeout(() => setCopiedComparison(false), 2000);
+    } catch {
+      handleDownloadComparisonMarkdown();
+    }
+  }
+
+  function handleDownloadComparisonMarkdown() {
+    if (!report) return;
+    const md = formatDeckComparisonMarkdown(report);
+    const filename = buildSafeReportFilename(
+      "mtgranking-compare",
+      `${report.sideA.label}-vs-${report.sideB.label}`,
+    );
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -404,15 +443,54 @@ export function DeckComparisonView({
             </p>
           </div>
 
-          <button
-            type="button"
-            disabled={!sideA && !sideB}
-            onClick={handleSwapSides}
-            className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-slate-700 bg-[#0b1019] px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-amber-400/50 disabled:opacity-45"
-          >
-            <ArrowLeftRight className="h-3.5 w-3.5 text-amber-400" />
-            Swap A &lt;-&gt; B
-          </button>
+          <div className="flex flex-wrap items-center gap-2 self-start print:hidden">
+            {report && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleCopyComparisonMarkdown}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#0b1019] px-2.5 py-2 text-xs font-medium text-slate-200 transition hover:border-sky-400/50 hover:text-sky-200"
+                >
+                  {copiedComparison ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      Copied .md
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5 text-sky-400" />
+                      Copy .md
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadComparisonMarkdown}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#0b1019] px-2.5 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-400/50 hover:text-emerald-200"
+                >
+                  <Download className="h-3.5 w-3.5 text-emerald-400" />
+                  Download .md
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#0b1019] px-2.5 py-2 text-xs font-medium text-slate-200 transition hover:border-slate-500 hover:text-white"
+                >
+                  <Printer className="h-3.5 w-3.5 text-slate-300" />
+                  Print / PDF
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              disabled={!sideA && !sideB}
+              onClick={handleSwapSides}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#0b1019] px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-amber-400/50 disabled:opacity-45"
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5 text-amber-400" />
+              Swap A &lt;-&gt; B
+            </button>
+          </div>
         </div>
 
         <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">

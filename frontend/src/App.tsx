@@ -395,7 +395,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#080c12] text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#080c12]/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#080c12]/90 backdrop-blur print:hidden">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-500/35 bg-amber-500/10 text-amber-300">
@@ -473,31 +473,33 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 px-3 py-5 sm:px-6 sm:py-8">
-        <ImportPanel
-          samples={samples}
-          samplesLoading={samplesLoading}
-          isAnalyzing={isAnalyzing}
-          activeSampleId={activeSampleId}
-          errorBanner={errorBanner}
-          onClearError={() => setErrorBanner(null)}
-          forcePasteTrigger={forcePasteTrigger}
-          restoredDraft={restoredDraft}
-          onAnalyzeText={({ decklistText, deckName, commanderOverrides }) =>
-            runAnalysis({
-              decklist_text: decklistText,
-              deck_name: deckName,
-              commander_overrides: commanderOverrides,
-            })
-          }
-          onAnalyzeUrl={({ url, deckName, commanderOverrides }) =>
-            runAnalysis({
-              url,
-              deck_name: deckName,
-              commander_overrides: commanderOverrides,
-            })
-          }
-          onAnalyzeSample={(sampleId) => runAnalysis({ sample_deck_id: sampleId }, sampleId)}
-        />
+        <div className="print:hidden">
+          <ImportPanel
+            samples={samples}
+            samplesLoading={samplesLoading}
+            isAnalyzing={isAnalyzing}
+            activeSampleId={activeSampleId}
+            errorBanner={errorBanner}
+            onClearError={() => setErrorBanner(null)}
+            forcePasteTrigger={forcePasteTrigger}
+            restoredDraft={restoredDraft}
+            onAnalyzeText={({ decklistText, deckName, commanderOverrides }) =>
+              runAnalysis({
+                decklist_text: decklistText,
+                deck_name: deckName,
+                commander_overrides: commanderOverrides,
+              })
+            }
+            onAnalyzeUrl={({ url, deckName, commanderOverrides }) =>
+              runAnalysis({
+                url,
+                deck_name: deckName,
+                commander_overrides: commanderOverrides,
+              })
+            }
+            onAnalyzeSample={(sampleId) => runAnalysis({ sample_deck_id: sampleId }, sampleId)}
+          />
+        </div>
 
         {isAnalyzing && (
           <div className="flex items-center justify-center gap-3 rounded-xl border border-slate-800 bg-[#0f1520] p-10 text-sm text-slate-300">
@@ -615,6 +617,7 @@ export default function App() {
 
             <ScoreHeroBanner
               data={analysisData}
+              engineVersion={analysisData.engine_version ?? health?.version ?? null}
               onInspectPillar={handleInspectPillar}
               onInspectCard={handleInspectCard}
               onSaveSnapshot={handleSaveCurrentSnapshot}
@@ -626,7 +629,7 @@ export default function App() {
             <nav
               role="tablist"
               aria-label="Deck analysis views"
-              className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800/90 bg-[#0f1520] p-1.5"
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800/90 bg-[#0f1520] p-1.5 print:hidden"
             >
               <button
                 type="button"

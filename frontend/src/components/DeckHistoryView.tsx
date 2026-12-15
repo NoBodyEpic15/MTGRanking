@@ -3,6 +3,7 @@ import {
   Archive,
   Check,
   Clock,
+  Copy,
   Download,
   Edit3,
   FileUp,
@@ -20,8 +21,10 @@ import { useRef, useState } from "react";
 import { getBracketColors } from "../lib/cards";
 import {
   type DeckSnapshot,
+  estimateHistoryStorageUsage,
   exportSnapshotsJson,
   getSnapshotCommanderKey,
+  reconstructDecklistText,
 } from "../lib/historyStorage";
 
 interface DeckHistoryViewProps {
@@ -92,7 +95,9 @@ export function DeckHistoryView({
     text: string;
   } | null>(null);
   const [selectedCompareIds, setSelectedCompareIds] = useState<string[]>([]);
+  const [copiedSnapshotId, setCopiedSnapshotId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const storageUsage = estimateHistoryStorageUsage();
 
   const q = searchQuery.trim().toLowerCase();
   const filteredSnapshots = snapshots.filter((snap) => {
@@ -162,6 +167,22 @@ export function DeckHistoryView({
     downloadJsonFile(`mtgranking-${safeName}-${safeVer}.json`, exportSnapshotsJson([snap]));
   }
 
+  async function handleCopyDecklist(snap: DeckSnapshot) {
+    const text = snap.decklistText?.trim() || reconstructDecklistText(snap.response);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedSnapshotId(snap.id);
+      window.setTimeout(() => {
+        setCopiedSnapshotId((current) => (current === snap.id ? null : current));
+      }, 2000);
+    } catch {
+      setStatusMessage({
+        type: "error",
+        text: "Clipboard access failed. Use Restore List to copy or export JSON instead.",
+      });
+    }
+  }
+
   async function handleFileSelected(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -204,7 +225,7 @@ export function DeckHistoryView({
       {/* Header & Controls */}
       <section className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-5 sm:p-6">
         <div className="flex flex-col gap-4 border-b border-slate-800/80 pb-4 lg:flex-row lg:items-start lg:justify-between">
-          <div>
+          <div className="flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <History className="h-4.5 w-4.5 text-amber-400" />
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-amber-400">
@@ -223,6 +244,44 @@ export function DeckHistoryView({
               are preserved on each entry so model/formula changes stay clearly separated from edits
               to your 99.
             </p>
+
+            <div className="mt-3 max-w-md rounded-lg border border-slate-800 bg-[#0b1019] px-3 py-2 text-[11px]">
+              <div className="flex items-center justify-between gap-2 font-mono">
+                <span className="text-slate-400">
+                  Local Storage: {storageUsage.kilobytesUsed.toFixed(1)} KB / ~5 MB ·{" "}
+                  {snapshots.length}/{storageUsage.maxSnapshots} snapshots
+                </span>
+                <span
+                  className={
+                    storageUsage.warningLevel === "high"
+                      ? "text-rose-300"
+                      : storageUsage.warningLevel === "warn"
+                        ? "text-amber-300"
+                        : "text-emerald-300"
+                  }
+                >
+                  {storageUsage.percentUsed.toFixed(1)}%
+                </span>
+              </div>
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                <div
+                  className={`h-full transition-all ${
+                    storageUsage.warningLevel === "high"
+                      ? "bg-rose-500"
+                      : storageUsage.warningLevel === "warn"
+                        ? "bg-amber-400"
+                        : "bg-emerald-400"
+                  }`}
+                  style={{ width: `${Math.min(100, Math.max(storageUsage.bytesUsed > 0 ? 2 : 0, storageUsage.percentUsed))}%` }}
+                />
+              </div>
+              {storageUsage.warningLevel !== "ok" && (
+                <p className="mt-1 text-[10px] text-amber-300">
+                  Approaching browser storage or 50-snapshot cap — export a JSON backup and prune
+                  older snapshots.
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -695,6 +754,23 @@ export function DeckHistoryView({
                     >
                       <RotateCcw className="h-3.5 w-3.5 text-sky-400" />
                       Restore List
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyDecklist(snap)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#0b1019] px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-emerald-400/50 hover:text-emerald-200"
+                    >
+                      {copiedSnapshotId === snap.id ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5 text-slate-400" />
+                          Copy List
+                        </>
+                      )}
                     </button>
                     {onCompareVsActive && (
                       <button

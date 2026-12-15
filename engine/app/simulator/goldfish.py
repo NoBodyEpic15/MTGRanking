@@ -5,6 +5,7 @@ import math
 import numpy as np
 
 from .base import DEFAULT_CONFIG, BaseSimulator, Config, Deck, SimulationReport, TurnPoint
+from .events import EventCurve
 
 
 class GoldfishSimulator(BaseSimulator):
@@ -53,6 +54,8 @@ class GoldfishSimulator(BaseSimulator):
             float(1 - events[1, 0] / n),
             average(events[0]),
             average(events[1]),
+            commander_curve=EventCurve(tuple(map(int, events[0]))),
+            payoff_curve=EventCurve(tuple(map(int, events[1]))),
         )
 
     @staticmethod

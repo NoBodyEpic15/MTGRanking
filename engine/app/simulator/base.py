@@ -4,6 +4,8 @@ from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass
 from math import isfinite
 
+from .events import EventCurve
+
 
 @dataclass(frozen=True)
 class Card:
@@ -64,6 +66,9 @@ class SimulationReport:
     lens_payoff_rate: float
     avg_commander_cast_turn: float | None
     avg_lens_payoff_turn: float | None
+
+    commander_curve: EventCurve | None = None
+    payoff_curve: EventCurve | None = None
 
     def metrics(self) -> dict:
         return {

@@ -2,11 +2,22 @@ import type { AnalyzeSourceType, DeckAnalyzeResponse } from "../types/api.ts";
 
 export const HISTORY_STORAGE_KEY = "mtgranking.deck_history.v1";
 export const MAX_HISTORY_SNAPSHOTS = 50;
+export const ESTIMATED_LOCAL_STORAGE_LIMIT_BYTES = 5 * 1024 * 1024;
 
 export interface StorageLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem(key: string): void;
+}
+
+export interface HistoryStorageUsage {
+  bytesUsed: number;
+  kilobytesUsed: number;
+  estimatedLimitBytes: number;
+  percentUsed: number;
+  snapshotCount: number;
+  maxSnapshots: number;
+  warningLevel: "ok" | "warn" | "high";
 }
 
 export interface DeckSnapshot {
@@ -166,6 +177,52 @@ export function loadSnapshots(storage: StorageLike | null = getDefaultStorage())
   } catch {
     return [];
   }
+}
+
+export function estimateHistoryStorageUsage(
+  storage: StorageLike | null = getDefaultStorage(),
+): HistoryStorageUsage {
+  if (!storage) {
+    return {
+      bytesUsed: 0,
+      kilobytesUsed: 0,
+      estimatedLimitBytes: ESTIMATED_LOCAL_STORAGE_LIMIT_BYTES,
+      percentUsed: 0,
+      snapshotCount: 0,
+      maxSnapshots: MAX_HISTORY_SNAPSHOTS,
+      warningLevel: "ok",
+    };
+  }
+
+  let raw = "";
+  try {
+    raw = storage.getItem(HISTORY_STORAGE_KEY) ?? "";
+  } catch {
+    raw = "";
+  }
+  const bytesUsed = raw ? new TextEncoder().encode(raw).length : 0;
+  const kilobytesUsed = Number((bytesUsed / 1024).toFixed(1));
+  const percentUsed = Math.min(
+    100,
+    Number(((bytesUsed / ESTIMATED_LOCAL_STORAGE_LIMIT_BYTES) * 100).toFixed(1)),
+  );
+  const snapshotCount = loadSnapshots(storage).length;
+  const warningLevel: HistoryStorageUsage["warningLevel"] =
+    percentUsed >= 85 || snapshotCount >= MAX_HISTORY_SNAPSHOTS - 2
+      ? "high"
+      : percentUsed >= 65 || snapshotCount >= Math.floor(MAX_HISTORY_SNAPSHOTS * 0.8)
+        ? "warn"
+        : "ok";
+
+  return {
+    bytesUsed,
+    kilobytesUsed,
+    estimatedLimitBytes: ESTIMATED_LOCAL_STORAGE_LIMIT_BYTES,
+    percentUsed,
+    snapshotCount,
+    maxSnapshots: MAX_HISTORY_SNAPSHOTS,
+    warningLevel,
+  };
 }
 
 export function saveSnapshot(

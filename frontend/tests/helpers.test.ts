@@ -8,6 +8,7 @@ import {
   type StorageLike,
   clearAllSnapshots,
   deleteSnapshot,
+  estimateHistoryStorageUsage,
   exportSnapshotsJson,
   loadSnapshots,
   parseImportedSnapshotsJson,
@@ -16,6 +17,11 @@ import {
   suggestNextVersionName,
 } from "../src/lib/historyStorage.ts";
 import { getLinkEvidence } from "../src/lib/intelligence.ts";
+import {
+  buildSafeReportFilename,
+  formatDeckAnalysisMarkdown,
+  formatDeckComparisonMarkdown,
+} from "../src/lib/reportExport.ts";
 import {
   FUTURE_SIMULATION_SCENARIOS,
   buildTurnManaRows,
@@ -592,4 +598,62 @@ test("R1-R5 readiness handles EventCurve Wilson CIs, combos_status unavailable, 
   );
   assert.equal(saved.snapshot.engineVersion, "0.4.2");
   assert.equal(saved.snapshot.formulaVersion, "f-2026-12-a");
+});
+
+test("reportExport formats single-deck and comparison Markdown honestly and historyStorage estimates UTF-8 quota usage", () => {
+  const fixture = makeFixtureResponse({
+    engine_version: "0.4.2",
+    formula_version: "f-2026-12-a",
+  });
+  fixture.simulation = {
+    ...fixture.simulation!,
+    commander_event: {
+      horizon: 10,
+      waiting_turns: 3.6,
+      median_turn: 4,
+      checkpoints: [{ turn: 4, rate: 0.78, ci_low: 0.75, ci_high: 0.81 }],
+    },
+  };
+
+  const md = formatDeckAnalysisMarkdown(fixture, { generatedAt: "2026-12-15T15:30:00Z" });
+  assert.match(md, /# MTGRanking Report — Jace Test/);
+  assert.match(md, /Power Rating \(Reference Score\):.*6\.40 \/ 10\.0/);
+  assert.match(md, /95% Wilson CI, sampling error only/);
+  assert.match(md, /never multiplayer win probability/);
+
+  const staticUnavailable = makeFixtureResponse({
+    combos_status: "unavailable",
+    combo_warning: "Spellbook timeout",
+    simulation: null,
+  });
+  const mdFallback = formatDeckAnalysisMarkdown(staticUnavailable, {
+    engineVersion: "0.4.2",
+    generatedAt: "2026-12-15T15:30:00Z",
+  });
+  assert.match(mdFallback, /Lookup Unavailable \(Coverage Unknown/);
+  assert.match(mdFallback, /Static Analysis Only \(Simulation Unavailable\)/);
+
+  const report = compareDeckAnalyses(
+    { label: "v1", engineVersion: "0.4.2", data: fixture },
+    { label: "v2", engineVersion: "0.4.2", data: staticUnavailable },
+  );
+  const compMd = formatDeckComparisonMarkdown(report, { generatedAt: "2026-12-15T15:30:00Z" });
+  assert.match(compMd, /never declares an automatic winner/);
+  assert.match(compMd, /Incomplete Lookup Notice/);
+  assert.match(compMd, /Fixed-Horizon EventCurve Checkpoints \(95% Wilson CIs\)/);
+
+  const filename = buildSafeReportFilename("mtgranking-report", "Jace, Multiverse Architect!");
+  assert.match(filename, /^mtgranking-report-jace-multiverse-architect-\d{4}-\d{2}-\d{2}\.md$/);
+
+  const emptyStorage = new MemoryStorage();
+  const emptyUsage = estimateHistoryStorageUsage(emptyStorage);
+  assert.equal(emptyUsage.bytesUsed, 0);
+  assert.equal(emptyUsage.snapshotCount, 0);
+  assert.equal(emptyUsage.warningLevel, "ok");
+
+  saveSnapshot({ deckName: "Usage Check", engineVersion: "0.4.2", response: fixture }, emptyStorage);
+  const filledUsage = estimateHistoryStorageUsage(emptyStorage);
+  assert.ok(filledUsage.bytesUsed > 500);
+  assert.equal(filledUsage.snapshotCount, 1);
+  assert.equal(filledUsage.warningLevel, "ok");
 });

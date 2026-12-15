@@ -42,3 +42,51 @@ textarea:focus-visible,
     monospace;
   font-variant-numeric: tabular-nums;
 }
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print\:hidden {
+    display: none !important;
+  }
+
+  section,
+  article {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  strong {
+    color: #0f172a !important;
+  }
+
+  p,
+  span,
+  td,
+  th,
+  dt,
+  dd,
+  li {
+    color: #334155 !important;
+  }
+}

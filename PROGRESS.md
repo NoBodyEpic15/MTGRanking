@@ -130,6 +130,12 @@ Every deck evaluation answers 3 distinct questions:
 - Extended [`api.ts`](frontend/src/types/api.ts), [`simulation.ts`](frontend/src/lib/simulation.ts), [`deckCompare.ts`](frontend/src/lib/deckCompare.ts), [`cardInspector.ts`](frontend/src/lib/cardInspector.ts), and [`historyStorage.ts`](frontend/src/lib/historyStorage.ts) with strictly optional, zero-placeholder support for backend requests `R1` (`EventCurveSummary` checkpoints + 95% Wilson sampling CIs), `R2` (`engine_version`, `formula_version`, `combos_status`), `R3` (`untruncated_edge_count`, `truncated_link_count`), `R4` (Card Intelligence V3+ attributes), and `R5` (stress-test diagnostic `scenarios`).
 - Updated [`SimulationExplorer`](frontend/src/components/SimulationExplorer.tsx), [`DeckComparisonView`](frontend/src/components/DeckComparisonView.tsx), [`AnalysisExplainabilityPanel`](frontend/src/components/AnalysisExplainabilityPanel.tsx), [`StrategyIntelligenceCard`](frontend/src/components/StrategyIntelligenceCard.tsx), [`CardInspectorDrawer`](frontend/src/components/CardInspectorDrawer.tsx), [`DeckHistoryView`](frontend/src/components/DeckHistoryView.tsx), and [`App.tsx`](frontend/src/App.tsx) to auto-activate each capability cleanly as backend PRs land while preserving honest unknown/awaiting states beforehand.
 
+## 2026-12-15 — Report Export, Print Stylesheet & History Storage UX (`feat/report-export-and-ux-polish`)
+
+- Added pure Markdown export formatters in [`reportExport.ts`](frontend/src/lib/reportExport.ts) (`formatDeckAnalysisMarkdown`, `formatDeckComparisonMarkdown`, `buildSafeReportFilename`) preserving neutral trade-off framing, explicit combo unavailability warnings, R1 EventCurve Wilson CIs, and non-win-rate goldfish disclaimers.
+- Wired **Copy .md**, **Download .md**, and **Print / PDF** actions inside [`ScoreHeroBanner`](frontend/src/components/ScoreHeroBanner.tsx) and [`DeckComparisonView`](frontend/src/components/DeckComparisonView.tsx), paired with high-contrast `@media print` rules in [`index.css`](frontend/src/index.css) and `print:hidden` navigation/chrome in [`App.tsx`](frontend/src/App.tsx).
+- Added UTF-8 `localStorage` usage estimation (`estimateHistoryStorageUsage`) in [`historyStorage.ts`](frontend/src/lib/historyStorage.ts) plus a live quota meter bar and one-click **Copy List** button per snapshot in [`DeckHistoryView`](frontend/src/components/DeckHistoryView.tsx), covered by Node 22 tests in [`helpers.test.ts`](frontend/tests/helpers.test.ts).
+
 
 
 

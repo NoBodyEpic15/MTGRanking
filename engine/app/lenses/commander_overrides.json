@@ -1,4 +1,214 @@
 {
-  "version": "0.1.0",
-  "overrides": {}
+  "version": "0.2.0",
+  "overrides": {
+    "jace, multiverse architect": [
+      {
+        "lens_type": "POLYMORPH_CHEAT_LENS",
+        "reason": "Jace's -3 polymorphs creatures or planeswalkers directly onto the battlefield and +1 sets up the bottom/top of library.",
+        "config": {
+          "cheat_target_types": ["creature", "planeswalker"],
+          "cheat_ecmc": 4.5,
+          "min_payoff_cmc": 6.0,
+          "small_creature_cmc_max": 3.0,
+          "penalize_small_creatures": true,
+          "rewards_noncreature_tokens": true,
+          "rewards_topdeck_manipulation": true
+        }
+      }
+    ],
+    "kaalia of the vast": [
+      {
+        "lens_type": "POLYMORPH_CHEAT_LENS",
+        "reason": "Kaalia cheats high-CMC Angels, Demons, and Dragons into play attacking on combat triggers.",
+        "config": {
+          "cheat_target_types": ["angel", "demon", "dragon"],
+          "cheat_ecmc": 4.0,
+          "min_payoff_cmc": 6.0,
+          "small_creature_cmc_max": 2.0,
+          "penalize_small_creatures": false,
+          "rewards_noncreature_tokens": false,
+          "rewards_topdeck_manipulation": false
+        }
+      }
+    ],
+    "winota, joiner of forces": [
+      {
+        "lens_type": "POLYMORPH_CHEAT_LENS",
+        "reason": "Winota cheats Humans onto the battlefield when non-Human creatures attack.",
+        "config": {
+          "cheat_target_types": ["human"],
+          "cheat_ecmc": 4.0,
+          "min_payoff_cmc": 5.0,
+          "small_creature_cmc_max": 2.0,
+          "penalize_small_creatures": false,
+          "rewards_noncreature_tokens": true,
+          "rewards_nonhuman_enablers": true,
+          "rewards_topdeck_manipulation": false
+        }
+      }
+    ],
+    "jalira, master polymorphist": [
+      {
+        "lens_type": "POLYMORPH_CHEAT_LENS",
+        "reason": "Jalira sacrifices a creature to polymorph into the next nonlegendary creature in your library.",
+        "config": {
+          "cheat_target_types": ["nonlegendary_creature"],
+          "cheat_ecmc": 4.5,
+          "min_payoff_cmc": 6.0,
+          "small_creature_cmc_max": 3.0,
+          "penalize_small_creatures": true,
+          "rewards_noncreature_tokens": true,
+          "rewards_topdeck_manipulation": true
+        }
+      }
+    ],
+    "muldrotha, the gravetide": [
+      {
+        "lens_type": "GRAVEYARD_ENGINE_LENS",
+        "reason": "Muldrotha treats the graveyard as an extended hand for permanent spells every turn.",
+        "config": {
+          "self_mill_draw_factor": 0.5,
+          "reanimate_ecmc_discount": 2.0,
+          "flag_symmetrical_gy_hate": true
+        }
+      }
+    ],
+    "meren of clan nel toth": [
+      {
+        "lens_type": "GRAVEYARD_ENGINE_LENS",
+        "reason": "Meren recurs creatures from the graveyard each end step using experience counters.",
+        "config": {
+          "self_mill_draw_factor": 0.4,
+          "reanimate_ecmc_discount": 2.5,
+          "flag_symmetrical_gy_hate": true
+        }
+      }
+    ],
+    "teval, the balanced scale": [
+      {
+        "lens_type": "GRAVEYARD_ENGINE_LENS",
+        "reason": "Teval mills three on attack, returns lands from the graveyard, and creates Zombie Druid tokens whenever cards leave your graveyard.",
+        "config": {
+          "self_mill_draw_factor": 0.45,
+          "reanimate_ecmc_discount": 2.0,
+          "flag_symmetrical_gy_hate": true
+        }
+      }
+    ],
+    "animar, soul of elements": [
+      {
+        "lens_type": "COST_REDUCTION_LENS",
+        "reason": "Animar discounts creature spells by {1} per +1/+1 counter.",
+        "config": {
+          "discounted_types": ["creature"],
+          "avg_discount": 2.5,
+          "min_ecmc": 1.0
+        }
+      }
+    ],
+    "urza, lord high artificer": [
+      {
+        "lens_type": "COST_REDUCTION_LENS",
+        "reason": "Urza turns every artifact into a Sapphire Mox and cheats spells via {5} spin.",
+        "config": {
+          "discounted_types": ["artifact"],
+          "avg_discount": 1.5,
+          "min_ecmc": 0.5
+        }
+      },
+      {
+        "lens_type": "COMMAND_ZONE_VALUE_LENS",
+        "reason": "Urza provides both explosive artifact mana and a mana-sink outlet in the command zone.",
+        "config": {
+          "draw_target_delta": -1.5,
+          "ramp_target_delta": -2.0
+        }
+      }
+    ],
+    "mizzix of the izmagnus": [
+      {
+        "lens_type": "COST_REDUCTION_LENS",
+        "reason": "Mizzix discounts instant and sorcery spells by {1} per experience counter.",
+        "config": {
+          "discounted_types": ["instant", "sorcery"],
+          "avg_discount": 2.5,
+          "min_ecmc": 1.0
+        }
+      }
+    ],
+    "tymna the weaver": [
+      {
+        "lens_type": "COMMAND_ZONE_VALUE_LENS",
+        "reason": "Tymna reliably converts combat damage into up to 3 extra cards per turn from the command zone.",
+        "config": {
+          "draw_target_delta": -3.0,
+          "ramp_target_delta": 0.0,
+          "rewards_evasive_creatures": true
+        }
+      }
+    ],
+    "kraum, ludevic's opus": [
+      {
+        "lens_type": "COMMAND_ZONE_VALUE_LENS",
+        "reason": "Kraum supplies passive card draw whenever opponents cast two spells in a turn.",
+        "config": {
+          "draw_target_delta": -2.5,
+          "ramp_target_delta": 0.0
+        }
+      }
+    ],
+    "korvold, fae-cursed king": [
+      {
+        "lens_type": "COMMAND_ZONE_VALUE_LENS",
+        "reason": "Korvold turns every sacrifice and Treasure into sustained card draw in the command zone.",
+        "config": {
+          "draw_target_delta": -3.0,
+          "ramp_target_delta": 0.0,
+          "rewards_sacrifice_fodder": true
+        }
+      }
+    ],
+    "yuriko, the tiger's shadow": [
+      {
+        "lens_type": "COMMAND_ZONE_VALUE_LENS",
+        "reason": "Yuriko cheats Commander Tax with Commander ninjutsu while drawing cards and draining life.",
+        "config": {
+          "draw_target_delta": -3.5,
+          "ramp_target_delta": -1.0,
+          "rewards_evasive_creatures": true,
+          "rewards_topdeck_manipulation": true
+        }
+      }
+    ],
+    "kinnan, bonder prodigy": [
+      {
+        "lens_type": "COMMAND_ZONE_VALUE_LENS",
+        "reason": "Kinnan doubles nonland mana production and converts excess mana into library hits.",
+        "config": {
+          "draw_target_delta": -1.0,
+          "ramp_target_delta": -2.5,
+          "rewards_nonland_mana": true
+        }
+      }
+    ],
+    "grand arbiter augustin iv": [
+      {
+        "lens_type": "STAX_CONTROL_LENS",
+        "reason": "Grand Arbiter Augustin IV asymmetrically taxes opponents while slowing table velocity.",
+        "config": {
+          "stax_weight_multiplier": 1.6,
+          "speed_penalty_relief": 1.2
+        }
+      },
+      {
+        "lens_type": "COST_REDUCTION_LENS",
+        "reason": "Grand Arbiter Augustin IV discounts white and blue spells you cast by {1} each.",
+        "config": {
+          "discounted_types": ["white", "blue"],
+          "avg_discount": 1.2,
+          "min_ecmc": 1.0
+        }
+      }
+    ]
+  }
 }

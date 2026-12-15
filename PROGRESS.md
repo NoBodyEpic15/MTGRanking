@@ -76,3 +76,9 @@ Every deck evaluation answers 3 distinct questions:
 - Added front-face card signals, directed links and commander themes to the optional analysis payload and TypeScript contract. Dashboard work remains separate.
 - [Reproducible audit and UI handoff](engine/benchmarks/INTELLIGENCE.md) cover 133 precons and 695 matched substitutions. 79 decks reached the commander threshold.
 - Keep scoring and simulator payoffs unchanged pending independent theme labels, review of false matches and validation of playable sequences.
+
+## 2026-12-15 — Commander eligibility and event signals (V3)
+
+- Added event sources, printed restrictions and distinct full-party assignment. No API shape, score, bracket or simulator changes.
+- [Updated audit](engine/benchmarks/INTELLIGENCE.md) finds commander themes in 103 of 133 precons. Original support exceeds substituted support in 507 of 695 comparisons. Broad themes also match 272 substitutions.
+- Next investigate the 24 lower-support comparisons, missing command-zone conditions and independent theme labels before using these signals for ranking.

@@ -1,4 +1,4 @@
-import { Activity, Database, Layers, Loader2 } from "lucide-react";
+import { Activity, Database, Layers, LayoutDashboard, Loader2, Network } from "lucide-react";
 import { Suspense, lazy, useEffect, useState } from "react";
 
 import { CommanderLensCard } from "./components/CommanderLensCard";
@@ -24,6 +24,11 @@ const StrategyIntelligenceCard = lazy(() =>
     default: m.StrategyIntelligenceCard,
   })),
 );
+const SynergyExplorer = lazy(() =>
+  import("./components/SynergyExplorer").then((m) => ({
+    default: m.SynergyExplorer,
+  })),
+);
 const ChartsSection = lazy(() =>
   import("./components/ChartsSection").then((m) => ({ default: m.ChartsSection })),
 );
@@ -40,6 +45,8 @@ const CardInspectorDrawer = lazy(() =>
     default: m.CardInspectorDrawer,
   })),
 );
+
+type WorkspaceTab = "overview" | "synergy";
 
 export default function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -59,6 +66,8 @@ export default function App() {
   } | null>(null);
   const [forcePasteTrigger, setForcePasteTrigger] = useState(0);
 
+  const [activeView, setActiveView] = useState<WorkspaceTab>("overview");
+  const [synergyFocusCard, setSynergyFocusCard] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedPillarKey, setSelectedPillarKey] = useState<PillarKey>("effective_speed");
   const [inspectedCardName, setInspectedCardName] = useState<string | null>(null);
@@ -90,6 +99,8 @@ export default function App() {
     setActiveSampleId(sampleId);
     setErrorBanner(null);
     setInspectedCardName(null);
+    setSynergyFocusCard(null);
+    setActiveView("overview");
 
     try {
       const result = await analyzeDeck(req);
@@ -132,6 +143,13 @@ export default function App() {
   function handleInspectCard(cardName: string) {
     setDrawerOpen(false);
     setInspectedCardName(cardName);
+  }
+
+  function handleExploreSynergyCard(cardName?: string) {
+    setDrawerOpen(false);
+    setInspectedCardName(null);
+    setSynergyFocusCard(cardName ?? null);
+    setActiveView("synergy");
   }
 
   return (
@@ -218,98 +236,162 @@ export default function App() {
               onInspectCard={handleInspectCard}
             />
 
-            <Suspense
-              fallback={
-                <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                  Loading diagnosis and coverage summary...
-                </div>
-              }
+            {/* Workspace Tab Switcher */}
+            <nav
+              role="tablist"
+              aria-label="Deck analysis views"
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800/90 bg-[#0f1520] p-1.5"
             >
-              <AnalysisExplainabilityPanel
-                data={analysisData}
-                engineVersion={health?.version ?? null}
-                onInspectPillar={(key) => handleInspectPillar(key)}
-                onInspectCard={handleInspectCard}
-              />
-            </Suspense>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === "overview"}
+                onClick={() => setActiveView("overview")}
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-medium transition ${
+                  activeView === "overview"
+                    ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/35"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                <LayoutDashboard className="h-3.5 w-3.5" />
+                Overview &amp; Pillars
+              </button>
 
-            <CommanderLensCard
-              lenses={analysisData.analysis.active_lenses}
-              rawAvgCmc={analysisData.analysis.raw_avg_cmc}
-              effectiveAvgCmc={analysisData.analysis.effective_avg_cmc}
-            />
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === "synergy"}
+                onClick={() => setActiveView("synergy")}
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-medium transition ${
+                  activeView === "synergy"
+                    ? "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/35"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                <Network className="h-3.5 w-3.5" />
+                Synergy Explorer
+                <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                  {analysisData.intelligence
+                    ? analysisData.intelligence.total_links >
+                      analysisData.intelligence.links.length
+                      ? `${analysisData.intelligence.links.length}/${analysisData.intelligence.total_links}`
+                      : analysisData.intelligence.links.length
+                    : "N/A"}
+                </span>
+              </button>
+            </nav>
 
-            {analysisData.intelligence && (
+            {activeView === "synergy" ? (
               <Suspense
                 fallback={
                   <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                    Loading strategy intelligence...
+                    Loading interactive synergy explorer...
                   </div>
                 }
               >
-                <StrategyIntelligenceCard
-                  intelligence={analysisData.intelligence}
+                <SynergyExplorer
+                  data={analysisData}
+                  initialFocusCard={synergyFocusCard}
                   onInspectCard={handleInspectCard}
                 />
               </Suspense>
-            )}
+            ) : (
+              <>
+                <Suspense
+                  fallback={
+                    <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                      Loading diagnosis and coverage summary...
+                    </div>
+                  }
+                >
+                  <AnalysisExplainabilityPanel
+                    data={analysisData}
+                    engineVersion={health?.version ?? null}
+                    onInspectPillar={(key) => handleInspectPillar(key)}
+                    onInspectCard={handleInspectCard}
+                  />
+                </Suspense>
 
-            <Suspense
-              fallback={
-                <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                  Loading interactive charts...
-                </div>
-              }
-            >
-              <ChartsSection
-                pillars={analysisData.analysis.pillars}
-                manaCurve={analysisData.analysis.mana_curve}
-                colorFixing={analysisData.analysis.color_fixing}
-                untappedLandRatio={analysisData.analysis.untapped_land_ratio}
-                totalLands={analysisData.analysis.total_lands}
-                simulation={analysisData.simulation}
-                simulationWarning={analysisData.simulation_warning}
-                onSelectPillar={(key) => handleInspectPillar(key)}
-              />
-            </Suspense>
+                <CommanderLensCard
+                  lenses={analysisData.analysis.active_lenses}
+                  rawAvgCmc={analysisData.analysis.raw_avg_cmc}
+                  effectiveAvgCmc={analysisData.analysis.effective_avg_cmc}
+                />
 
-            <InspectorTabs
-              combos={analysisData.combos}
-              comboWarning={analysisData.combo_warning}
-              allCards={[...analysisData.commanders, ...analysisData.mainboard]}
-              lensEvaluation={analysisData.lens_evaluation}
-              antiSynergies={analysisData.analysis.anti_synergies}
-              topSynergyCards={analysisData.analysis.top_synergy_cards}
-              improvements={analysisData.analysis.improvements}
-              officialBracket={analysisData.analysis.official_bracket}
-              onInspectCard={handleInspectCard}
-            />
-
-            <Suspense
-              fallback={
-                <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                  Loading decklist explorer...
-                </div>
-              }
-            >
-              <DecklistExplorer
-                commanders={analysisData.commanders}
-                mainboard={analysisData.mainboard}
-                cardBreakdowns={analysisData.analysis.card_breakdowns}
-                comboCardNames={Array.from(
-                  new Set(
-                    [
-                      ...analysisData.combos.two_card_combos,
-                      ...analysisData.combos.three_card_combos,
-                      ...analysisData.combos.four_plus_card_combos,
-                    ].flatMap((entry) =>
-                      entry.pieces.filter((p) => p.is_in_deck).map((p) => p.name),
-                    ),
-                  ),
+                {analysisData.intelligence && (
+                  <Suspense
+                    fallback={
+                      <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                        Loading strategy intelligence...
+                      </div>
+                    }
+                  >
+                    <StrategyIntelligenceCard
+                      intelligence={analysisData.intelligence}
+                      onInspectCard={handleInspectCard}
+                      onOpenSynergyExplorer={handleExploreSynergyCard}
+                    />
+                  </Suspense>
                 )}
-                onInspectCard={handleInspectCard}
-              />
-            </Suspense>
+
+                <Suspense
+                  fallback={
+                    <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                      Loading interactive charts...
+                    </div>
+                  }
+                >
+                  <ChartsSection
+                    pillars={analysisData.analysis.pillars}
+                    manaCurve={analysisData.analysis.mana_curve}
+                    colorFixing={analysisData.analysis.color_fixing}
+                    untappedLandRatio={analysisData.analysis.untapped_land_ratio}
+                    totalLands={analysisData.analysis.total_lands}
+                    simulation={analysisData.simulation}
+                    simulationWarning={analysisData.simulation_warning}
+                    onSelectPillar={(key) => handleInspectPillar(key)}
+                  />
+                </Suspense>
+
+                <InspectorTabs
+                  combos={analysisData.combos}
+                  comboWarning={analysisData.combo_warning}
+                  allCards={[...analysisData.commanders, ...analysisData.mainboard]}
+                  lensEvaluation={analysisData.lens_evaluation}
+                  antiSynergies={analysisData.analysis.anti_synergies}
+                  topSynergyCards={analysisData.analysis.top_synergy_cards}
+                  improvements={analysisData.analysis.improvements}
+                  officialBracket={analysisData.analysis.official_bracket}
+                  onInspectCard={handleInspectCard}
+                />
+
+                <Suspense
+                  fallback={
+                    <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                      Loading decklist explorer...
+                    </div>
+                  }
+                >
+                  <DecklistExplorer
+                    commanders={analysisData.commanders}
+                    mainboard={analysisData.mainboard}
+                    cardBreakdowns={analysisData.analysis.card_breakdowns}
+                    comboCardNames={Array.from(
+                      new Set(
+                        [
+                          ...analysisData.combos.two_card_combos,
+                          ...analysisData.combos.three_card_combos,
+                          ...analysisData.combos.four_plus_card_combos,
+                        ].flatMap((entry) =>
+                          entry.pieces.filter((p) => p.is_in_deck).map((p) => p.name),
+                        ),
+                      ),
+                    )}
+                    onInspectCard={handleInspectCard}
+                  />
+                </Suspense>
+              </>
+            )}
           </div>
         )}
 
@@ -371,6 +453,7 @@ export default function App() {
             data={analysisData}
             cardName={inspectedCardName}
             onSelectCard={handleInspectCard}
+            onOpenSynergyExplorer={handleExploreSynergyCard}
             onClose={() => setInspectedCardName(null)}
           />
         </Suspense>

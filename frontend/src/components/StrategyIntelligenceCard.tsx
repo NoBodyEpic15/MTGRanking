@@ -25,6 +25,7 @@ import { METRIC_EXPLANATIONS, MetricExplainer } from "./MetricExplainer";
 interface StrategyIntelligenceCardProps {
   intelligence?: DeckIntelligence | null;
   onInspectCard?: (cardName: string) => void;
+  onOpenSynergyExplorer?: (cardName?: string) => void;
 }
 
 interface StrategyPanelProps {
@@ -325,6 +326,7 @@ function StrategyPanel({
 export function StrategyIntelligenceCard({
   intelligence,
   onInspectCard,
+  onOpenSynergyExplorer,
 }: StrategyIntelligenceCardProps) {
   if (!intelligence) {
     return null;
@@ -365,6 +367,15 @@ export function StrategyIntelligenceCard({
           <span className="rounded border border-sky-500/35 bg-sky-500/10 px-2.5 py-1 font-mono text-[10px] uppercase text-sky-300">
             Separate from Power Rating
           </span>
+          {onOpenSynergyExplorer && (
+            <button
+              type="button"
+              onClick={() => onOpenSynergyExplorer()}
+              className="rounded border border-amber-500/40 bg-amber-500/12 px-2.5 py-1 font-medium text-amber-200 transition hover:bg-amber-500/20"
+            >
+              Open Synergy Explorer
+            </button>
+          )}
         </div>
       </div>
 

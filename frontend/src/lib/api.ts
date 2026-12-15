@@ -5,6 +5,13 @@ import type {
   ImportErrorDetail,
   SampleDeckListResponse,
 } from "../types/api";
+import { getCachedAnalysis, setCachedAnalysis } from "./analysisCache";
+
+export interface CachedAnalyzeResult {
+  data: DeckAnalyzeResponse;
+  fromCache: boolean;
+  elapsedMs: number;
+}
 
 export class ApiRequestError extends Error {
   status: number;
@@ -88,4 +95,36 @@ export async function analyzeDeck(payload: DeckAnalyzeRequest): Promise<DeckAnal
     );
   }
   return (await res.json()) as DeckAnalyzeResponse;
+}
+
+export async function analyzeDeckCached(
+  payload: DeckAnalyzeRequest,
+  options?: { forceRefresh?: boolean },
+): Promise<CachedAnalyzeResult> {
+  const now = () =>
+    typeof performance !== "undefined" ? performance.now() : Date.now();
+  const t0 = now();
+
+  if (!options?.forceRefresh && !payload.bypass_combo_cache) {
+    const cached = getCachedAnalysis(payload);
+    if (cached) {
+      return {
+        data: cached,
+        fromCache: true,
+        elapsedMs: Math.max(0, Math.round(now() - t0)),
+      };
+    }
+  }
+
+  const effectivePayload = options?.forceRefresh
+    ? { ...payload, bypass_combo_cache: true }
+    : payload;
+  const data = await analyzeDeck(effectivePayload);
+  setCachedAnalysis(payload, data);
+
+  return {
+    data,
+    fromCache: false,
+    elapsedMs: Math.max(1, Math.round(now() - t0)),
+  };
 }

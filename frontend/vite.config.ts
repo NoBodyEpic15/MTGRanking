@@ -15,6 +15,15 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
+    preview: {
+      port: 4173,
+      proxy: {
+        "/api": {
+          target: env.VITE_API_BASE_URL || "http://localhost:8000",
+          changeOrigin: true,
+        },
+      },
+    },
     build: {
       rolldownOptions: {
         output: {

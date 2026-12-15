@@ -113,5 +113,13 @@ Every deck evaluation answers 3 distinct questions:
 - Built [`DeckComparisonView`](frontend/src/components/DeckComparisonView.tsx) supporting dual deck loading (Active Deck, Saved Snapshot, Calibrated Sample, or Paste/URL), A ↔ B swap, engine-version mismatch warnings, Monte Carlo sampling-noise uncertainty notices, interactive Recharts pillar/curve/simulation overlays, and deck-scoped card inspection.
 - Wired `Compare` workspace tab and header navigation in [`App.tsx`](frontend/src/App.tsx) plus direct **Compare Selected**, **Compare Latest 2**, and **Compare vs Active** triggers in [`DeckHistoryView`](frontend/src/components/DeckHistoryView.tsx).
 
+## 2026-12-15 — Performance, Caching, Accessibility & QA (`feat/frontend-perf-a11y-qa`)
+
+- Added bounded 12-entry LRU analysis cache ([`analysisCache.ts`](frontend/src/lib/analysisCache.ts)) and [`analyzeDeckCached`](frontend/src/lib/api.ts) cutting repeated sample/comparison lookups from ~390–568 ms API latency down to ~0 ms client cache hits with an explicit **Re-run fresh** toggle in [`App.tsx`](frontend/src/App.tsx).
+- Memoized card-lookup/grouping passes in [`DecklistExplorer`](frontend/src/components/DecklistExplorer.tsx), comparison diffs in [`DeckComparisonView`](frontend/src/components/DeckComparisonView.tsx), and derived deck arrays in [`App.tsx`](frontend/src/App.tsx).
+- Hardened product resilience & accessibility: added [`ViewErrorBoundary`](frontend/src/components/ViewErrorBoundary.tsx) around lazy routes, global `:focus-visible` outlines and `overflow-x: clip` in [`index.css`](frontend/src/index.css), an inline SVG favicon in [`index.html`](frontend/index.html) (eliminating `/favicon.ico` 404), and fixed mobile (`375px`) wrapping/overflow in header, sample cards, and comparison selects.
+- Added Node 22 native unit tests ([`helpers.test.ts`](frontend/tests/helpers.test.ts), `npm run test` — 5/5 passing) and completed FastAPI `TestClient` + Desktop (`1440×900`) / Mobile (`375×812`) browser QA.
+
+
 
 

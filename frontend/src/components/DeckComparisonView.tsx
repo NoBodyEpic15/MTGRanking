@@ -11,7 +11,7 @@ import {
   ShieldAlert,
   Sparkles,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -25,7 +25,7 @@ import {
   YAxis,
 } from "recharts";
 
-import { ApiRequestError, analyzeDeck } from "../lib/api";
+import { ApiRequestError, analyzeDeckCached } from "../lib/api";
 import { getBracketColors } from "../lib/cards";
 import {
   type ComparisonSideInput,
@@ -129,7 +129,7 @@ function ComparisonSlotPicker({
     setSlotError(null);
     try {
       const sampleMeta = samples.find((s) => s.id === sampleId);
-      const data = await analyzeDeck({ sample_deck_id: sampleId });
+      const { data } = await analyzeDeckCached({ sample_deck_id: sampleId });
       onSelectSide({
         label: sampleMeta?.title ?? deriveDefaultDeckName(data),
         engineVersion: currentEngineVersion,
@@ -153,7 +153,7 @@ function ComparisonSlotPicker({
         (trimmed.toLowerCase().startsWith("http://") ||
           trimmed.toLowerCase().startsWith("https://")) &&
         !trimmed.includes("\n");
-      const data = await analyzeDeck(
+      const { data } = await analyzeDeckCached(
         isSingleUrl
           ? { url: trimmed, deck_name: customLabel.trim() || undefined }
           : { decklist_text: trimmed, deck_name: customLabel.trim() || undefined },
@@ -183,9 +183,9 @@ function ComparisonSlotPicker({
       : "bg-sky-500/15 text-sky-300 border-sky-500/35";
 
   return (
-    <div className={`rounded-xl border ${borderClass} bg-[#0b1019] p-4`}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0">
+    <div className={`min-w-0 overflow-hidden rounded-xl border ${borderClass} bg-[#0b1019] p-4`}>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0 flex-1">
           <span className={`inline-block rounded border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${badgeClass}`}>
             {slotTitle}
           </span>
@@ -202,10 +202,10 @@ function ComparisonSlotPicker({
           )}
         </div>
 
-        {loading && <Loader2 className="h-4 w-4 animate-spin text-amber-400" />}
+        {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-amber-400" />}
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3 flex min-w-0 flex-wrap gap-2">
         {activeDeck && (
           <button
             type="button"
@@ -238,7 +238,7 @@ function ComparisonSlotPicker({
                 data: snap.response,
               });
             }}
-            className="rounded-lg border border-slate-700 bg-[#0f1520] px-2.5 py-1.5 text-[11px] text-slate-200 focus:border-amber-500/60 focus:outline-none"
+            className="w-full min-w-0 max-w-full rounded-lg border border-slate-700 bg-[#0f1520] px-2.5 py-1.5 text-[11px] text-slate-200 focus:border-amber-500/60 focus:outline-none sm:w-auto"
           >
             <option value="">Load Saved Snapshot...</option>
             {snapshots.map((snap) => (
@@ -259,7 +259,7 @@ function ComparisonSlotPicker({
               e.target.value = "";
               loadSample(val);
             }}
-            className="rounded-lg border border-slate-700 bg-[#0f1520] px-2.5 py-1.5 text-[11px] text-slate-200 focus:border-amber-500/60 focus:outline-none"
+            className="w-full min-w-0 max-w-full rounded-lg border border-slate-700 bg-[#0f1520] px-2.5 py-1.5 text-[11px] text-slate-200 focus:border-amber-500/60 focus:outline-none sm:w-auto"
           >
             <option value="">Load Calibrated Sample...</option>
             {samples.map((sample) => (
@@ -362,7 +362,10 @@ export function DeckComparisonView({
     if (initialSideB) setSideB(initialSideB);
   }, [initialSideA, initialSideB]);
 
-  const report = sideA && sideB ? compareDeckAnalyses(sideA, sideB) : null;
+  const report = useMemo(
+    () => (sideA && sideB ? compareDeckAnalyses(sideA, sideB) : null),
+    [sideA, sideB],
+  );
 
   function handleSwapSides() {
     setSideA(sideB);
@@ -401,7 +404,7 @@ export function DeckComparisonView({
           </button>
         </div>
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
           <ComparisonSlotPicker
             slotTitle="Deck A (Baseline)"
             accent="amber"

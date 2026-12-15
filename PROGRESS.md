@@ -35,12 +35,14 @@ Every deck evaluation answers 3 distinct questions:
 - Fixed `.github/workflows/sync-scryfall.yml` to guard empty `DATABASE_URL` in bash instead of job-level `if:`.
 - Verified with `ruff check`, `pytest` (25 passing with PostgreSQL 16; 22 passing / 3 DB-skipped offline), and frontend `typecheck`/`build`.
 
-### [ ] Step 3 — Commander Lenses, Monte Carlo Simulator & Scoring Engine (NEXT — 2 Parallel Tracks)
-- **Track A (`feat/step-3-lenses-brackets`):**
-  - Commander Lenses (`POLYMORPH_CHEAT_LENS`, `GRAVEYARD_ENGINE_LENS`, `COST_REDUCTION_LENS`, `COMMAND_ZONE_VALUE_LENS`, `STAX_CONTROL_LENS`) + `commander_overrides.json`.
-  - Official Dec 2026 WotC Brackets (`config/wotc_brackets.json`) + 6-pillar breakdown (Card Quality, Synergy/Anti-Synergy, Wincons/Combos, Effective Speed, Interaction/Resilience, Mana Base/Consistency), Power Rating (`0–10`), Deckbuilding Score (`0–100%`), and Improvement Advisor.
-- **Track B (`feat/step-3-simulator-benchmarks`):**
-  - Decoupled `BaseSimulator` + NumPy `GoldfishSimulator` (opening hands, free mulligan, effective curve via `eCMC`, mana/turn, commander cast turn, lens payoff turns).
+### [~] Step 3 — Commander Lenses, Monte Carlo Simulator & Scoring Engine (Track A DONE, Track B NEXT)
+- **[x] Track A (`feat/step-3-lenses-brackets` — DONE):**
+  - Commander Lens system (`engine/app/lenses/`): rule-based DNA detector + `commander_overrides.json` + evaluator covering `POLYMORPH_CHEAT_LENS` (*Jace, Multiverse Architect*, *Kaalia*, *Winota*, *Jalira*), `GRAVEYARD_ENGINE_LENS` (*Muldrotha*, *Meren*, *Teval*), `COST_REDUCTION_LENS` (*Animar*, *Urza*, *Mizzix*), `COMMAND_ZONE_VALUE_LENS` (*Tymna*, *Kraum*, *Korvold*, *Yuriko*, *Kinnan*), and `STAX_CONTROL_LENS` (*Grand Arbiter Augustin IV*).
+  - Official Dec 2026 WotC Brackets (`engine/config/wotc_brackets.json`, `engine/app/analyzer/brackets.py`): all 59 categorized Game Changers (`Sol Ring` exempt), 2-card combo / multi-extra-turn / MLD triggers, and downgrade cuts.
+  - Static Analyzer & Score Aggregator (`engine/app/analyzer/`): hypergeometric color fixing (`mana_math.py`), 6-pillar scoring (`pillars.py`) with optional `SimulationMetricsInput` hook, Power Rating (`0–10`), Deckbuilding Score (`0–100%`), Official vs. Effective Bracket mismatch alerts, and Improvement Advisor (`scoring.py`).
+  - Verified with `ruff check` and `pytest` (35 passing offline; 13 new unit tests across `test_lenses.py`, `test_brackets.py`, `test_analyzer.py`).
+- **[ ] Track B (`feat/step-3-simulator-benchmarks` — NEXT / Parallel):**
+  - Decoupled `BaseSimulator` + NumPy `GoldfishSimulator` (opening hands, free mulligan, effective curve via `eCMC`, mana/turn, commander cast turn, lens payoff turns) wired into `SimulationMetricsInput`.
   - Benchmark calibration suite and golden test decklists in `engine/benchmarks/`.
 
 ### [ ] Step 4 — Vertical Slice Frontend Dashboard (React + Tailwind)
@@ -55,6 +57,5 @@ Every deck evaluation answers 3 distinct questions:
 ---
 
 ## Open Issues & Safe Parallel Tasks
-Pick either parallel Step 3 track on a dedicated branch after Step 2 merges:
-1. **`feat/step-3-lenses-brackets`:** Implement the Commander Lens system (`engine/app/lenses/`), Dec 2026 WotC Brackets (`config/wotc_brackets.json`), and the 6-pillar Power + Deckbuilding Score analyzer (`engine/app/analyzer/`).
-2. **`feat/step-3-simulator-benchmarks`:** Implement the decoupled `BaseSimulator` abstract interface and NumPy `GoldfishSimulator` inside `engine/app/simulator/` plus 15–25 golden benchmark Commander decklists and calibration CLI in `engine/benchmarks/` (touching zero files in `lenses/`, `analyzer/`, or `api/`).
+Track A is complete; Track B remains open for parallel implementation:
+1. **`feat/step-3-simulator-benchmarks`:** Implement the decoupled `BaseSimulator` abstract interface and NumPy `GoldfishSimulator` inside `engine/app/simulator/` plus 15–25 golden benchmark Commander decklists and calibration CLI in `engine/benchmarks/` (touching zero files in `lenses/`, `analyzer/`, or `api/`).

@@ -59,6 +59,13 @@ Every deck evaluation answers 3 distinct questions:
 
 ---
 
+## Sequencing lab — follow-up for Antigravity
+
+- [Study, commands and limitations](engine/benchmarks/TRIGGER_STUDY.md). New offline TriggerPilot records cast order, source paths and effect amounts. Optional lookahead reserves mana for up to three spells. Existing dashboard, ratings and API remain unchanged.
+- 39 of 142 accepted decks had a recognized listener. In 19,968 paired starts, reordering gained 137 first interactions by turn eight without disruption and 206 under a scripted turn-five wipe. Three-name chains stayed at six starts per policy per scenario, all on the same deck.
+- Review Quick Draw trial 32 and Raining Cats and Dogs trial 180. Keep R5 disconnected. Next priority is broader verified trigger coverage and independent tests for invalid casts, costs and replacement effects.
+- Based directly on main. Can be reviewed separately from #20–25. Local integration with those six changes passed 157 tests with three database skips.
+
 ## Scoring and simulation lab
 
 - PRs #4–#6 merged. Static scoring remains the live reference. The dashboard shows vectorized simulation alongside it.

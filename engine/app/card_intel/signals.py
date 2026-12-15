@@ -4,8 +4,9 @@ import re
 from collections.abc import Mapping
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from app.card_intel.attributes import Attributes, attributes
 from app.card_intel.requirements import ACTIONS, REQUIREMENTS, eligible
 
 Direction = Literal["provides", "uses"]
@@ -18,10 +19,11 @@ class Signal(BaseModel):
     origin: Literal["type", "text", "keyword"]
 
 
-class Profile(BaseModel):
+class Profile(Attributes):
     name: str
     commander: bool
     signals: list[Signal]
+    back_face_signals: list[Signal] = Field(default_factory=list)
 
 
 # Each expression describes an action available to the controller. Match local clauses,
@@ -192,6 +194,28 @@ TOKEN = re.compile(r"\bcreate (?!a copy of target spell)[^.;]{0,100}?\btokens?\b
 
 
 def profile(data: Mapping[str, Any], commander: bool = False) -> Profile:
+    faces = data.get("card_faces") or []
+    if data.get("layout") in {"modal_dfc", "transform"} and len(faces) == 2:
+        if all(isinstance(f, dict) and f.get("type_line") for f in faces):
+            front = _face({**faces[0], "cmc": data.get("cmc")}, commander)
+            front.name = data.get("name") or front.name
+            back = _face(faces[1], False)
+            front.back_face_signals = back.signals
+            for color in back.colors_produced:
+                text = faces[1].get("oracle_text") or ""
+                front.back_face_signals.append(
+                    Signal(
+                        channel=f"mana:{color}",
+                        direction="provides",
+                        evidence=text or faces[1]["type_line"],
+                        origin="text" if text else "type",
+                    )
+                )
+            return front
+    return _face(data, commander)
+
+
+def _face(data: Mapping[str, Any], commander: bool) -> Profile:
     name = data.get("name") or data.get("input_name") or ""
     line = (data.get("type_line") or "").split("//")[0].strip()
     types, _, subtypes = line.lower().partition("—")
@@ -337,4 +361,9 @@ def profile(data: Mapping[str, Any], commander: bool = False) -> Profile:
         )
         for ch in channels:
             add(ch, "provides", found["cycling", "provides"].evidence, "keyword")
-    return Profile(name=name, commander=commander, signals=list(found.values()))
+    return Profile(
+        name=name,
+        commander=commander,
+        signals=list(found.values()),
+        **attributes(line, text).model_dump(),
+    )

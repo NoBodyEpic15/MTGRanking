@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     moxfield_user_agent: str = "MTGRanking/0.1 (contact: maintainers@mtgranking.dev)"
     scryfall_user_agent: str = "MTGRanking/0.1 (+https://github.com/NoBodyEpic15/MTGRanking)"
     commander_spellbook_api_url: str = "https://backend.commanderspellbook.com/find-my-combos"
+    combo_cache_ttl_hours: int = 24
     cors_origins: str = "http://localhost:5173"
     engine_version: str = "0.1.0"
 

@@ -323,7 +323,11 @@ def analyze_deck_endpoint(
                 "turns": len(sim_report.mana_by_turn),
                 "seed": sim_config.seed,
                 "commander_cast_rate": sim_report.commander_cast_rate,
-                "lens_payoff_rate": sim_report.lens_payoff_rate,
+                "lens_payoff_rate": (
+                    sim_report.lens_payoff_rate
+                    if any(c.payoff and not c.land for c in sim_deck.library)
+                    else None
+                ),
                 **base_payload.model_dump(),
             }
         )

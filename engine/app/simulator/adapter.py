@@ -11,6 +11,59 @@ if TYPE_CHECKING:
     from app.lenses.models import DeckLensEvaluation
 
 
+def features(entry, text, line, name):
+    symbols = re.findall(r"\{([^}]+)\}", (entry.mana_cost or "").split("//")[0])
+    pips = tuple(s.replace("/", "") for s in symbols if re.fullmatch("[WUBRGC](/[WUBRG])*", s))
+    supported = all(s.isdigit() or re.fullmatch("[WUBRGC](/[WUBRG])*", s) for s in symbols)
+    colors = set()
+    for word, code in zip(
+        ("plains", "island", "swamp", "mountain", "forest"), "WUBRG", strict=True
+    ):
+        if word in line.split():
+            colors.add(code)
+    for production in re.findall(r"add ([^.]+)", text):
+        colors.update(re.findall(r"\{([wubrgc])\}", production))
+    if "any color" in text or "any one color" in text:
+        colors.update("WUBRG")
+    if "search your library" in text and "battlefield" in text:
+        if "basic land" in text:
+            colors.update("WUBRG")
+        else:
+            for word, code in zip(
+                ("plains", "island", "swamp", "mountain", "forest"), "WUBRG", strict=True
+            ):
+                if word in text:
+                    colors.add(code)
+    immediate = "instant" in line or "sorcery" in line
+    draw = 0
+    if immediate:
+        for i, n in enumerate(("a", "two", "three", "four"), 1):
+            if text.startswith(f"draw {n} card"):
+                draw = i
+    tutor = {
+        "Demonic Tutor": "hand",
+        "Diabolic Tutor": "hand",
+        "Vampiric Tutor": "top",
+        "Imperial Seal": "top",
+    }.get(name, "")
+    return dict(
+        pips=pips,
+        source="".join(sorted({x.upper() for x in colors})),
+        mana_supported=supported,
+        draw=draw,
+        tutor=tutor,
+        creature="creature" in line,
+        removal=immediate
+        and (
+            "destroy target creature" in text
+            or "exile target creature" in text
+            or "destroy target nonland permanent" in text
+        ),
+        wipe=immediate and ("destroy all creatures" in text or "exile all creatures" in text),
+        protection=immediate and "hexproof" in text and "you control" in text,
+    )
+
+
 def from_resolved(
     commanders: Sequence["ResolvedDeckCard"],
     mainboard: Sequence["ResolvedDeckCard"],
@@ -42,6 +95,7 @@ def from_resolved(
                 ramp,
                 role == "enabler",
                 role == "payoff",
+                **features(entry, text, line, name),
             )
             yield from [card] * entry.quantity
 

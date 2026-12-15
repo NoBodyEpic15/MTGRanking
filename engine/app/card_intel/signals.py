@@ -6,6 +6,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
+from app.card_intel.requirements import ACTIONS, REQUIREMENTS, eligible
+
 Direction = Literal["provides", "uses"]
 
 
@@ -25,6 +27,7 @@ class Profile(BaseModel):
 # Each expression describes an action available to the controller. Match local clauses,
 # retaining the original line for auditing conditions and timing.
 SUPPLY = {
+    **ACTIONS,
     "foretell": r"^foretell ",
     "venture": r"venture into the dungeon|take the initiative",
     "mill_event": r"\bmills? (?:a card|one|two|three|four|five|six|x|\d+)\b",
@@ -51,6 +54,7 @@ SUPPLY = {
     "treasure": r"\bcreate [^.;]{0,60}treasure tokens?\b",
 }
 DEMAND = {
+    **REQUIREMENTS,
     "foretell": r"card you foretell|whenever you foretell",
     "large_colorless": r"colorless spells you cast from your hand with mana value 7 or greater",
     "venture": r"complete a dungeon|completed a dungeon",
@@ -129,6 +133,9 @@ DEMAND = {
 SUPPLY_RULES = {k: re.compile(v) for k, v in SUPPLY.items()}
 DEMAND_RULES = {k: re.compile(v) for k, v in DEMAND.items()}
 TRIBES = {
+    "elemental": "elemental",
+    "phyrexian": "phyrexian",
+    "lhurgoyf": "lhurgoyf",
     "elves": "elf",
     "dwarves": "dwarf",
     "wolves": "wolf",
@@ -179,7 +186,7 @@ TRIBAL_CONTEXT = re.compile(
 OTHER = re.compile(
     r"\b(?:target (?:player|opponent)|each opponent|that player|they|an "
     r"opponent|opponents?) (?:may "
-    r")?(?:creates?|draws?|discards?|gains?|mills?|sacrifices?|puts?)\b"
+    r")?(?:creates?|draws?|discards?|gains?|mills?|sacrifices?|puts?|rolls?|surveils?)\b"
 )
 TOKEN = re.compile(r"\bcreate (?!a copy of target spell)[^.;]{0,100}?\btokens?\b")
 
@@ -203,6 +210,13 @@ def profile(data: Mapping[str, Any], commander: bool = False) -> Profile:
     if {"artifact", "creature"} <= words:
         add("artifact_creature", "provides", line, "type")
     cmc = float(data.get("cmc") or 0)
+    for category in eligible(words, sub, cmc, len(data.get("colors") or [])):
+        evidence = line
+        if category.endswith("_mv4_plus"):
+            evidence += f" (mana value {cmc:g})"
+        elif category == "multicolored":
+            evidence += " (" + ", ".join(sorted(data["colors"])) + ")"
+        add(category, "provides", evidence, "type")
     if cmc >= 3 and ({"artifact", "legendary", "saga"} & (words | sub)) and "land" not in words:
         add("historic_3", "provides", line, "type")
     if cmc >= 6 and (words & {"planeswalker", "creature"}):
@@ -224,6 +238,19 @@ def profile(data: Mapping[str, Any], commander: bool = False) -> Profile:
     for original in text.splitlines():
         # Exclude reminder text and quote-granted abilities on other objects.
         lower = re.sub(r'\([^()]*\)|"[^"]*"', "", original.lower().replace("’", "'")).strip()
+        if "elemental permanent spells you cast" in lower:
+            add("kindred:elemental", "uses", original)
+        if "whenever you cast a phyrexian creature or artifact creature spell" in lower:
+            add("kindred:phyrexian", "uses", original)
+            add("artifact_creature", "uses", original)
+        if "whenever a lhurgoyf permanent card is put into your graveyard" in lower:
+            add("kindred:lhurgoyf", "uses", original)
+        if "each enchantment card in your hand has miracle" in lower:
+            add("enchantment", "uses", original)
+        if "tap x untapped tokens you control" in lower:
+            add("token", "uses", original)
+        if "double the number of +1/+1 counters on target creature" in lower:
+            add("counter", "uses", original)
         if "aura or equipment card" in lower or "enchanted or equipped" in lower:
             add("equipment", "uses", original)
             add("aura", "uses", original)

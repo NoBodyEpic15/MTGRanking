@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from app.analyzer.combo_quality import evaluate_lines
 from app.analyzer.mana_math import is_land_card
 from app.analyzer.models import (
     ColorFixingMetric,
@@ -344,7 +345,7 @@ def score_synergy(
         key="synergy",
         label="Synergy & Anti-Synergy",
         score=score,
-        weight=0.22,
+        weight=0.14,
         summary=summary,
         formula=formula,
         contributors=contributors[:10],
@@ -362,47 +363,25 @@ def score_wincons_combos(
 
     two_card = combos.two_card_combos if combos is not None else []
     three_card = combos.three_card_combos if combos is not None else []
-    four_plus = combos.four_plus_card_combos if combos is not None else []
-    near = combos.near_combos if combos is not None else []
-
-    combo_pts = 0.0
-    if two_card:
-        combo_pts += 3.0 + min(2.0, (len(two_card) - 1) * 0.9)
-        if any(c.uses_commander for c in two_card):
-            combo_pts += 0.8
+    lines = evaluate_lines(combos)
+    combo_pts = min(5.5, sum(line.points for line in lines))
+    remaining = combo_pts
+    for line in lines[:6]:
+        impact = min(remaining, line.points)
+        remaining -= impact
         contributors.append(
             PillarContributor(
-                name=f"{len(two_card)}x 2-Card Combo(s)",
-                impact=round(combo_pts, 2),
-                reason="Exact 2-card combos provide compact lethal win lines.",
+                name=f"{line.result.title()} • {' + '.join(sorted(line.pieces))}",
+                impact=round(impact, 2),
+                reason="Exact line, adjusted for outcome, size and shared pieces.",
             )
         )
-    if three_card:
-        pts_3 = 1.6 + min(1.4, (len(three_card) - 1) * 0.6)
-        if any(c.uses_commander for c in three_card) and not any(
-            c.uses_commander for c in two_card
-        ):
-            pts_3 += 0.5
-        combo_pts += pts_3
-        contributors.append(
-            PillarContributor(
-                name=f"{len(three_card)}x 3-Card Combo(s)",
-                impact=round(pts_3, 2),
-                reason="3-card combo lines add redundant victory routes.",
-            )
-        )
-    if four_plus:
-        pts_4 = min(1.2, len(four_plus) * 0.5)
-        combo_pts += pts_4
-    if near:
-        pts_near = min(0.8, len(near) * 0.25)
-        combo_pts += pts_near
-
+    coverage = "Combo lookup unavailable. " if combos is None else ""
     tutor_count = sum(
         c.quantity for c in mainboard if "tutor" in role_map.get(c.name or c.input_name, set())
     )
     tutor_bonus = 0.0
-    if two_card or three_card:
+    if any(line.result in {"win", "damage"} for line in lines):
         tutor_bonus = min(2.2, tutor_count * 0.45)
     elif tutor_count:
         tutor_bonus = min(1.2, tutor_count * 0.25)
@@ -457,9 +436,9 @@ def score_wincons_combos(
         key="wincons_combos",
         label="Wincons & Combos",
         score=score,
-        weight=0.18,
+        weight=0.22,
         summary=(
-            f"{len(two_card)} two-card, {len(three_card)} three-card combos; "
+            f"{coverage}{len(two_card)} two-card, {len(three_card)} three-card combos; "
             f"{tutor_count} tutor(s); {finisher_count} finisher/payoff threats."
         ),
         formula="clamp(1.4 + combo_pts + tutor_bonus + finisher_pts + stax_lock_pts, 0, 10)",
@@ -513,7 +492,7 @@ def score_effective_speed(
             key="effective_speed",
             label="Effective Speed & Velocity",
             score=score,
-            weight=0.16,
+            weight=0.2,
             summary=(
                 f"Simulation-backed velocity: T3 avg mana {simulation_metrics.avg_mana_t3:.2f}, "
                 f"key payoff turn {payoff_turn:.2f}."
@@ -575,14 +554,13 @@ def score_effective_speed(
         key="effective_speed",
         label="Effective Speed & Velocity",
         score=score,
-        weight=0.16,
+        weight=0.2,
         summary=(
             f"Static velocity from {eff_avg_cmc:.2f} eCMC (raw {lens_eval.raw_avg_cmc:.2f}), "
             f"{ramp_count} ramp ({fast_mana_count} fast mana)."
         ),
         formula=(
-            "clamp(1.2 + curve(eCMC) + ramp + fast_mana + lethality + "
-            "cmd_cmc + stax_relief, 0, 10)"
+            "clamp(1.2 + curve(eCMC) + ramp + fast_mana + lethality + cmd_cmc + stax_relief, 0, 10)"
         ),
         used_simulation=False,
         contributors=contributors,

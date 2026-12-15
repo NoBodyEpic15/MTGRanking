@@ -99,7 +99,7 @@ def _assert_valid_simulation_payload(sim: dict) -> None:
     assert 0.0 <= sim["mana_screw_rate"] <= 1.0
     assert 0.0 <= sim["mana_flood_rate"] <= 1.0
     assert 0.0 <= sim["commander_cast_rate"] <= 1.0
-    assert 0.0 <= sim["lens_payoff_rate"] <= 1.0
+    assert sim["lens_payoff_rate"] is None or 0.0 <= sim["lens_payoff_rate"] <= 1.0
     assert sim["avg_combo_assembly_turn"] is None
     assert sim["color_hit_rate_t3"] is None
 
@@ -226,6 +226,7 @@ def test_analyze_sample_decks_offline(offline_client: TestClient) -> None:
     assert cedh["simulation_warning"] is None
     assert cedh["simulation"] is not None
     _assert_valid_simulation_payload(cedh["simulation"])
+    assert cedh["simulation"]["lens_payoff_rate"] is None
     assert cedh["simulation"]["commander_cast_rate"] > 0.0
     assert cedh["analysis"]["used_simulation"] is False
     assert cedh["analysis"]["power_rating"] == _compute_static_reference_power("cedh_blue_farm")

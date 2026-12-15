@@ -165,20 +165,8 @@ def analyze_deck(
     pillars = [p_quality, p_synergy, p_wincons, p_speed, p_interaction, p_mana]
 
     # Power Rating (0.0 - 10.0)
-    raw_power = (
-        p_quality.score * 0.18
-        + p_synergy.score * 0.14
-        + p_wincons.score * 0.22
-        + p_speed.score * 0.20
-        + p_interaction.score * 0.14
-        + p_mana.score * 0.12
-    )
-    # Compact 2-card combos + fast mana push ceiling toward 8.5 - 10.0
-    if combos and combos.two_card_combos and official_bracket.permanent_fast_mana_count >= 2:
-        raw_power += 0.9
-    elif official_bracket.game_changer_count >= 5 and p_speed.score >= 7.0:
-        raw_power += 0.6
-
+    # The six reported pillars fully explain the rating, including speed and combo quality.
+    raw_power = sum(p.score * p.weight for p in pillars)
     power_rating = round(max(0.0, min(10.0, raw_power)), 2)
     effective_bracket = _effective_bracket_from_power(power_rating)
     mismatch_alert = _build_mismatch_alert(official_bracket, effective_bracket, power_rating)

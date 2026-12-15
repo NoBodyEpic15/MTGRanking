@@ -17,6 +17,16 @@ class Card:
     ramp: int = 0
     enabler: bool = False
     payoff: bool = False
+    # Opt-in research policy fields. The vectorized baseline ignores them.
+    pips: tuple[str, ...] = ()
+    source: str = ""
+    draw: int = 0
+    tutor: str = ""
+    creature: bool = False
+    removal: bool = False
+    wipe: bool = False
+    protection: bool = False
+    mana_supported: bool = True
 
     def __post_init__(self):
         if not self.name or self.ramp < 0:

@@ -39,6 +39,7 @@ interface DeckHistoryViewProps {
   onClearAll: () => void;
   onImportJson: (rawJson: string) => { importedCount: number; skippedCount: number };
   onCompareSnapshots?: (snapshotA: DeckSnapshot, snapshotB: DeckSnapshot) => void;
+  onCompareVsActive?: (snapshot: DeckSnapshot) => void;
 }
 
 function downloadJsonFile(filename: string, content: string): void {
@@ -76,6 +77,7 @@ export function DeckHistoryView({
   onClearAll,
   onImportJson,
   onCompareSnapshots,
+  onCompareVsActive,
 }: DeckHistoryViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -679,6 +681,16 @@ export function DeckHistoryView({
                       <RotateCcw className="h-3.5 w-3.5 text-sky-400" />
                       Restore List
                     </button>
+                    {onCompareVsActive && (
+                      <button
+                        type="button"
+                        onClick={() => onCompareVsActive(snap)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#0b1019] px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-amber-400/50 hover:text-amber-200"
+                      >
+                        <GitCompare className="h-3.5 w-3.5 text-amber-400" />
+                        vs Active
+                      </button>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-1.5">

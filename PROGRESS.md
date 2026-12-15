@@ -107,4 +107,11 @@ Every deck evaluation answers 3 distinct questions:
 - Built [`DeckHistoryView`](frontend/src/components/DeckHistoryView.tsx) with commander-lineage progression tables, engine-version mismatch badges, inline metadata editing, **Open Analysis**, **Restore List** (into [`ImportPanel`](frontend/src/components/ImportPanel.tsx)), single/full JSON export/import, and two-step Clear All protection.
 - Added inline **Save Snapshot** action in [`ScoreHeroBanner`](frontend/src/components/ScoreHeroBanner.tsx) and header/workspace access in [`App.tsx`](frontend/src/App.tsx), including a live-engine re-analyze prompt when viewing a historical snapshot from an older engine version.
 
+## 2026-12-15 — Advanced Deck Comparison (`feat/advanced-deck-comparison`)
+
+- Built pure comparison engine [`deckCompare.ts`](frontend/src/lib/deckCompare.ts) calculating added/removed cards across Command Zone and 99, 6-pillar deltas, Raw/Effective mana curve overlays, Game Changer & Bracket deltas, Strategy & Lens shifts, Commander Spellbook combo diffs, null-safe Goldfish metric comparisons, and neutral Trade-Off Highlights without declaring an automatic winner.
+- Built [`DeckComparisonView`](frontend/src/components/DeckComparisonView.tsx) supporting dual deck loading (Active Deck, Saved Snapshot, Calibrated Sample, or Paste/URL), A ↔ B swap, engine-version mismatch warnings, Monte Carlo sampling-noise uncertainty notices, interactive Recharts pillar/curve/simulation overlays, and deck-scoped card inspection.
+- Wired `Compare` workspace tab and header navigation in [`App.tsx`](frontend/src/App.tsx) plus direct **Compare Selected**, **Compare Latest 2**, and **Compare vs Active** triggers in [`DeckHistoryView`](frontend/src/components/DeckHistoryView.tsx).
+
+
 

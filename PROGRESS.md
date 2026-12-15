@@ -70,3 +70,9 @@ Every deck evaluation answers 3 distinct questions:
 1. Check Spacecraft and Vehicle subtype validation against current commander rules. Review excluded reference lists.
 2. Expand payoff detection with enriched tags and measure role coverage separately from success.
 3. Validate timing against held-out real games before using the experimental models in ranking. Add real combat and combo resolution before interpreting multiplayer finishes.
+
+## 2026-12-15 — Card intelligence and strategy evidence
+
+- Added front-face card signals, directed links and commander themes to the optional analysis payload and TypeScript contract. Dashboard work remains separate.
+- [Reproducible audit and UI handoff](engine/benchmarks/INTELLIGENCE.md) cover 133 precons and 695 matched substitutions. 79 decks reached the commander threshold.
+- Keep scoring and simulator payoffs unchanged pending independent theme labels, review of false matches and validation of playable sequences.

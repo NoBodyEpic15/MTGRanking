@@ -410,7 +410,32 @@ export interface DeckAnalyzeRequest {
   bypass_combo_cache?: boolean;
 }
 
+export interface DeckIntelligence {
+  profiles: Array<{
+    name: string;
+    commander: boolean;
+    signals: Array<{
+      channel: string;
+      direction: "provides" | "uses";
+      evidence: string;
+      origin: "type" | "text" | "keyword";
+    }>;
+  }>;
+  strategies: Array<{
+    archetype: string;
+    commanders: string[];
+    direct_support: string[];
+    support: string[];
+    recipients: string[];
+    edge_count: number;
+  }>;
+  links: Array<{ source: string; target: string; channel: string }>;
+  total_links: number;
+  skipped: string[];
+}
+
 export interface DeckAnalyzeResponse {
+  intelligence?: DeckIntelligence | null;
   source_type: AnalyzeSourceType;
   sample_deck_id: string | null;
   source_url: string | null;

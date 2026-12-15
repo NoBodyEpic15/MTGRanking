@@ -184,6 +184,10 @@ def test_analyze_sample_decks_offline(offline_client: TestClient) -> None:
     assert jace["simulation"] is not None
     _assert_valid_simulation_payload(jace["simulation"])
     assert jace["simulation"]["lens_payoff_rate"] > 0.0
+    assert any(
+        item["archetype"] == "polymorph" and item["commanders"]
+        for item in jace["intelligence"]["strategies"]
+    )
     assert jace["simulation"]["avg_lens_payoff_turn"] is not None
     assert jace["analysis"]["used_simulation"] is False
     assert jace["analysis"]["power_rating"] == _compute_static_reference_power("jace_polymorph")

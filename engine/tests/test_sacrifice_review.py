@@ -1,0 +1,79 @@
+import pytest
+
+from app.card_intel.signals import profile
+
+
+def inspect(text):
+    p = profile({"name": "Example", "type_line": "Artifact", "oracle_text": text})
+    return p, {s.channel for s in p.signals if s.direction == "provides"}
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Target opponent may pay {2} or sacrifice a creature.",
+        "Each opponent loses 3 life unless they pay {2} or sacrifice a creature.",
+        "Defending player may sacrifice a creature.",
+        "Its controller may sacrifice a creature.",
+        "Enchanted creature's controller may sacrifice a creature.",
+        "As an additional cost to cast this spell, pay {4} or sacrifice an artifact or creature.",
+        "Sacrifice an artifact and a creature: Draw a card.",
+        "Sacrifice a creature with flying: Draw two cards.",
+        "Sacrifice two creatures: Draw two cards.",
+    ],
+)
+def test_no_fallback_on_rejected_cost_or_actor(line):
+    p, signals = inspect(line)
+    assert p.unparsed_sacrifices and not p.sacrifice_choices
+    assert not signals.intersection({"sacrifice_artifact", "sacrifice_creature"})
+    assert not any(s.direction == "uses" and s.channel.endswith("_token") for s in p.signals)
+
+
+def test_separate_actor_and_cost():
+    p, signals = inspect("{B}, Sacrifice a creature: Each opponent sacrifices an artifact.")
+    assert [c.actor for c in p.sacrifice_choices] == ["controller", "each_opponent"]
+    assert "sacrifice_creature" in signals and "sacrifice_artifact" not in signals
+
+
+def test_shared_and_alternative_costs_round_trip():
+    p, signals = inspect(
+        "Sacrifice another enchantment or creature: Draw a card. "
+        "Any player may activate this ability."
+    )
+    (c,) = p.sacrifice_choices
+    assert c.actor == "any_player" and c.another
+    assert {"sacrifice_creature", "sacrifice_enchantment"} <= signals
+    assert c.candidates({"a": {"Enchantment", "Creature"}, "b": {"Creature"}}, source_id="b") == {
+        "a"
+    }
+
+
+@pytest.mark.parametrize(
+    "line,actor,possible",
+    [
+        ("Each player sacrifices a creature.", "each_player", True),
+        ("Target player sacrifices a creature.", "target_player", True),
+        (
+            "Whenever a creature you control dies, each other player sacrifices a creature "
+            "of their choice.",
+            "each_other",
+            False,
+        ),
+        (
+            "Draw a card if a creature died this turn. Otherwise, each player sacrifices "
+            "a creature of their choice.",
+            "each_player",
+            True,
+        ),
+    ],
+)
+def test_resolution_actor(line, actor, possible):
+    p, signals = inspect(line)
+    assert p.sacrifice_choices[0].actor == actor
+    assert ("sacrifice_creature" in signals) == possible
+
+
+def test_listener_is_not_an_outlet():
+    p, signals = inspect("Whenever you sacrifice an artifact, draw a card.")
+    assert "sacrifice_artifact" not in signals and not p.sacrifice_choices
+    assert any(s.channel == "sacrifice_artifact" and s.direction == "uses" for s in p.signals)

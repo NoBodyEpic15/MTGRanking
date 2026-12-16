@@ -459,6 +459,17 @@ export interface IntelligenceProfile {
   activation_speed?: IntelligenceActivationSpeed | null;
   summoning_sick_relevant?: boolean | null;
   back_face_signals?: IntelligenceSignal[];
+  sacrifice_choices?: Array<{
+    actor: "controller" | "each_opponent" | "target_opponent" | "each_player"
+      | "target_player" | "any_player" | "each_other";
+    timing: "cast" | "activate" | "kicker" | "resolution";
+    kinds: Array<"artifact" | "creature" | "enchantment" | "land">;
+    another: boolean;
+    optional: boolean;
+    prefix: string;
+    evidence: string;
+  }>;
+  unparsed_sacrifices?: string[];
   conditions?: string[];
 }
 

@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from app.card_intel.attributes import Attributes, attributes
 from app.card_intel.knowledge import serialized_profile
 from app.card_intel.requirements import ACTIONS, REQUIREMENTS, eligible
-from app.card_intel.sacrifice import parse_sacrifice
+from app.card_intel.sacrifice import Sacrifice, review_sacrifices
 
 Direction = Literal["provides", "uses"]
 
@@ -25,6 +25,8 @@ class Profile(Attributes):
     name: str
     commander: bool
     signals: list[Signal]
+    sacrifice_choices: list[Sacrifice] = Field(default_factory=list)
+    unparsed_sacrifices: list[str] = Field(default_factory=list)
     back_face_signals: list[Signal] = Field(default_factory=list)
 
 
@@ -48,8 +50,6 @@ SUPPLY = {
         r"\bplay (?:an|\w+) additional lands?\b|\bput [^.;]{0,85}land [^.;]{0,90}onto "
         r"the battlefield"
     ),
-    "sacrifice_creature": r"\bsacrifice (?:a|another|one or more|two) (?:other )?creatures?\b",
-    "sacrifice_artifact": r"\bsacrifice (?:an|another|one or more|two) artifacts?\b",
     "blink": (
         r"\bexile (?:another )?target (?:creature|nonland permanent)[^;]{0,55}(?:you "
         r"control|you own)[^;]{0,95}return (?:it|that card) to the battlefield"
@@ -239,6 +239,7 @@ def _face(data: Mapping[str, Any], commander: bool) -> Profile:
     words = set(types.split())
     sub = set(subtypes.split())
     found = {}
+    choices, unparsed = [], []
 
     def add(channel, direction, evidence, origin="text"):
         found.setdefault(
@@ -339,14 +340,17 @@ def _face(data: Mapping[str, Any], commander: bool) -> Profile:
             add("extra_land", "provides", original)
         if SUPPLY_RULES["exile_cast"].search(lower) and not OTHER.search(lower):
             add("exile_cast", "provides", original)
-        # Graph edges are possible roles. The parser retains the single choice.
-        choice = parse_sacrifice(original)
-        if choice and choice.actor == "controller":
+        review = review_sacrifices(original)
+        choices.extend(review.choices)
+        unparsed.extend(review.unparsed)
+        for choice in review.choices:
+            if choice.actor not in {"controller", "any_player", "each_player", "target_player"}:
+                continue
+            for kind in choice.kinds:
+                add("sacrifice_" + kind, "provides", original)
             if "creature" in choice.kinds:
-                add("sacrifice_creature", "provides", original)
                 add("creature_token", "uses", original)
             if "artifact" in choice.kinds:
-                add("sacrifice_artifact", "provides", original)
                 add("artifact_token", "uses", original)
                 add("artifact", "uses", original)
         for sentence in re.split(r"\.\s+|; ", lower):
@@ -381,11 +385,6 @@ def _face(data: Mapping[str, Any], commander: bool) -> Profile:
             for channel, pattern in SUPPLY_RULES.items():
                 if pattern.search(effect):
                     add(channel, "provides", original)
-                    if channel == "sacrifice_creature":
-                        add("creature_token", "uses", original)
-                    if channel == "sacrifice_artifact":
-                        add("artifact_token", "uses", original)
-                        add("artifact", "uses", original)
     if "cycling" in {k.lower() for k in data.get("keywords") or []} and "//" not in name:
         add("cycling", "provides", "Cycling", "keyword")
     if ("cycling", "provides") in found:
@@ -398,5 +397,7 @@ def _face(data: Mapping[str, Any], commander: bool) -> Profile:
         name=name,
         commander=commander,
         signals=list(found.values()),
+        sacrifice_choices=choices,
+        unparsed_sacrifices=unparsed,
         **attributes(line, text).model_dump(),
     )

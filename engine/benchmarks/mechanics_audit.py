@@ -126,6 +126,8 @@ def audit(path, sample_size=10):
                     )
             for cue, result in hits.items():
                 cues[cue].update(result)
+                # A keyword or earlier line can supply the role independently of this cue.
+                cues[cue]["card_provider"] += int(CUES[cue][1] in channels)
                 if popular:
                     cues[cue]["rank_1_1000_mentions"] += 1
                 # Stable sample independent of signals, file order and runtime hash seed.

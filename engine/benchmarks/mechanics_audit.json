@@ -245,39 +245,45 @@
   },
   "legal_front_cues": {
     "counter": {
+      "card_provider": 2004,
       "compiled": 0,
       "mention": 3273,
       "provider": 2004,
       "rank_1_1000_mentions": 44
     },
     "creature_token": {
+      "card_provider": 2301,
       "compiled": 234,
       "mention": 2718,
       "provider": 2301,
       "rank_1_1000_mentions": 46
     },
     "draw": {
+      "card_provider": 3314,
       "compiled": 100,
       "mention": 4442,
       "provider": 3018,
       "rank_1_1000_mentions": 164
     },
     "graveyard_return": {
+      "card_provider": 1075,
       "compiled": 0,
       "mention": 1197,
       "provider": 1075,
       "rank_1_1000_mentions": 24
     },
     "life_gain": {
+      "card_provider": 1504,
       "compiled": 114,
       "mention": 1800,
       "provider": 1490,
       "rank_1_1000_mentions": 49
     },
     "sacrifice_creature": {
+      "card_provider": 430,
       "compiled": 0,
       "mention": 1733,
-      "provider": 517,
+      "provider": 430,
       "rank_1_1000_mentions": 47
     }
   },
@@ -697,7 +703,7 @@
       "cue": "sacrifice_creature",
       "expected": true,
       "name": "Gravelighter",
-      "observed": false
+      "observed": true
     },
     {
       "cue": "sacrifice_creature",
@@ -724,7 +730,7 @@
       "back_signal": 441,
       "compiled_effect": 487,
       "front_text": 36271,
-      "front_text_signal": 16842,
+      "front_text_signal": 16829,
       "multiple_faces": 3387,
       "records": 39414
     },
@@ -735,7 +741,7 @@
       "back_signal": 435,
       "compiled_effect": 466,
       "front_text": 32311,
-      "front_text_signal": 15367,
+      "front_text_signal": 15360,
       "multiple_faces": 846,
       "records": 32654
     },
@@ -743,7 +749,7 @@
       "back_signal": 25,
       "compiled_effect": 23,
       "front_text": 992,
-      "front_text_signal": 397,
+      "front_text_signal": 398,
       "multiple_faces": 25,
       "records": 992
     }

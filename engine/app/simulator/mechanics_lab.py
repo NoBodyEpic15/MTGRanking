@@ -115,6 +115,43 @@ def generated(effect: Mana, identity: str, color: str | None) -> str:
     return color
 
 
+def depart(objects, leaving, exile, events, pending):
+    """Update an action's private copy using attachments from before simultaneous departures."""
+    before = tuple(objects.items())
+    for uid in leaving:
+        dying = objects.pop(uid)
+        death = "creature" in dying.kinds and not exile
+        events.append("exile" if exile else "dies" if death else "graveyard")
+        for key, equipment in before:
+            if equipment.attached_to == uid:
+                if death:
+                    pending.extend(
+                        a.effect.count
+                        for a in equipment.face.abilities
+                        if a.kind == "equipped_dies"
+                    )
+                if key in objects:
+                    objects[key] = replace(equipment, attached_to=None)
+
+
+def check_toughness(board, objects, events, pending):
+    for uid, permanent in list(objects.items()):
+        if "creature" not in permanent.kinds:
+            continue
+        if permanent.toughness is None or permanent.toughness <= 0:
+            raise ValueError("Expected known positive base toughness")
+        modifier = sum(
+            a.effect.toughness
+            for p in objects.values()
+            if p.attached_to == uid
+            for a in p.face.abilities
+            if isinstance(a.effect, Modifier)
+        )
+        if permanent.toughness + modifier <= 0:
+            events.append("zero_toughness")
+            depart(objects, (uid,), board.exile_instead, events, pending)
+
+
 def activate(
     board: Board,
     source: str,
@@ -170,27 +207,10 @@ def activate(
         objects[source] = replace(obj, attached_to=target)
         events.append("equip")
 
-    # Remember attachments immediately before a creature leaves. A sacrifice
-    # is still paid if a replacement sends the object to exile instead.
     pending = []
-
-    def leave(uid):
-        dying = objects.pop(uid)
-        death = "creature" in dying.kinds and not board.exile_instead
-        events.append("exile" if board.exile_instead else "dies" if death else "graveyard")
-        for key, equipment in list(objects.items()):
-            if equipment.attached_to == uid:
-                if death:
-                    pending.extend(
-                        a.effect.count
-                        for a in equipment.face.abilities
-                        if a.kind == "equipped_dies"
-                    )
-                objects[key] = replace(equipment, attached_to=None)
-
     if sacrifice is not None:
         events.append("sacrifice")
-        leave(sacrifice)
+        depart(objects, (sacrifice,), board.exile_instead, events, pending)
     if isinstance(effect, Mana):
         produced = generated(effect, board.identity, color)
         if effect.spending:
@@ -200,21 +220,7 @@ def activate(
         else:
             paid = replace(paid, pool=paid.pool + produced)
         events.append("add:" + produced)
-    for uid, permanent in list(objects.items()):
-        if "creature" not in permanent.kinds:
-            continue
-        if permanent.toughness is None or permanent.toughness <= 0:
-            raise ValueError("Expected known positive base toughness")
-        modifier = sum(
-            a.effect.toughness
-            for p in objects.values()
-            if p.attached_to == uid
-            for a in p.face.abilities
-            if isinstance(a.effect, Modifier)
-        )
-        if permanent.toughness + modifier <= 0:
-            events.append("zero_toughness")
-            leave(uid)
+    check_toughness(board, objects, events, pending)
     if isinstance(effect, Draw):
         pending.append(effect.count)
     for count in pending:

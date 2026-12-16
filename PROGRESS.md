@@ -1,5 +1,12 @@
 # MTGRanking — Project Plan & Live Progress
 
+## 2026-12-16 — Controller resources and sacrifice alternatives
+
+- Completed the first two parser items from the [review backlog](docs/validation/CODEX_NEXT_ACTIONS.md). Draw and life gain are attributed to the recipient of the action. Replacement effects and self-only cycling stop generating ordinary supply and cycling links, respectively.
+- Sacrifice alternatives preserve which types require another permanent. Opponent-only activation wording is excluded from controller supply. The inspector displays asymmetric restrictions.
+- PR #43's public 244-case suite moved from 71 to 74 true positives and 21 to 6 false positives, with zero regressions. [Oracle audit](engine/benchmarks/MECHANICS_AUDIT.md) regenerated.
+- Next priority is payment planning across known costs. Structured replacement effects and shared draw attribution remain open. The blind draw labels and scoring formulas were left untouched.
+
 ## 2026-12-16 — Independent Validation of PR #39/#40 & Suite Expansion (`feat/validate-pr39-pr40-and-targeting-suite`)
 
 - Measured PR #40 (`a96eda8`) against the frozen `38caacd` `N = 204` baseline: all `6/6` tracked sacrifice-attribution false positives (`LA-028`, `LA-029`, `LA-030`, `LA-031`, `LB-026`, `LE-025`) flipped directly `FP → TN` (`Precision: 70.4% → 76.0%`, `Attempted Accuracy: 65.2% → 68.9%`), with zero regressions.

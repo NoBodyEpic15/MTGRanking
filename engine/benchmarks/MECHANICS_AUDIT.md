@@ -14,9 +14,9 @@ python -m pytest -q tests/test_mechanics_audit.py
 
 | Population | Records | Front text | Text strategy signal | Lab compiled effect |
 | --- | ---: | ---: | ---: | ---: |
-| Oracle | 39,414 | 36,271 | 16,811 | 487 |
-| Commander legal | 32,654 | 32,311 | 15,343 | 466 |
-| Legal with snapshot EDHREC rank 1–1,000 | 992 | 992 | 398 | 23 |
+| Oracle | 39,414 | 36,271 | 16,164 | 487 |
+| Commander legal | 32,654 | 32,311 | 14,773 | 466 |
+| Legal with snapshot EDHREC rank 1–1,000 | 992 | 992 | 390 | 23 |
 
 Rows overlap. Every input normalized. Text signals count at least one front
 signal tagged text by fresh profile extraction. Type, keyword, condition and
@@ -30,12 +30,12 @@ The two tests can succeed independently. Back signals are counted separately.
 
 | Front text cue | Legal records mentioning it | Provider on matching line | Matching lab outcome |
 | --- | ---: | ---: | ---: |
-| Draw | 4,442 | 3,017 | 100 |
-| +1/+1 counter | 3,273 | 2,004 | 0 |
-| Creature token | 2,718 | 2,301 | 234 |
-| Gain life | 1,800 | 1,490 | 114 |
-| Sacrifice creature | 1,733 | 407 | 0 |
-| Return from your graveyard | 1,197 | 1,075 | 0 |
+| Draw | 4,442 | 2,732 | 100 |
+| +1/+1 counter | 3,273 | 2,006 | 0 |
+| Creature token | 2,718 | 2,307 | 234 |
+| Gain life | 1,800 | 1,307 | 114 |
+| Sacrifice creature | 1,733 | 412 | 0 |
+| Return from your graveyard | 1,197 | 1,074 | 0 |
 
 Counts use one record per cue. The broad search includes reminder text,
 opponents, restrictions and replacements. It misses alternate wording.
@@ -133,3 +133,15 @@ participation through shared or self-targetable actions. For example,
 Gravelighter retains its each-player choice without an ordinary outlet link.
 Opponent-only activation restrictions also remove one draw match.
 Neither count estimates precision.
+
+## Draw, life gain and sacrifice review follow-up
+
+Count controller draw after stripping activation costs and trigger conditions.
+Lifelink counts when printed or explicitly given to the controller's creatures.
+Conditional draw and life-gain replacements need their underlying event, so
+they do not produce ordinary resource supply. Target-player and shared draw
+remain conservative. The sacrifice cue now has 412 same-line providers and
+435 broad matches. The public development suite in PR #43 found 6 false
+positives compared with 21 at baseline, with zero regressions. These targeted
+cases differ from the blind draw study and do not estimate distribution-wide
+accuracy.

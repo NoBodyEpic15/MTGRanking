@@ -465,6 +465,7 @@ export interface IntelligenceProfile {
     timing: "cast" | "activate" | "kicker" | "resolution";
     kinds: Array<"artifact" | "creature" | "enchantment" | "land">;
     another: boolean;
+    other_only_kinds?: Array<"artifact" | "creature" | "enchantment" | "land">;
     optional: boolean;
     prefix: string;
     evidence: string;

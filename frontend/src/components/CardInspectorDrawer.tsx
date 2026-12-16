@@ -701,7 +701,9 @@ export function CardInspectorDrawer({
                               timing: {sac.timing}
                             </span>
                             <span className="rounded border border-sky-500/35 bg-sky-500/10 px-1.5 py-0.5 text-sky-300">
-                              kinds: {sac.kinds.join(" / ")}
+                              kinds: {sac.kinds.map((kind) =>
+                                sac.other_only_kinds?.includes(kind) ? `another ${kind}` : kind,
+                              ).join(" / ")}
                             </span>
                             {sac.optional && (
                               <span className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-slate-300">

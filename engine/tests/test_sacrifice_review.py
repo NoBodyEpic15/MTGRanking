@@ -1,5 +1,6 @@
 import pytest
 
+from app.card_intel.sacrifice import parse_sacrifice
 from app.card_intel.signals import profile
 
 
@@ -120,3 +121,23 @@ def test_opponent_only_activation_preserves_evidence_but_no_reward(suffix):
     assert choice.actor == "opponents_only" and not choice.controller_can_participate
     assert not signals.intersection({"sacrifice_creature", "draw"})
     assert activation_cost(text, text.split(":")[0]) is None
+
+
+def test_mixed_another_cost_checks_each_candidate_type():
+    choice = parse_sacrifice("{2}, Sacrifice an artifact or another creature: Draw a card.")
+    assert choice is not None
+    assert choice.kinds == ("artifact", "creature")
+    assert choice.other_only_kinds == ("creature",)
+    assert choice.candidates(
+        {"source": {"Creature"}, "other": {"Creature"}}, source_id="source"
+    ) == {"other"}
+    assert choice.candidates(
+        {"source": {"Artifact", "Creature"}}, source_id="source"
+    ) == {"source"}
+
+
+def test_any_opponent_qualifier_masks_controller_payment_and_draw():
+    text = "{1}, Sacrifice a creature: Draw a card. Any opponent may activate this ability."
+    p, channels = inspect(text)
+    assert p.sacrifice_choices[0].actor == "opponents_only"
+    assert not channels & {"sacrifice_creature", "draw"}

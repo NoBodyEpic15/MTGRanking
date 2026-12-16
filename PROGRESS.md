@@ -1,5 +1,13 @@
 # MTGRanking — Project Plan & Live Progress
 
+## 2026-12-16 — Cloud Deployment Readiness, Cold-Start UX & Boardwipe Game Logger (`feat/deploy-readiness-and-wipe-logger`)
+
+- Verified [`engine/Dockerfile`](engine/Dockerfile) builds cleanly on `main` (`df6552e`) and starts `uvicorn app.main:app` with passing `/health`, `/api/v1/samples`, `POST /api/v1/analyze` (`precon_simic`), and CORS preflight (`OPTIONS`) responses.
+- Updated [`render.yaml`](render.yaml) (`plan: free`) and added a 10–15 minute live deployment checklist in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) covering Supabase Direct (`:5432`) vs. Pooler (`:6543`), GitHub Actions Weekly Scryfall Sync, Render Free Blueprint, and Vercel (`VITE_API_BASE_URL`).
+- Added [`backendHealth.ts`](frontend/src/lib/backendHealth.ts) cold-start retry logic, updated [`api.ts`](frontend/src/lib/api.ts) with `AbortSignal` probes + single cold-start analyze retry, and added `Waking server...`, `sample-only` mode notice, and inline `Retry` controls in [`App.tsx`](frontend/src/App.tsx).
+- Built interactive Boardwipe Game Logger [`wipeLogger.ts`](frontend/src/lib/wipeLogger.ts) + [`BoardwipeLoggerView.tsx`](frontend/src/components/BoardwipeLoggerView.tsx) + [`wipeLogger.test.ts`](frontend/tests/wipeLogger.test.ts): enforces byte-for-byte parity with the 25-column [`boardwipe_recovery_log_template.csv`](docs/validation/boardwipe_recovery_log_template.csv) schema, session-level `dev`/`holdout` split locks, active-deck pre-fill (`creature_gowide` `REC-CREATURE`, etc.), cascade-wipe workflow, and split-filtered CSV import/export.
+- Verified with Docker container smoke checks, `npm run test` (`16/16`), `npm run typecheck`, `npm run build`, `ruff check engine database`, backend `pytest` (`382 passed, 3 skipped`), and desktop (`1440×900`) + mobile (`375×812`) live browser QA (`0` console/page errors, `0` horizontal overflow). PR #32 blind draw labels remain sealed (`844af661...`) pending Reviewer 2.
+
 ## 2026-12-16 — Boardwipe Evaluation Harness & Discard/Wipe Validation (`feat/boardwipe-eval-harness-and-discard-suite`)
 
 - Built offline evaluation and verification harness [`boardwipe_eval.py`](engine/benchmarks/validation/boardwipe_eval.py) + unit tests [`test_boardwipe_validation.py`](engine/tests/test_boardwipe_validation.py) (`8` tests): validates [`boardwipe_recovery_log_template.csv`](docs/validation/boardwipe_recovery_log_template.csv) headers/invariants and `session_id`/`game_id` `dev`/`holdout` split isolation, computes Kaplan–Meier recovery curves with 95% Wilson CIs conditioned on `pre_wipe_established`, evaluates paired no-wipe control gaps (`compute_paired_control_gap`, `score_predictions`), and blocks `--split holdout`/`all` unless `--allow-holdout` is explicitly passed.

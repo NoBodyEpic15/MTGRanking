@@ -1,6 +1,7 @@
 import {
   Activity,
   Database,
+  FileSpreadsheet,
   Gauge,
   GitCompare,
   History,
@@ -10,8 +11,9 @@ import {
   Loader2,
   Network,
   RefreshCw,
+  X,
 } from "lucide-react";
-import { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { CommanderLensCard } from "./components/CommanderLensCard";
 import { ImportPanel, type RestoredDeckDraft } from "./components/ImportPanel";
@@ -19,6 +21,7 @@ import { InspectorTabs } from "./components/InspectorTabs";
 import { ScoreHeroBanner } from "./components/ScoreHeroBanner";
 import { ViewErrorBoundary } from "./components/ViewErrorBoundary";
 import { ApiRequestError, analyzeDeckCached, fetchHealth, fetchSamples } from "./lib/api";
+import { type BackendConnectionState, wakeBackendWithRetry } from "./lib/backendHealth";
 import type { DecklistFilterMode } from "./lib/cards";
 import type { ComparisonSideInput } from "./lib/deckCompare";
 import {
@@ -37,6 +40,12 @@ import {
 } from "./lib/historyStorage";
 import { splitStrategies } from "./lib/intelligence";
 import { summarizeModeledInputs } from "./lib/simulation";
+import {
+  type WipeLogEntry,
+  clearWipeLogs,
+  loadWipeLogs,
+  saveWipeLogs,
+} from "./lib/wipeLogger";
 import type {
   DeckAnalyzeRequest,
   DeckAnalyzeResponse,
@@ -80,6 +89,11 @@ const DeckComparisonView = lazy(() =>
     default: m.DeckComparisonView,
   })),
 );
+const BoardwipeLoggerView = lazy(() =>
+  import("./components/BoardwipeLoggerView").then((m) => ({
+    default: m.BoardwipeLoggerView,
+  })),
+);
 const DeckBreakdownRadarCard = lazy(() =>
   import("./components/ChartsSection").then((m) => ({
     default: m.DeckBreakdownRadarCard,
@@ -104,13 +118,26 @@ const CardInspectorDrawer = lazy(() =>
   })),
 );
 
-type WorkspaceTab = "summary" | "decklist" | "mana" | "synergy" | "compare_history";
+type WorkspaceTab =
+  | "summary"
+  | "decklist"
+  | "mana"
+  | "synergy"
+  | "compare_history"
+  | "wipe_logger";
 type SynergySubTab = "combos" | "explorer" | "themes";
 type CompareSubTab = "history" | "compare";
 
 export default function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
+  const [backendState, setBackendState] = useState<BackendConnectionState>("connecting");
+  const [wakeProgress, setWakeProgress] = useState<{
+    attempt: number;
+    maxAttempts: number;
+  } | null>(null);
+  const [analyzingRetryNotice, setAnalyzingRetryNotice] = useState<string | null>(null);
+  const [sampleModeNoticeDismissed, setSampleModeNoticeDismissed] = useState(false);
 
   const [samples, setSamples] = useState<SampleDeckSummary[]>([]);
   const [samplesLoading, setSamplesLoading] = useState(true);
@@ -127,6 +154,7 @@ export default function App() {
   } | null>(null);
 
   const [snapshots, setSnapshots] = useState<DeckSnapshot[]>(() => loadSnapshots());
+  const [wipeLogs, setWipeLogs] = useState<WipeLogEntry[]>(() => loadWipeLogs());
   const [activeSnapshotId, setActiveSnapshotId] = useState<string | null>(null);
   const [snapshotNotice, setSnapshotNotice] = useState<string | null>(null);
   const [storageError, setStorageError] = useState<string | null>(null);
@@ -158,28 +186,95 @@ export default function App() {
     cardName: string;
     data: DeckAnalyzeResponse;
   } | null>(null);
+  const connectAbortRef = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    fetchHealth()
+  const connectBackend = useCallback(() => {
+    connectAbortRef.current?.abort();
+    const controller = new AbortController();
+    connectAbortRef.current = controller;
+
+    setBackendState("connecting");
+    setWakeProgress(null);
+    setHealthError(null);
+    setSamplesLoading(true);
+
+    wakeBackendWithRetry(() => fetchHealth(controller.signal), {
+      signal: controller.signal,
+      onAttempt: ({ attempt, maxAttempts }) => {
+        setBackendState("waking");
+        setWakeProgress({ attempt, maxAttempts });
+      },
+    })
       .then((data) => {
+        if (controller.signal.aborted) return;
         setHealth(data);
         setHealthError(null);
+        setBackendState("online");
+        setWakeProgress(null);
+        return fetchSamples(controller.signal).then((res) => {
+          if (!controller.signal.aborted) {
+            setSamples(res.samples);
+          }
+        });
       })
-      .catch((err: Error) => {
-        setHealthError(err.message);
-      });
-
-    fetchSamples()
-      .then((res) => {
-        setSamples(res.samples);
-      })
-      .catch(() => {
-        // Non-fatal if API is temporarily down; user can retry on action.
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
+        const msg = err instanceof Error ? err.message : "Failed to reach MTGRanking API.";
+        setHealthError(msg);
+        setBackendState("offline");
+        setWakeProgress(null);
       })
       .finally(() => {
-        setSamplesLoading(false);
+        if (!controller.signal.aborted) {
+          setSamplesLoading(false);
+        }
       });
   }, []);
+
+  useEffect(() => {
+    connectBackend();
+    return () => {
+      connectAbortRef.current?.abort();
+    };
+  }, [connectBackend]);
+
+  function handleSaveWipeLog(entry: WipeLogEntry) {
+    setWipeLogs((prev) => {
+      const exists = prev.some((e) => e.id === entry.id);
+      const next = exists ? prev.map((e) => (e.id === entry.id ? entry : e)) : [entry, ...prev];
+      saveWipeLogs(next);
+      return next;
+    });
+  }
+
+  function handleDeleteWipeLog(id: string) {
+    setWipeLogs((prev) => {
+      const next = prev.filter((e) => e.id !== id);
+      saveWipeLogs(next);
+      return next;
+    });
+  }
+
+  function handleImportWipeLogs(imported: WipeLogEntry[]) {
+    setWipeLogs((prev) => {
+      const seenKeys = new Set(prev.map((e) => `${e.game_id.trim()}::${e.wipe_event_num}`));
+      const merged = [...prev];
+      for (const item of imported) {
+        const key = `${item.game_id.trim()}::${item.wipe_event_num}`;
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          merged.push(item);
+        }
+      }
+      saveWipeLogs(merged);
+      return merged;
+    });
+  }
+
+  function handleClearWipeLogs() {
+    clearWipeLogs();
+    setWipeLogs([]);
+  }
 
   async function runAnalysis(
     req: DeckAnalyzeRequest,
@@ -187,6 +282,7 @@ export default function App() {
     options?: { forceRefresh?: boolean },
   ) {
     setIsAnalyzing(true);
+    setAnalyzingRetryNotice(null);
     setActiveSampleId(sampleId);
     setActiveSnapshotId(null);
     setSnapshotNotice(null);
@@ -198,7 +294,14 @@ export default function App() {
     setLastSubmittedDecklistText(req.decklist_text?.trim() ? req.decklist_text : null);
 
     try {
-      const { data, fromCache, elapsedMs } = await analyzeDeckCached(req, options);
+      const { data, fromCache, elapsedMs } = await analyzeDeckCached(req, {
+        ...options,
+        onColdStartRetry: () => {
+          setAnalyzingRetryNotice(
+            "Server is waking up from sleep — retrying analysis automatically...",
+          );
+        },
+      });
       setAnalysisData(data);
       setLastRunMeta({ req, sampleId, fromCache, elapsedMs });
       setImportExpanded(false);
@@ -224,6 +327,7 @@ export default function App() {
         });
       }
     } finally {
+      setAnalyzingRetryNotice(null);
       setIsAnalyzing(false);
     }
   }
@@ -531,20 +635,59 @@ export default function App() {
               </span>
             </button>
 
+            <button
+              type="button"
+              onClick={() =>
+                setActiveView(activeView === "wipe_logger" ? "summary" : "wipe_logger")
+              }
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                activeView === "wipe_logger"
+                  ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-200"
+                  : "border-slate-800 bg-[#0f1520] text-slate-300 hover:border-slate-700 hover:text-white"
+              }`}
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-400" />
+              <span>Wipe Log</span>
+              <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-200">
+                {wipeLogs.length}
+              </span>
+            </button>
+
             <div className="flex max-w-full flex-wrap items-center gap-2 rounded-full border border-slate-800 bg-[#0f1520] px-2.5 py-1.5 text-xs sm:px-3">
               <Activity className="h-3.5 w-3.5 shrink-0 text-amber-400" />
-              {health ? (
+              {backendState === "online" && health ? (
                 <span className="flex flex-wrap items-center gap-1.5 text-slate-200 sm:gap-2">
                   <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
                   <span className="hidden sm:inline">Engine</span> v{health.version}
                   <span className="text-slate-600">|</span>
                   <Database className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                  <span className="font-mono text-[11px] text-emerald-300">{health.database}</span>
+                  {health.database === "connected" ? (
+                    <span className="font-mono text-[11px] text-emerald-300">connected</span>
+                  ) : (
+                    <span className="font-mono text-[11px] text-amber-300">sample-only</span>
+                  )}
                 </span>
-              ) : healthError ? (
-                <span className="flex items-center gap-2 text-amber-300">
+              ) : backendState === "waking" ? (
+                <span className="flex items-center gap-1.5 text-sky-300">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <span>
+                    Waking server ({wakeProgress?.attempt ?? 1}/{wakeProgress?.maxAttempts ?? 6})...
+                  </span>
+                </span>
+              ) : backendState === "offline" ? (
+                <span
+                  title={healthError ?? undefined}
+                  className="flex items-center gap-2 text-amber-300"
+                >
                   <span className="h-2 w-2 rounded-full bg-amber-400" />
-                  Engine offline
+                  <span>Engine offline</span>
+                  <button
+                    type="button"
+                    onClick={connectBackend}
+                    className="rounded border border-amber-400/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-200 hover:bg-amber-500/20"
+                  >
+                    Retry
+                  </button>
                 </span>
               ) : (
                 <span className="text-slate-400">Connecting...</span>
@@ -555,47 +698,111 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 px-3 py-5 sm:px-6 sm:py-8">
-        <div className="print:hidden">
-          <ImportPanel
-            samples={samples}
-            samplesLoading={samplesLoading}
-            isAnalyzing={isAnalyzing}
-            activeSampleId={activeSampleId}
-            errorBanner={errorBanner}
-            onClearError={() => setErrorBanner(null)}
-            forcePasteTrigger={forcePasteTrigger}
-            restoredDraft={restoredDraft}
-            collapsed={Boolean(analysisData) && !importExpanded && !errorBanner}
-            hasActiveDeck={Boolean(analysisData)}
-            activeDeckTitle={analysisData ? deriveDefaultDeckName(analysisData) : null}
-            onExpand={() => setImportExpanded(true)}
-            onCollapse={() => setImportExpanded(false)}
-            onAnalyzeText={({ decklistText, deckName, commanderOverrides }) =>
-              runAnalysis({
-                decklist_text: decklistText,
-                deck_name: deckName,
-                commander_overrides: commanderOverrides,
-              })
-            }
-            onAnalyzeUrl={({ url, deckName, commanderOverrides }) =>
-              runAnalysis({
-                url,
-                deck_name: deckName,
-                commander_overrides: commanderOverrides,
-              })
-            }
-            onAnalyzeSample={(sampleId) => runAnalysis({ sample_deck_id: sampleId }, sampleId)}
-          />
-        </div>
+        {backendState === "waking" && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-500/35 bg-sky-500/10 px-4 py-2.5 text-xs text-sky-100 print:hidden">
+            <div className="flex items-center gap-2">
+              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-sky-300" />
+              <span>
+                Waking up the analysis server (free hosting sleeps after 15 min idle, usually ready
+                in 15–45s)... Checking automatically (attempt {wakeProgress?.attempt ?? 1}/
+                {wakeProgress?.maxAttempts ?? 6}).
+              </span>
+            </div>
+          </div>
+        )}
+
+        {backendState === "online" &&
+          health &&
+          health.database !== "connected" &&
+          !sampleModeNoticeDismissed && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-100 print:hidden">
+              <span>
+                <strong className="font-semibold text-amber-200">Sample-deck mode:</strong>{" "}
+                built-in sample decks work right away. Connect Supabase (
+                <code className="font-mono text-[11px] text-amber-200">DATABASE_URL</code>) on the
+                backend to analyze any custom Commander deck.
+              </span>
+              <button
+                type="button"
+                aria-label="Dismiss sample-deck notice"
+                onClick={() => setSampleModeNoticeDismissed(true)}
+                className="rounded p-1 text-amber-200/80 hover:bg-amber-500/20 hover:text-amber-100"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
+        {!(activeView === "wipe_logger" && !analysisData) && (
+          <div className="print:hidden">
+            <ImportPanel
+              samples={samples}
+              samplesLoading={samplesLoading}
+              isAnalyzing={isAnalyzing}
+              activeSampleId={activeSampleId}
+              errorBanner={errorBanner}
+              onClearError={() => setErrorBanner(null)}
+              forcePasteTrigger={forcePasteTrigger}
+              restoredDraft={restoredDraft}
+              collapsed={Boolean(analysisData) && !importExpanded && !errorBanner}
+              hasActiveDeck={Boolean(analysisData)}
+              activeDeckTitle={analysisData ? deriveDefaultDeckName(analysisData) : null}
+              onExpand={() => setImportExpanded(true)}
+              onCollapse={() => setImportExpanded(false)}
+              onAnalyzeText={({ decklistText, deckName, commanderOverrides }) =>
+                runAnalysis({
+                  decklist_text: decklistText,
+                  deck_name: deckName,
+                  commander_overrides: commanderOverrides,
+                })
+              }
+              onAnalyzeUrl={({ url, deckName, commanderOverrides }) =>
+                runAnalysis({
+                  url,
+                  deck_name: deckName,
+                  commander_overrides: commanderOverrides,
+                })
+              }
+              onAnalyzeSample={(sampleId) => runAnalysis({ sample_deck_id: sampleId }, sampleId)}
+            />
+          </div>
+        )}
 
         {isAnalyzing && (
-          <div className="flex items-center justify-center gap-3 rounded-xl border border-slate-800 bg-[#0f1520] p-10 text-sm text-slate-300">
-            <Loader2 className="h-5 w-5 animate-spin text-amber-400" />
-            <span>
-              Loading cards, checking combos, evaluating commander strategy &amp; simulating solo
-              opening hands...
-            </span>
+          <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-slate-800 bg-[#0f1520] p-10 text-center text-sm text-slate-300">
+            <div className="flex items-center gap-3">
+              <Loader2 className="h-5 w-5 animate-spin text-amber-400" />
+              <span>
+                Loading cards, checking combos, evaluating commander strategy &amp; simulating solo
+                opening hands...
+              </span>
+            </div>
+            {analyzingRetryNotice && (
+              <p className="text-xs text-sky-300">{analyzingRetryNotice}</p>
+            )}
           </div>
+        )}
+
+        {!isAnalyzing && !analysisData && activeView === "wipe_logger" && (
+          <ViewErrorBoundary viewName="Boardwipe Logger">
+            <Suspense
+              fallback={
+                <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                  Loading boardwipe game logger...
+                </div>
+              }
+            >
+              <BoardwipeLoggerView
+                entries={wipeLogs}
+                activeDeck={null}
+                onAddOrUpdate={handleSaveWipeLog}
+                onDelete={handleDeleteWipeLog}
+                onImportEntries={handleImportWipeLogs}
+                onClearAll={handleClearWipeLogs}
+                onBackToDeck={() => setActiveView("summary")}
+              />
+            </Suspense>
+          </ViewErrorBoundary>
         )}
 
         {!isAnalyzing &&
@@ -1062,6 +1269,26 @@ export default function App() {
                   )}
                 </div>
               </ViewErrorBoundary>
+            ) : activeView === "wipe_logger" ? (
+              <ViewErrorBoundary viewName="Boardwipe Logger">
+                <Suspense
+                  fallback={
+                    <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                      Loading boardwipe game logger...
+                    </div>
+                  }
+                >
+                  <BoardwipeLoggerView
+                    entries={wipeLogs}
+                    activeDeck={analysisData}
+                    onAddOrUpdate={handleSaveWipeLog}
+                    onDelete={handleDeleteWipeLog}
+                    onImportEntries={handleImportWipeLogs}
+                    onClearAll={handleClearWipeLogs}
+                    onBackToDeck={() => setActiveView("summary")}
+                  />
+                </Suspense>
+              </ViewErrorBoundary>
             ) : (
               <ViewErrorBoundary viewName="Compare & History">
                 <div className="space-y-4">
@@ -1148,7 +1375,10 @@ export default function App() {
           </div>
         )}
 
-        {!isAnalyzing && !analysisData && activeView !== "compare_history" && (
+        {!isAnalyzing &&
+          !analysisData &&
+          activeView !== "compare_history" &&
+          activeView !== "wipe_logger" && (
           <section className="grid gap-4 md:grid-cols-3">
             <div className="rounded-xl border border-slate-800/80 bg-[#0f1520]/70 p-5">
               <p className="font-mono text-xs text-amber-400">01 / POWER &amp; BRACKET</p>

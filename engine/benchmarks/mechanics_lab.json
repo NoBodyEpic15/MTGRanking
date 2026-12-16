@@ -1,15 +1,16 @@
 {
   "counts": {
-    "all_lines_matched": 357,
+    "all_lines_matched": 388,
     "faces": 33500,
     "legal_records": 32654,
-    "mana_faces": 1422,
-    "mana_faces_without_unparsed_lines": 325,
-    "parsed_lines": 2649,
-    "partial": 1704,
+    "mana_faces": 1432,
+    "mana_faces_without_blocking_text": 374,
+    "mana_faces_without_unparsed_lines": 335,
+    "parsed_lines": 2910,
+    "partial": 1838,
     "restricted_faces": 32,
     "restricted_without_unparsed_lines": 8,
-    "unparsed_lines": 59501
+    "unparsed_lines": 59240
   },
   "probes": {
     "anthem": {

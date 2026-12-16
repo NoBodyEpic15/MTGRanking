@@ -57,12 +57,12 @@ interface DeckComparisonViewProps {
 }
 
 const SHORT_PILLAR_LABEL: Record<PillarKey, string> = {
-  card_quality: "Quality",
+  card_quality: "Card Quality",
   synergy: "Synergy",
   wincons_combos: "Wincons",
   effective_speed: "Speed",
   interaction_resilience: "Interaction",
-  mana_base_consistency: "Mana Base",
+  mana_base_consistency: "Mana & Draw",
 };
 
 function formatSigned(val: number, decimals = 2): string {
@@ -582,11 +582,11 @@ export function DeckComparisonView({
                     {report.simulation.hasConfidenceIntervals ? (
                       <>
                         <span className="font-semibold">
-                          Statistical Sampling Comparison (95% Wilson CIs Active):{" "}
+                          Confidence Range Comparison (95% Margin Active):{" "}
                         </span>
-                        Overlapping 95% Wilson intervals in the EventCurve table below indicate
-                        differences that may reflect Monte Carlo sampling variance rather than true
-                        timing separation. Intervals measure sampling error only.
+                        Overlapping 95% confidence ranges in the turn-by-turn table below mean small
+                        differences may just be simulation noise rather than a real speed gap.
+                        Ranges measure solo sampling variance only.
                       </>
                     ) : (
                       <>
@@ -595,7 +595,7 @@ export function DeckComparisonView({
                         <span className="font-mono">/analyze</span> endpoint.{" "}
                         {report.simulation.smallDifferenceNoiseRisk
                           ? "Several observed simulation deltas (<3 percentage points or <0.15 turns at 1,000 trials) fall inside typical Monte Carlo sampling noise and should not be over-interpreted."
-                          : "Treat small simulation shifts cautiously until 95% Wilson confidence intervals are exposed."}
+                          : "Treat small simulation shifts cautiously until 95% confidence ranges are available."}
                       </>
                     )}
                   </div>
@@ -755,10 +755,10 @@ export function DeckComparisonView({
           <section className="grid gap-4 lg:grid-cols-2">
             <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-5">
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-amber-400">
-                Analytical Pillars Side-by-Side
+                Deck Breakdown Side-by-Side
               </p>
               <h3 className="mt-0.5 text-base font-semibold text-white">
-                Six-Pillar Trade-Off Profile (0–10)
+                6-Area Score Comparison (0–10)
               </h3>
 
               <div className="mt-3 h-64 w-full">
@@ -1372,11 +1372,11 @@ export function DeckComparisonView({
                 <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="font-mono text-[10px] uppercase tracking-wider text-sky-400">
-                      Fixed-Horizon EventCurve Checkpoints &amp; 95% Wilson CIs
+                      Early-Game Consistency (Turns 2–6 &amp; 95% Range)
                     </p>
                     <p className="text-[11px] text-slate-400">
-                      Compares cumulative turn milestones with sampling intervals (Monte Carlo error
-                      only).
+                      Compares cumulative turn milestones with 95% confidence ranges (solo sampling
+                      variance only).
                     </p>
                   </div>
                 </div>

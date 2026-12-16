@@ -79,6 +79,43 @@ class Ability:
     evidence: str
 
 
+# These keywords have no effect on the combat-free lab actions currently modeled.
+_COMBAT_KEYWORDS = (
+    "deathtouch", "double strike", "first strike", "flying", "lifelink",
+    "menace", "reach", "trample", "vigilance",
+)
+_COMBAT_KEYWORD_LIST = "|".join(_COMBAT_KEYWORDS)
+_COMBAT_LINE = re.compile(
+    rf"(?:{_COMBAT_KEYWORD_LIST})(?:, (?:{_COMBAT_KEYWORD_LIST}))*(?: \([^()]*\))?",
+    re.I,
+)
+_BASIC_MANA = {"Plains": "W", "Island": "U", "Swamp": "B", "Mountain": "R", "Forest": "G"}
+_BASIC_TYPE = re.compile(r"Basic (?:Snow )?Land — (Plains|Island|Swamp|Mountain|Forest)")
+_EQUIP = re.compile(
+    rf"Equip (?P<cost>{MANA})(?: \((?P=cost): Attach to target creature you control\. "
+    r"Equip only as a sorcery\.\))?"
+)
+
+_SCRY_ACTION = re.compile(
+    r"Scry (?:[1-9]\d*)\."
+    r"(?: \(Look at the top card of your library\. "
+    r"You may put that card on the bottom\.\))?"
+)
+_MANA_WITH_DAMAGE = re.compile(r"(Add .+?\.) This land deals [1-9]\d* damage to you\.")
+
+
+def _unmodeled_optional_activation(line: str) -> bool:
+    # Only complete, voluntary actions may be left out when the caller chooses
+    # a different modeled ability. An unmodeled effect is never executable.
+    prefix, sep, action = line.partition(": ")
+    if not sep or not activation_cost(line, prefix):
+        return False
+    if _SCRY_ACTION.fullmatch(action):
+        return True
+    damage = _MANA_WITH_DAMAGE.fullmatch(action)
+    return bool(damage and isinstance(effect_of(damage[1]), Mana))
+
+
 @dataclass(frozen=True)
 class Face:
     name: str
@@ -86,6 +123,15 @@ class Face:
     mana_cost: str | None
     abilities: tuple[Ability, ...]
     unknown: tuple[str, ...]
+
+    @property
+    def blocking_text(self) -> tuple[str, ...]:
+        """Retain unknown text for inspection and classify its impact on this lab."""
+        return tuple(
+            line
+            for line in self.unknown
+            if not _COMBAT_LINE.fullmatch(line) and not _unmodeled_optional_activation(line)
+        )
 
 
 def effect_of(action: str):
@@ -129,6 +175,8 @@ def activation_cost(line: str, prefix: str) -> Cost | None:
 
 
 def parse_line(line: str) -> Ability | None:
+    if equip := _EQUIP.fullmatch(line):
+        return Ability("equip", Cost(equip["cost"]), Attach(), line)
     if line in {"This land enters tapped.", "This artifact enters tapped."}:
         return Ability("entry", Cost(), EntersTapped(), line)
     prefix, sep, action = line.partition(": ")
@@ -140,8 +188,6 @@ def parse_line(line: str) -> Ability | None:
         return None
     if m := re.fullmatch(r"Equipped creature gets ([+-]\d+)/([+-]\d+)\.", line):
         return Ability("continuous", Cost(), Modifier(int(m[1]), int(m[2])), line)
-    if m := re.fullmatch(rf"Equip ({MANA})", line):
-        return Ability("equip", Cost(m[1]), Attach(), line)
     if m := re.fullmatch(
         r"Whenever equipped creature dies, draw (a card|two cards|three cards)\.", line
     ):
@@ -153,7 +199,16 @@ def describe(card: dict) -> tuple[Face, ...]:
     result = []
     for face in card.get("card_faces") or [card]:
         abilities, unknown = [], []
-        for raw in (face.get("oracle_text") or "").splitlines():
+        text = face.get("oracle_text") or ""
+        basic = _BASIC_TYPE.fullmatch(face["type_line"])
+        if basic:
+            mana = _BASIC_MANA[basic[1]]
+            instruction = f"{{T}}: Add {{{mana}}}."
+            if not text.strip() or text.strip() == f"({instruction})":
+                ability = Ability("activate", Cost(tap=True), Mana(mana), text or instruction)
+                abilities.append(ability)
+                text = ""
+        for raw in text.splitlines():
             line = raw.strip()
             if not line:
                 continue

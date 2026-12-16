@@ -1,11 +1,11 @@
 # MTGRanking — Project Plan & Live Progress
 
-## 2026-12-16 — Controller resources and sacrifice alternatives
+## 2026-12-16 — UI/UX Overhaul & Plain-English Magic Copy (`feat/ui-ux-overhaul-and-clear-copy`)
 
-- Completed the first two parser items from the [review backlog](docs/validation/CODEX_NEXT_ACTIONS.md). Draw and life gain are attributed to the recipient of the action. Replacement effects and self-only cycling stop generating ordinary supply and cycling links, respectively.
-- Sacrifice alternatives preserve which types require another permanent. Opponent-only activation wording is excluded from controller supply. The inspector displays asymmetric restrictions.
-- PR #43's public 244-case suite moved from 71 to 74 true positives and 21 to 6 false positives, with zero regressions. [Oracle audit](engine/benchmarks/MECHANICS_AUDIT.md) regenerated.
-- Next priority is payment planning across known costs. Structured replacement effects and shared draw attribution remain open. The blind draw labels and scoring formulas were left untouched.
+- Reorganized [`App.tsx`](frontend/src/App.tsx) into a 5-tab workspace (**Summary**, **Decklist**, **Mana & Goldfish**, **Combos & Synergy**, **Compare & History**) with collapsible [`ImportPanel`](frontend/src/components/ImportPanel.tsx) (auto-collapses after analysis into a compact Active Deck bar), collapsible `AnalysisCoverageAccordion` in [`AnalysisExplainabilityPanel.tsx`](frontend/src/components/AnalysisExplainabilityPanel.tsx) (auto-expands on degraded coverage), and collapsible Goldfish assumptions/scenarios in [`SimulationExplorer.tsx`](frontend/src/components/SimulationExplorer.tsx).
+- Split [`ChartsSection.tsx`](frontend/src/components/ChartsSection.tsx) into `DeckBreakdownRadarCard` (Summary tab) and `ManaCurveAndFixingSection` (Mana & Goldfish tab, removing the duplicate Goldfish quartile preview), capped [`ScoreHeroBanner.tsx`](frontend/src/components/ScoreHeroBanner.tsx) Game Changers at 8 chips with `+N more` and a `Filter in Decklist` jump (via `initialFilterOverride` in [`DecklistExplorer.tsx`](frontend/src/components/DecklistExplorer.tsx)), grouped header actions into an `Export` dropdown, and wired Commander themes + synergy shortcuts into [`CommanderLensCard.tsx`](frontend/src/components/CommanderLensCard.tsx).
+- Simplified UI headings and labels across [`App.tsx`](frontend/src/App.tsx), [`ScoreHeroBanner.tsx`](frontend/src/components/ScoreHeroBanner.tsx), [`InspectorTabs.tsx`](frontend/src/components/InspectorTabs.tsx), [`StrategyIntelligenceCard.tsx`](frontend/src/components/StrategyIntelligenceCard.tsx), [`TransparentMathDrawer.tsx`](frontend/src/components/TransparentMathDrawer.tsx), [`DeckComparisonView.tsx`](frontend/src/components/DeckComparisonView.tsx), [`MetricExplainer.tsx`](frontend/src/components/MetricExplainer.tsx), [`simulation.ts`](frontend/src/lib/simulation.ts), and [`deckCompare.ts`](frontend/src/lib/deckCompare.ts) into plain-English Magic terms while keeping `Card Intelligence V3+ Attributes`, `Effective eCMC`, `reportExport.ts` test-locked strings, and honest Goldfish-never-win-rate phrasing intact.
+- Verified with `ruff check engine database`, backend `pytest`, `benchmarks.calibrate --check`, `benchmarks.validation.runner --summary --check-baseline`, frontend `npm run test` (11/11), `npm run typecheck`, `npm run build`, and live desktop (`1440x900`) & mobile (`375x812`) Playwright browser QA.
 
 ## 2026-12-16 — Independent Validation of PR #39/#40 & Suite Expansion (`feat/validate-pr39-pr40-and-targeting-suite`)
 
@@ -113,6 +113,14 @@ Every deck evaluation answers 3 distinct questions:
   target legality at resolution and negative cases for conditional bodies.
   Independent validation remains separate from the development fixtures.
 
+## 2026-12-16 — Mana payment planning and battlefield entry
+
+- The mechanics and spell labs can reserve mana for specified future costs. Allocation respects the unit's spending restriction and the source or spell type. Single actions prefer available colorless mana for generic costs among equally restricted units.
+- Afflict into Dreadbore succeeds from BBRCC. An explicit reservation also finds a legal payment from BBRGU. The lab accepts modeled Planeswalker and Battle faces as battlefield objects. Lowercase commander identity works for mana abilities.
+- Printed mana payment fails closed on unmodeled text. The spell lab still handles compiled additional costs through its validated cast path.
+- Verified 18,432 small allocation cases against exhaustive enumeration. The public 244-case suite passes with no regressions. With PR #45 applied locally, it has 80 true positives and 5 false positives. Tests passed (321 combined, 3 skipped).
+- Next evaluate which unmodeled clauses can safely allow a specific lab action. Reservations currently use the existing pool and do not simulate acquiring mana between payments.
+
 ## 2026-12-16 — Restricted mana lab
 
 - [Replay](engine/benchmarks/MECHANICS_LAB.md) covers 32 faces with
@@ -123,12 +131,20 @@ Every deck evaluation answers 3 distinct questions:
 - Isolated lab only. Next model mana windows, alternative payment orders
   and land searches. No changes to the blind evaluation or score.
 
-## 2026-12-16 — Alternate-face card evidence
+## 2026-12-16 — Permit isolated actions alongside inert combat keywords
 
-- The inspector shows distinct signals for split, Room, Aftermath, Adventure, prepare, flip and double-faced cards. Split-card front profiles use the mana value of the individual half. Conditional alternate signals stay out of automatic synergy links until a route is modeled.
-- The Oracle audit found alternate signals on 819 legal cards, up from 435. Four Adventure spells previously attributed to the front are now displayed on the alternate. Public multi-face true positives rose from 2 to 4, with zero regressions on the complete public suite.
-- A direct Depose and Deploy regression covers both halves. The existing public case LA-051 places the alternate-face evaluator option under expected instead of setup. This review leaves the independent case fixed in place for Antigravity to check.
-- Ruff, calibration, frontend build and offline pytest (322 passed, three skipped) passed. Profile revision hashing invalidates earlier snapshots.
+- First clause-influence slice on top of the mana planning branch. The lab records standalone combat keywords as unparsed while allowing unrelated noncombat actions. Standard basic-land mana and Equip reminders are recognized.
+- Oracle replay across 33,500 legal faces found 351 mana faces without blocking text, up from 325. Verified Forest and Birds of Paradise on the same board, including summoning sickness. Kept Swiftfoot Boots and unmodeled cost modifiers behind the guard.
+- Public validation passes with zero regressions. Offline pytest passed with 305 tests and three skips.
+- Next model which individual actions unknown local abilities can affect. Keep broad rule modifiers blocked. Multi-face support remains a separate backlog item.
+
+## 2026-12-16 — Optional activations and deferred equipment draws
+
+- Leave complete, unsupported scry and damaging mana activations available for inspection while running separate modeled abilities. Adarkar Wastes can add colorless mana and Quandrix Campus can use its mana ability. Global modifiers and other unknown effects still block execution.
+- Oracle replay across 33,500 legal faces increased mana faces without blocking text from 351 to 374. The scope change preserves the full printed spell guard.
+- Skullclamp now queues its draw when a modeled permanent action causes a death. Ashnod's Altar mana arrives immediately. An activated draw resolves below any draw trigger caused by its sacrifice cost. Exile replacement prevents the death trigger.
+- The public proof for the Altar and Skullclamp case (LD-038) now passes. All 244 public cases run with zero regressions. Offline pytest passed with 319 tests and three skips.
+- Equip still resolves atomically and permanent actions in the spell lab still require an empty stack. Future scope work can model individual restrictions and priority.
 
 ## 2026-12-16 — Card understanding benchmark v1
 

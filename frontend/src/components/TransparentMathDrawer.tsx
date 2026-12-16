@@ -70,9 +70,9 @@ export function TransparentMathDrawer({
           <div className="flex items-center gap-2.5">
             <Calculator className="h-4.5 w-4.5 text-amber-400" />
             <div>
-              <h3 className="text-base font-semibold text-white">Transparent Scoring Math</h3>
+              <h3 className="text-base font-semibold text-white">How Your Score Is Calculated</h3>
               <p className="text-xs text-slate-400">
-                Inspect formulas, weights, and exact card-level contributors
+                Exact category weights, formulas, and top card contributors behind your Power Rating
               </p>
             </div>
           </div>

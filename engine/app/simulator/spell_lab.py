@@ -6,7 +6,15 @@ from app.card_intel.mechanics import Draw, Face, Modifier
 from app.card_intel.spells import Create, Spell
 from app.card_intel.targeting import Move
 
-from .mechanics_lab import Board, activate, check_toughness, depart, enter, pay_printed_mana
+from .mechanics_lab import (
+    Board,
+    ManaPayment,
+    _pay,
+    apply_activation,
+    check_toughness,
+    depart,
+    enter,
+)
 
 Card = Spell | Face
 
@@ -27,11 +35,16 @@ class Aimed:
 
 
 @dataclass(frozen=True)
+class ActivatedDraw:
+    effect: Draw
+
+
+@dataclass(frozen=True)
 class State:
     board: Board
     hand: tuple[Card, ...]
     library: tuple[Card, ...]  # top first
-    stack: tuple[Spell | Draw | Aimed, ...] = ()  # top last
+    stack: tuple[Spell | Draw | Aimed | ActivatedDraw, ...] = ()  # top last
     graveyard: tuple[Card, ...] = ()
     exile: tuple[Face, ...] = ()
     serial: int = 0
@@ -57,17 +70,18 @@ def cast(
     discard: int | None = None,
     sorcery_window: bool = False,
     target: str | None = None,
+    reserve_for: tuple[ManaPayment, ...] = (),
 ) -> tuple[State, tuple[str, ...]]:
     """Commit a spell and its costs together, before resolving any draw or token creation."""
     if state.lost or not 0 <= index < len(state.hand):
         raise ValueError("No cast available")
     spell = state.hand[index]
-    if not isinstance(spell, Spell):
+    if not isinstance(spell, Spell) or not spell.face.mana_cost:
         raise ValueError("Unsupported spell")
     if spell.face.type_line == "Sorcery" and (state.stack or not sorcery_window):
         raise ValueError("Sorcery requires a main phase and empty stack")
     board = state.board
-    if any(p.face.unknown for p in board.objects.values()):
+    if any(p.face.blocking_text for p in board.objects.values()):
         raise ValueError("Unmodeled board text")
     pending_spell = spell
     if spell.target:
@@ -91,7 +105,14 @@ def cast(
         available = {uid: p.kinds for uid, p in board.objects.items() if p.sacrificable}
         if not set(sacrifices) <= spell.sacrifice.candidates(available, source_id=""):
             raise ValueError("Illegal sacrifice")
-    paid = pay_printed_mana(board, spell.face)
+    # compile_spell interpreted this text, including costs the Face parser does not model.
+    paid = _pay(
+        board,
+        spell.face.mana_cost,
+        {spell.face.type_line.lower()},
+        activation=False,
+        reserve_for=reserve_for,
+    )
     objects = board.objects.copy()
     events = ["pay_mana"]
     pending = []
@@ -183,6 +204,8 @@ def resolve(state: State) -> tuple[State, tuple[str, ...]]:
     result = replace(state, stack=state.stack[:-1])
     if isinstance(item, Draw):
         return _draw(result, item.count), ("resolve_trigger", "draw")
+    if isinstance(item, ActivatedDraw):
+        return _draw(result, item.effect.count), ("resolve_ability", "draw")
     uid = None
     if isinstance(item, Aimed):
         if not item.legal(state.board):
@@ -223,10 +246,11 @@ def resolve(state: State) -> tuple[State, tuple[str, ...]]:
 
 
 def use_permanent(state: State, source: str, index: int, **kwargs) -> tuple[State, tuple[str, ...]]:
-    """Bridge the lab's atomic permanent actions to zones between spell sequences."""
+    """Run an isolated permanent action with its draw abilities left on the stack."""
     if state.lost or state.stack:
         raise ValueError("Isolated activation requires an empty stack")
-    updated, events = activate(state.board, source, index, **kwargs)
-    count = updated.draws - state.board.draws
-    result = _leave(state, replace(updated, draws=state.board.draws))
-    return _draw(result, count), events
+    action = apply_activation(state.board, source, index, **kwargs)
+    result = _leave(state, action.board)
+    stack = (ActivatedDraw(action.effect),) if action.effect is not None else ()
+    events = action.events + (("activate",) if stack else ()) + ("trigger",) * len(action.triggers)
+    return replace(result, stack=stack + action.triggers), events

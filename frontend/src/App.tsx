@@ -6,6 +6,7 @@ import {
   History,
   Layers,
   LayoutDashboard,
+  List,
   Loader2,
   Network,
   RefreshCw,
@@ -18,6 +19,7 @@ import { InspectorTabs } from "./components/InspectorTabs";
 import { ScoreHeroBanner } from "./components/ScoreHeroBanner";
 import { ViewErrorBoundary } from "./components/ViewErrorBoundary";
 import { ApiRequestError, analyzeDeckCached, fetchHealth, fetchSamples } from "./lib/api";
+import type { DecklistFilterMode } from "./lib/cards";
 import type { ComparisonSideInput } from "./lib/deckCompare";
 import {
   type DeckSnapshot,
@@ -33,6 +35,8 @@ import {
   suggestNextVersionName,
   updateSnapshotMeta,
 } from "./lib/historyStorage";
+import { splitStrategies } from "./lib/intelligence";
+import { summarizeModeledInputs } from "./lib/simulation";
 import type {
   DeckAnalyzeRequest,
   DeckAnalyzeResponse,
@@ -41,9 +45,14 @@ import type {
   SampleDeckSummary,
 } from "./types/api";
 
-const AnalysisExplainabilityPanel = lazy(() =>
+const StrengthsWatchoutsCard = lazy(() =>
   import("./components/AnalysisExplainabilityPanel").then((m) => ({
-    default: m.AnalysisExplainabilityPanel,
+    default: m.StrengthsWatchoutsCard,
+  })),
+);
+const AnalysisCoverageAccordion = lazy(() =>
+  import("./components/AnalysisExplainabilityPanel").then((m) => ({
+    default: m.AnalysisCoverageAccordion,
   })),
 );
 const StrategyIntelligenceCard = lazy(() =>
@@ -71,8 +80,15 @@ const DeckComparisonView = lazy(() =>
     default: m.DeckComparisonView,
   })),
 );
-const ChartsSection = lazy(() =>
-  import("./components/ChartsSection").then((m) => ({ default: m.ChartsSection })),
+const DeckBreakdownRadarCard = lazy(() =>
+  import("./components/ChartsSection").then((m) => ({
+    default: m.DeckBreakdownRadarCard,
+  })),
+);
+const ManaCurveAndFixingSection = lazy(() =>
+  import("./components/ChartsSection").then((m) => ({
+    default: m.ManaCurveAndFixingSection,
+  })),
 );
 const DecklistExplorer = lazy(() =>
   import("./components/DecklistExplorer").then((m) => ({ default: m.DecklistExplorer })),
@@ -88,7 +104,9 @@ const CardInspectorDrawer = lazy(() =>
   })),
 );
 
-type WorkspaceTab = "overview" | "synergy" | "simulation" | "history" | "compare";
+type WorkspaceTab = "summary" | "decklist" | "mana" | "synergy" | "compare_history";
+type SynergySubTab = "combos" | "explorer" | "themes";
+type CompareSubTab = "history" | "compare";
 
 export default function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -125,7 +143,14 @@ export default function App() {
   } | null>(null);
   const [forcePasteTrigger, setForcePasteTrigger] = useState(0);
 
-  const [activeView, setActiveView] = useState<WorkspaceTab>("overview");
+  const [activeView, setActiveView] = useState<WorkspaceTab>("summary");
+  const [synergySubTab, setSynergySubTab] = useState<SynergySubTab>("combos");
+  const [compareSubTab, setCompareSubTab] = useState<CompareSubTab>("history");
+  const [importExpanded, setImportExpanded] = useState(true);
+  const [decklistFilterOverride, setDecklistFilterOverride] = useState<{
+    mode: DecklistFilterMode;
+    nonce: number;
+  } | null>(null);
   const [synergyFocusCard, setSynergyFocusCard] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedPillarKey, setSelectedPillarKey] = useState<PillarKey>("effective_speed");
@@ -168,14 +193,17 @@ export default function App() {
     setErrorBanner(null);
     setInspectedCardContext(null);
     setSynergyFocusCard(null);
-    setActiveView("overview");
+    setDecklistFilterOverride(null);
+    setActiveView("summary");
     setLastSubmittedDecklistText(req.decklist_text?.trim() ? req.decklist_text : null);
 
     try {
       const { data, fromCache, elapsedMs } = await analyzeDeckCached(req, options);
       setAnalysisData(data);
       setLastRunMeta({ req, sampleId, fromCache, elapsedMs });
+      setImportExpanded(false);
     } catch (err) {
+      setImportExpanded(true);
       if (err instanceof ApiRequestError) {
         const isMoxfieldBlock =
           err.detail?.code === "MOXFIELD_CLOUDFLARE_BLOCKED" ||
@@ -239,13 +267,15 @@ export default function App() {
     setErrorBanner(null);
     setInspectedCardContext(null);
     setSynergyFocusCard(null);
+    setDecklistFilterOverride(null);
     setSnapshotNotice(null);
     setLastRunMeta(null);
     setActiveSampleId(snapshot.response.sample_deck_id ?? null);
     setActiveSnapshotId(snapshot.id);
     setLastSubmittedDecklistText(snapshot.decklistText);
     setAnalysisData(snapshot.response);
-    setActiveView("overview");
+    setActiveView("summary");
+    setImportExpanded(false);
   }
 
   function handleRestoreToEditor(snapshot: DeckSnapshot) {
@@ -255,6 +285,8 @@ export default function App() {
       deckName: snapshot.deckName,
       commanders: snapshot.response.commanders.map((c) => c.name ?? c.input_name),
     });
+    setImportExpanded(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function handleUpdateSnapshot(
@@ -313,7 +345,8 @@ export default function App() {
         data: snapB.response,
       },
     });
-    setActiveView("compare");
+    setCompareSubTab("compare");
+    setActiveView("compare_history");
   }
 
   function handleCompareVsActive(snap: DeckSnapshot) {
@@ -332,7 +365,8 @@ export default function App() {
         data: analysisData,
       },
     });
-    setActiveView("compare");
+    setCompareSubTab("compare");
+    setActiveView("compare_history");
   }
 
   function handleInspectPillar(key?: PillarKey) {
@@ -360,7 +394,22 @@ export default function App() {
     setDrawerOpen(false);
     setInspectedCardContext(null);
     setSynergyFocusCard(cardName ?? null);
+    setSynergySubTab("explorer");
     setActiveView("synergy");
+  }
+
+  function handleOpenDetectedThemes() {
+    setDrawerOpen(false);
+    setInspectedCardContext(null);
+    setSynergySubTab("themes");
+    setActiveView("synergy");
+  }
+
+  function handleJumpToGameChangers() {
+    setDrawerOpen(false);
+    setInspectedCardContext(null);
+    setDecklistFilterOverride({ mode: "game_changers", nonce: Date.now() });
+    setActiveView("decklist");
   }
 
   const activeSnapshot = activeSnapshotId
@@ -369,6 +418,21 @@ export default function App() {
 
   const allDeckCards = useMemo(
     () => (analysisData ? [...analysisData.commanders, ...analysisData.mainboard] : []),
+    [analysisData],
+  );
+
+  const totalCardCount = useMemo(
+    () => allDeckCards.reduce((sum, card) => sum + card.quantity, 0),
+    [allDeckCards],
+  );
+
+  const commanderThemes = useMemo(
+    () => (analysisData?.intelligence ? splitStrategies(analysisData.intelligence).commanderThemes : []),
+    [analysisData],
+  );
+
+  const modeledInputs = useMemo(
+    () => (analysisData ? summarizeModeledInputs(analysisData) : null),
     [analysisData],
   );
 
@@ -393,6 +457,18 @@ export default function App() {
       )
     : "v1";
 
+  const synergyTabBadge = analysisData
+    ? analysisData.combos.total_exact_combos > 0
+      ? `${analysisData.combos.total_exact_combos} ${
+          analysisData.combos.total_exact_combos === 1 ? "combo" : "combos"
+        }`
+      : analysisData.intelligence
+        ? `${analysisData.intelligence.total_links} ${
+            analysisData.intelligence.total_links === 1 ? "link" : "links"
+          }`
+        : "0"
+    : "0";
+
   return (
     <div className="min-h-screen bg-[#080c12] text-slate-100">
       <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#080c12]/90 backdrop-blur print:hidden">
@@ -406,7 +482,7 @@ export default function App() {
                 MTGRanking
               </h1>
               <p className="truncate text-[11px] text-slate-400">
-                Context-Aware Commander (EDH) Analyzer
+                Commander (EDH) Deck Analyzer
               </p>
             </div>
           </div>
@@ -414,13 +490,16 @@ export default function App() {
           <div className="flex max-w-full flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() =>
-                setActiveView((prev) =>
-                  prev === "compare" && analysisData ? "overview" : "compare",
-                )
-              }
+              onClick={() => {
+                if (activeView === "compare_history" && compareSubTab === "compare" && analysisData) {
+                  setActiveView("summary");
+                } else {
+                  setCompareSubTab("compare");
+                  setActiveView("compare_history");
+                }
+              }}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                activeView === "compare"
+                activeView === "compare_history" && compareSubTab === "compare"
                   ? "border-sky-500/50 bg-sky-500/15 text-sky-200"
                   : "border-slate-800 bg-[#0f1520] text-slate-300 hover:border-slate-700 hover:text-white"
               }`}
@@ -431,13 +510,16 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() =>
-                setActiveView((prev) =>
-                  prev === "history" && analysisData ? "overview" : "history",
-                )
-              }
+              onClick={() => {
+                if (activeView === "compare_history" && compareSubTab === "history" && analysisData) {
+                  setActiveView("summary");
+                } else {
+                  setCompareSubTab("history");
+                  setActiveView("compare_history");
+                }
+              }}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                activeView === "history"
+                activeView === "compare_history" && compareSubTab === "history"
                   ? "border-amber-500/50 bg-amber-500/15 text-amber-200"
                   : "border-slate-800 bg-[#0f1520] text-slate-300 hover:border-slate-700 hover:text-white"
               }`}
@@ -483,6 +565,11 @@ export default function App() {
             onClearError={() => setErrorBanner(null)}
             forcePasteTrigger={forcePasteTrigger}
             restoredDraft={restoredDraft}
+            collapsed={Boolean(analysisData) && !importExpanded && !errorBanner}
+            hasActiveDeck={Boolean(analysisData)}
+            activeDeckTitle={analysisData ? deriveDefaultDeckName(analysisData) : null}
+            onExpand={() => setImportExpanded(true)}
+            onCollapse={() => setImportExpanded(false)}
             onAnalyzeText={({ decklistText, deckName, commanderOverrides }) =>
               runAnalysis({
                 decklist_text: decklistText,
@@ -505,60 +592,66 @@ export default function App() {
           <div className="flex items-center justify-center gap-3 rounded-xl border border-slate-800 bg-[#0f1520] p-10 text-sm text-slate-300">
             <Loader2 className="h-5 w-5 animate-spin text-amber-400" />
             <span>
-              Resolving Scryfall cards, evaluating Commander Lenses, checking combos &amp;
-              hypergeometric fixing...
+              Loading cards, checking combos, evaluating commander strategy &amp; simulating solo
+              opening hands...
             </span>
           </div>
         )}
 
-        {!isAnalyzing && !analysisData && activeView === "history" && (
-          <ViewErrorBoundary viewName="Deck History">
-            <Suspense
-              fallback={
-                <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                  Loading deck history...
-                </div>
-              }
-            >
-              <DeckHistoryView
-                snapshots={snapshots}
-                currentEngineVersion={health?.version ?? null}
-                activeSnapshotId={activeSnapshotId}
-                storageError={storageError}
-                onLoadSnapshot={handleLoadSnapshot}
-                onRestoreToEditor={handleRestoreToEditor}
-                onUpdateSnapshot={handleUpdateSnapshot}
-                onDeleteSnapshot={handleDeleteSnapshot}
-                onClearAll={handleClearAllSnapshots}
-                onImportJson={handleImportSnapshotsJson}
-                onCompareSnapshots={handleCompareSnapshots}
-              />
-            </Suspense>
-          </ViewErrorBoundary>
-        )}
+        {!isAnalyzing &&
+          !analysisData &&
+          activeView === "compare_history" &&
+          compareSubTab === "history" && (
+            <ViewErrorBoundary viewName="Deck History">
+              <Suspense
+                fallback={
+                  <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                    Loading deck history...
+                  </div>
+                }
+              >
+                <DeckHistoryView
+                  snapshots={snapshots}
+                  currentEngineVersion={health?.version ?? null}
+                  activeSnapshotId={activeSnapshotId}
+                  storageError={storageError}
+                  onLoadSnapshot={handleLoadSnapshot}
+                  onRestoreToEditor={handleRestoreToEditor}
+                  onUpdateSnapshot={handleUpdateSnapshot}
+                  onDeleteSnapshot={handleDeleteSnapshot}
+                  onClearAll={handleClearAllSnapshots}
+                  onImportJson={handleImportSnapshotsJson}
+                  onCompareSnapshots={handleCompareSnapshots}
+                />
+              </Suspense>
+            </ViewErrorBoundary>
+          )}
 
-        {!isAnalyzing && !analysisData && activeView === "compare" && (
-          <ViewErrorBoundary viewName="Deck Comparison">
-            <Suspense
-              fallback={
-                <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                  Loading deck comparison...
-                </div>
-              }
-            >
-              <DeckComparisonView
-                activeDeck={null}
-                activeDeckLabel={null}
-                currentEngineVersion={health?.version ?? null}
-                snapshots={snapshots}
-                samples={samples}
-                initialSideA={comparisonSeed?.sideA}
-                initialSideB={comparisonSeed?.sideB}
-                onInspectCardFromDeck={handleInspectCardFromDeck}
-              />
-            </Suspense>
-          </ViewErrorBoundary>
-        )}
+        {!isAnalyzing &&
+          !analysisData &&
+          activeView === "compare_history" &&
+          compareSubTab === "compare" && (
+            <ViewErrorBoundary viewName="Deck Comparison">
+              <Suspense
+                fallback={
+                  <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                    Loading deck comparison...
+                  </div>
+                }
+              >
+                <DeckComparisonView
+                  activeDeck={null}
+                  activeDeckLabel={null}
+                  currentEngineVersion={health?.version ?? null}
+                  snapshots={snapshots}
+                  samples={samples}
+                  initialSideA={comparisonSeed?.sideA}
+                  initialSideB={comparisonSeed?.sideB}
+                  onInspectCardFromDeck={handleInspectCardFromDeck}
+                />
+              </Suspense>
+            </ViewErrorBoundary>
+          )}
 
         {!isAnalyzing && analysisData && (
           <div className="space-y-6">
@@ -588,7 +681,10 @@ export default function App() {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setActiveView("history")}
+                    onClick={() => {
+                      setCompareSubTab("history");
+                      setActiveView("compare_history");
+                    }}
                     className="rounded border border-sky-400/40 bg-[#0b1019] px-2.5 py-1 font-medium text-sky-200 hover:border-sky-300"
                   >
                     All Snapshots
@@ -620,12 +716,13 @@ export default function App() {
               engineVersion={analysisData.engine_version ?? health?.version ?? null}
               onInspectPillar={handleInspectPillar}
               onInspectCard={handleInspectCard}
+              onJumpToGameChangers={handleJumpToGameChangers}
               onSaveSnapshot={handleSaveCurrentSnapshot}
               suggestedVersionName={suggestedVersionName}
               snapshotNotice={snapshotNotice}
             />
 
-            {/* Workspace Tab Switcher */}
+            {/* 5-Tab Workspace Navigation */}
             <nav
               role="tablist"
               aria-label="Deck analysis views"
@@ -634,16 +731,54 @@ export default function App() {
               <button
                 type="button"
                 role="tab"
-                aria-selected={activeView === "overview"}
-                onClick={() => setActiveView("overview")}
+                aria-selected={activeView === "summary"}
+                onClick={() => setActiveView("summary")}
                 className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-medium transition ${
-                  activeView === "overview"
+                  activeView === "summary"
                     ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/35"
                     : "text-slate-400 hover:text-slate-200"
                 }`}
               >
                 <LayoutDashboard className="h-3.5 w-3.5" />
-                Overview &amp; Pillars
+                Summary
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === "decklist"}
+                onClick={() => setActiveView("decklist")}
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-medium transition ${
+                  activeView === "decklist"
+                    ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/35"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                <List className="h-3.5 w-3.5" />
+                Decklist
+                <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                  {totalCardCount}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === "mana"}
+                onClick={() => setActiveView("mana")}
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-medium transition ${
+                  activeView === "mana"
+                    ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/35"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                <Gauge className="h-3.5 w-3.5" />
+                Mana &amp; Goldfish
+                <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                  {analysisData.simulation
+                    ? `${analysisData.simulation.iterations.toLocaleString()} hands`
+                    : "Static"}
+                </span>
               </button>
 
               <button
@@ -658,68 +793,28 @@ export default function App() {
                 }`}
               >
                 <Network className="h-3.5 w-3.5" />
-                Synergy Explorer
+                Combos &amp; Synergy
                 <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
-                  {analysisData.intelligence
-                    ? analysisData.intelligence.total_links >
-                      analysisData.intelligence.links.length
-                      ? `${analysisData.intelligence.links.length}/${analysisData.intelligence.total_links}`
-                      : analysisData.intelligence.links.length
-                    : "N/A"}
+                  {synergyTabBadge}
                 </span>
               </button>
 
               <button
                 type="button"
                 role="tab"
-                aria-selected={activeView === "simulation"}
-                onClick={() => setActiveView("simulation")}
+                aria-selected={activeView === "compare_history"}
+                onClick={() => setActiveView("compare_history")}
                 className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-medium transition ${
-                  activeView === "simulation"
-                    ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/35"
-                    : "text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                <Gauge className="h-3.5 w-3.5" />
-                Simulation Explorer
-                <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
-                  {analysisData.simulation
-                    ? `${analysisData.simulation.iterations.toLocaleString()} runs`
-                    : "Static"}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === "history"}
-                onClick={() => setActiveView("history")}
-                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-medium transition ${
-                  activeView === "history"
-                    ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/35"
-                    : "text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                <History className="h-3.5 w-3.5" />
-                History
-                <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
-                  {snapshots.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === "compare"}
-                onClick={() => setActiveView("compare")}
-                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-medium transition ${
-                  activeView === "compare"
+                  activeView === "compare_history"
                     ? "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/35"
                     : "text-slate-400 hover:text-slate-200"
                 }`}
               >
                 <GitCompare className="h-3.5 w-3.5" />
-                Compare Decks
+                Compare &amp; History
+                <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                  {snapshots.length}
+                </span>
               </button>
 
               {lastRunMeta && (
@@ -749,158 +844,65 @@ export default function App() {
               )}
             </nav>
 
-            {activeView === "synergy" ? (
-              <ViewErrorBoundary viewName="Synergy Explorer">
-                <Suspense
-                  fallback={
-                    <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                      Loading interactive synergy explorer...
-                    </div>
-                  }
-                >
-                  <SynergyExplorer
-                    data={analysisData}
-                    initialFocusCard={synergyFocusCard}
-                    isHistoricalSnapshot={Boolean(activeSnapshot)}
-                    onInspectCard={handleInspectCard}
-                  />
-                </Suspense>
-              </ViewErrorBoundary>
-            ) : activeView === "simulation" ? (
-              <ViewErrorBoundary viewName="Simulation Explorer">
-                <Suspense
-                  fallback={
-                    <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                      Loading simulation explorer...
-                    </div>
-                  }
-                >
-                  <SimulationExplorer
-                    data={analysisData}
-                    onInspectCard={handleInspectCard}
-                    onInspectPillar={handleInspectPillar}
-                  />
-                </Suspense>
-              </ViewErrorBoundary>
-            ) : activeView === "history" ? (
-              <ViewErrorBoundary viewName="Deck History">
-                <Suspense
-                  fallback={
-                    <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                      Loading deck history...
-                    </div>
-                  }
-                >
-                  <DeckHistoryView
-                    snapshots={snapshots}
-                    currentEngineVersion={analysisData.engine_version ?? health?.version ?? null}
-                    currentFormulaVersion={analysisData.formula_version ?? null}
-                    activeSnapshotId={activeSnapshotId}
-                    storageError={storageError}
-                    onLoadSnapshot={handleLoadSnapshot}
-                    onRestoreToEditor={handleRestoreToEditor}
-                    onUpdateSnapshot={handleUpdateSnapshot}
-                    onDeleteSnapshot={handleDeleteSnapshot}
-                    onClearAll={handleClearAllSnapshots}
-                    onImportJson={handleImportSnapshotsJson}
-                    onCompareSnapshots={handleCompareSnapshots}
-                    onCompareVsActive={handleCompareVsActive}
-                  />
-                </Suspense>
-              </ViewErrorBoundary>
-            ) : activeView === "compare" ? (
-              <ViewErrorBoundary viewName="Deck Comparison">
-                <Suspense
-                  fallback={
-                    <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                      Loading deck comparison...
-                    </div>
-                  }
-                >
-                  <DeckComparisonView
-                    activeDeck={analysisData}
-                    activeDeckLabel={deriveDefaultDeckName(analysisData)}
-                    currentEngineVersion={analysisData.engine_version ?? health?.version ?? null}
-                    snapshots={snapshots}
-                    samples={samples}
-                    initialSideA={comparisonSeed?.sideA}
-                    initialSideB={comparisonSeed?.sideB}
-                    onInspectCardFromDeck={handleInspectCardFromDeck}
-                  />
-                </Suspense>
-              </ViewErrorBoundary>
-            ) : (
-              <ViewErrorBoundary viewName="Deck Overview">
-              <>
-                <Suspense
-                  fallback={
-                    <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                      Loading diagnosis and coverage summary...
-                    </div>
-                  }
-                >
-                  <AnalysisExplainabilityPanel
-                    data={analysisData}
-                    engineVersion={analysisData.engine_version ?? health?.version ?? null}
-                    onInspectPillar={(key) => handleInspectPillar(key)}
-                    onInspectCard={handleInspectCard}
-                  />
-                </Suspense>
+            {activeView === "summary" ? (
+              <ViewErrorBoundary viewName="Deck Summary">
+                <div className="space-y-6">
+                  <div className="grid gap-6 lg:grid-cols-2">
+                    <Suspense
+                      fallback={
+                        <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                          Loading deck breakdown radar...
+                        </div>
+                      }
+                    >
+                      <DeckBreakdownRadarCard
+                        pillars={analysisData.analysis.pillars}
+                        onSelectPillar={(key) => handleInspectPillar(key)}
+                      />
+                    </Suspense>
 
-                <CommanderLensCard
-                  lenses={analysisData.analysis.active_lenses}
-                  rawAvgCmc={analysisData.analysis.raw_avg_cmc}
-                  effectiveAvgCmc={analysisData.analysis.effective_avg_cmc}
-                />
+                    <Suspense
+                      fallback={
+                        <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                          Loading strengths and watch-outs...
+                        </div>
+                      }
+                    >
+                      <StrengthsWatchoutsCard
+                        data={analysisData}
+                        onInspectPillar={(key) => handleInspectPillar(key)}
+                        onInspectCard={handleInspectCard}
+                      />
+                    </Suspense>
+                  </div>
 
-                {analysisData.intelligence && (
+                  <CommanderLensCard
+                    lenses={analysisData.analysis.active_lenses}
+                    rawAvgCmc={analysisData.analysis.raw_avg_cmc}
+                    effectiveAvgCmc={analysisData.analysis.effective_avg_cmc}
+                    commanderThemes={commanderThemes}
+                    onOpenSynergyExplorer={() => handleExploreSynergyCard()}
+                    onOpenDetectedThemes={
+                      analysisData.intelligence ? handleOpenDetectedThemes : undefined
+                    }
+                  />
+
                   <Suspense
                     fallback={
                       <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                        Loading strategy intelligence...
+                        Loading analysis coverage...
                       </div>
                     }
                   >
-                    <StrategyIntelligenceCard
-                      intelligence={analysisData.intelligence}
-                      onInspectCard={handleInspectCard}
-                      onOpenSynergyExplorer={handleExploreSynergyCard}
+                    <AnalysisCoverageAccordion
+                      data={analysisData}
+                      engineVersion={analysisData.engine_version ?? health?.version ?? null}
                     />
                   </Suspense>
-                )}
-
-                <Suspense
-                  fallback={
-                    <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
-                      Loading interactive charts...
-                    </div>
-                  }
-                >
-                  <ChartsSection
-                    pillars={analysisData.analysis.pillars}
-                    manaCurve={analysisData.analysis.mana_curve}
-                    colorFixing={analysisData.analysis.color_fixing}
-                    untappedLandRatio={analysisData.analysis.untapped_land_ratio}
-                    totalLands={analysisData.analysis.total_lands}
-                    simulation={analysisData.simulation}
-                    simulationWarning={analysisData.simulation_warning}
-                    onSelectPillar={(key) => handleInspectPillar(key)}
-                    onOpenSimulationExplorer={() => setActiveView("simulation")}
-                  />
-                </Suspense>
-
-                <InspectorTabs
-                  combos={analysisData.combos}
-                  comboWarning={analysisData.combo_warning}
-                  allCards={allDeckCards}
-                  lensEvaluation={analysisData.lens_evaluation}
-                  antiSynergies={analysisData.analysis.anti_synergies}
-                  topSynergyCards={analysisData.analysis.top_synergy_cards}
-                  improvements={analysisData.analysis.improvements}
-                  officialBracket={analysisData.analysis.official_bracket}
-                  onInspectCard={handleInspectCard}
-                />
-
+                </div>
+              </ViewErrorBoundary>
+            ) : activeView === "decklist" ? (
+              <ViewErrorBoundary viewName="Decklist">
                 <Suspense
                   fallback={
                     <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
@@ -917,48 +919,261 @@ export default function App() {
                       (gc) => gc.name,
                     )}
                     skippedCardNames={analysisData.intelligence?.skipped ?? []}
+                    initialFilterOverride={decklistFilterOverride}
                     onInspectCard={handleInspectCard}
                   />
                 </Suspense>
-              </>
+              </ViewErrorBoundary>
+            ) : activeView === "mana" ? (
+              <ViewErrorBoundary viewName="Mana & Goldfish">
+                <div className="space-y-6">
+                  <Suspense
+                    fallback={
+                      <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                        Loading mana curve and color fixing...
+                      </div>
+                    }
+                  >
+                    <ManaCurveAndFixingSection
+                      manaCurve={analysisData.analysis.mana_curve}
+                      colorFixing={analysisData.analysis.color_fixing}
+                      untappedLandRatio={analysisData.analysis.untapped_land_ratio}
+                      totalLands={analysisData.analysis.total_lands}
+                      rampCount={modeledInputs?.rampCount ?? 0}
+                      fastManaCount={modeledInputs?.fastManaCount ?? 0}
+                      drawCount={modeledInputs?.drawCount ?? 0}
+                      rawAvgCmc={modeledInputs?.rawAvgCmc ?? analysisData.analysis.raw_avg_cmc}
+                      effectiveAvgCmc={
+                        modeledInputs?.effectiveAvgCmc ?? analysisData.analysis.effective_avg_cmc
+                      }
+                      onSelectPillar={(key) => handleInspectPillar(key)}
+                    />
+                  </Suspense>
+
+                  <Suspense
+                    fallback={
+                      <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                        Loading Goldfish simulator...
+                      </div>
+                    }
+                  >
+                    <SimulationExplorer
+                      data={analysisData}
+                      onInspectCard={handleInspectCard}
+                      onInspectPillar={handleInspectPillar}
+                    />
+                  </Suspense>
+                </div>
+              </ViewErrorBoundary>
+            ) : activeView === "synergy" ? (
+              <ViewErrorBoundary viewName="Combos & Synergy">
+                <div className="space-y-4">
+                  <div
+                    role="tablist"
+                    aria-label="Combos and synergy views"
+                    className="inline-flex flex-wrap gap-1.5 rounded-lg border border-slate-800 bg-[#0b1019] p-1 print:hidden"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={synergySubTab === "combos"}
+                      onClick={() => setSynergySubTab("combos")}
+                      className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                        synergySubTab === "combos"
+                          ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/35"
+                          : "text-slate-400 hover:text-slate-200"
+                      }`}
+                    >
+                      Combos, Cuts &amp; Ideas
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={synergySubTab === "explorer"}
+                      onClick={() => setSynergySubTab("explorer")}
+                      className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                        synergySubTab === "explorer"
+                          ? "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/35"
+                          : "text-slate-400 hover:text-slate-200"
+                      }`}
+                    >
+                      Synergy Explorer
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={synergySubTab === "themes"}
+                      onClick={() => setSynergySubTab("themes")}
+                      className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                        synergySubTab === "themes"
+                          ? "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/35"
+                          : "text-slate-400 hover:text-slate-200"
+                      }`}
+                    >
+                      Detected Themes
+                    </button>
+                  </div>
+
+                  {synergySubTab === "combos" ? (
+                    <InspectorTabs
+                      combos={analysisData.combos}
+                      comboWarning={analysisData.combo_warning}
+                      allCards={allDeckCards}
+                      lensEvaluation={analysisData.lens_evaluation}
+                      antiSynergies={analysisData.analysis.anti_synergies}
+                      topSynergyCards={analysisData.analysis.top_synergy_cards}
+                      improvements={analysisData.analysis.improvements}
+                      officialBracket={analysisData.analysis.official_bracket}
+                      onInspectCard={handleInspectCard}
+                    />
+                  ) : synergySubTab === "explorer" ? (
+                    <Suspense
+                      fallback={
+                        <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                          Loading interactive synergy explorer...
+                        </div>
+                      }
+                    >
+                      <SynergyExplorer
+                        data={analysisData}
+                        initialFocusCard={synergyFocusCard}
+                        isHistoricalSnapshot={Boolean(activeSnapshot)}
+                        onInspectCard={handleInspectCard}
+                      />
+                    </Suspense>
+                  ) : analysisData.intelligence ? (
+                    <Suspense
+                      fallback={
+                        <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                          Loading detected deck themes...
+                        </div>
+                      }
+                    >
+                      <StrategyIntelligenceCard
+                        intelligence={analysisData.intelligence}
+                        onInspectCard={handleInspectCard}
+                        onOpenSynergyExplorer={handleExploreSynergyCard}
+                      />
+                    </Suspense>
+                  ) : (
+                    <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                      No card interaction themes were detected for this deck snapshot.
+                    </div>
+                  )}
+                </div>
+              </ViewErrorBoundary>
+            ) : (
+              <ViewErrorBoundary viewName="Compare & History">
+                <div className="space-y-4">
+                  <div
+                    role="tablist"
+                    aria-label="Compare and history views"
+                    className="inline-flex flex-wrap gap-1.5 rounded-lg border border-slate-800 bg-[#0b1019] p-1 print:hidden"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={compareSubTab === "history"}
+                      onClick={() => setCompareSubTab("history")}
+                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                        compareSubTab === "history"
+                          ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/35"
+                          : "text-slate-400 hover:text-slate-200"
+                      }`}
+                    >
+                      Saved History ({snapshots.length})
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={compareSubTab === "compare"}
+                      onClick={() => setCompareSubTab("compare")}
+                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                        compareSubTab === "compare"
+                          ? "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/35"
+                          : "text-slate-400 hover:text-slate-200"
+                      }`}
+                    >
+                      Compare Decks
+                    </button>
+                  </div>
+
+                  {compareSubTab === "history" ? (
+                    <Suspense
+                      fallback={
+                        <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                          Loading deck history...
+                        </div>
+                      }
+                    >
+                      <DeckHistoryView
+                        snapshots={snapshots}
+                        currentEngineVersion={analysisData.engine_version ?? health?.version ?? null}
+                        currentFormulaVersion={analysisData.formula_version ?? null}
+                        activeSnapshotId={activeSnapshotId}
+                        storageError={storageError}
+                        onLoadSnapshot={handleLoadSnapshot}
+                        onRestoreToEditor={handleRestoreToEditor}
+                        onUpdateSnapshot={handleUpdateSnapshot}
+                        onDeleteSnapshot={handleDeleteSnapshot}
+                        onClearAll={handleClearAllSnapshots}
+                        onImportJson={handleImportSnapshotsJson}
+                        onCompareSnapshots={handleCompareSnapshots}
+                        onCompareVsActive={handleCompareVsActive}
+                      />
+                    </Suspense>
+                  ) : (
+                    <Suspense
+                      fallback={
+                        <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-6 text-xs text-slate-400">
+                          Loading deck comparison...
+                        </div>
+                      }
+                    >
+                      <DeckComparisonView
+                        activeDeck={analysisData}
+                        activeDeckLabel={deriveDefaultDeckName(analysisData)}
+                        currentEngineVersion={analysisData.engine_version ?? health?.version ?? null}
+                        snapshots={snapshots}
+                        samples={samples}
+                        initialSideA={comparisonSeed?.sideA}
+                        initialSideB={comparisonSeed?.sideB}
+                        onInspectCardFromDeck={handleInspectCardFromDeck}
+                      />
+                    </Suspense>
+                  )}
+                </div>
               </ViewErrorBoundary>
             )}
           </div>
         )}
 
-        {!isAnalyzing &&
-          !analysisData &&
-          activeView !== "history" &&
-          activeView !== "compare" && (
+        {!isAnalyzing && !analysisData && activeView !== "compare_history" && (
           <section className="grid gap-4 md:grid-cols-3">
             <div className="rounded-xl border border-slate-800/80 bg-[#0f1520]/70 p-5">
-              <p className="font-mono text-xs text-amber-400">01 / TABLE POWER</p>
-              <h3 className="mt-1.5 text-sm font-semibold text-white">
-                How strong is my deck?
-              </h3>
+              <p className="font-mono text-xs text-amber-400">01 / POWER &amp; BRACKET</p>
+              <h3 className="mt-1.5 text-sm font-semibold text-white">How strong is my deck?</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                Scores 0.0–10.0 across card quality, synergy, combo lethality, velocity, and
-                disruption against December 2026 WotC Commander Brackets (1–5).
+                Scores your deck from 0.0 to 10.0 across 6 areas and checks Official Commander
+                Brackets (1–5) alongside real table power.
               </p>
             </div>
             <div className="rounded-xl border border-slate-800/80 bg-[#0f1520]/70 p-5">
-              <p className="font-mono text-xs text-sky-400">02 / DECKBUILDING</p>
+              <p className="font-mono text-xs text-sky-400">02 / STRATEGY &amp; CURVE</p>
               <h3 className="mt-1.5 text-sm font-semibold text-white">
                 How well is my deck built?
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                Applies Commander Lenses like POLYMORPH_CHEAT_LENS so high-CMC payoffs score by
-                Effective eCMC instead of false mana-curve penalties.
+                Adjusts for your commander&apos;s gameplan—like Polymorph or cheat-into-play
+                decks—so big payoffs are judged by Effective eCMC instead of printed cost.
               </p>
             </div>
             <div className="rounded-xl border border-slate-800/80 bg-[#0f1520]/70 p-5">
-              <p className="font-mono text-xs text-emerald-400">03 / IMPROVEMENTS</p>
-              <h3 className="mt-1.5 text-sm font-semibold text-white">
-                How can my deck improve?
-              </h3>
+              <p className="font-mono text-xs text-emerald-400">03 / MANA &amp; UPGRADES</p>
+              <h3 className="mt-1.5 text-sm font-semibold text-white">How can my deck improve?</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                Surfaces concrete anti-synergy cuts, hypergeometric color pip shortages, missing
-                interaction, and bracket-compliance swaps.
+                Highlights weak fits to cut, color-fixing gaps, missing interaction, and combos—plus
+                1,000 solo Goldfish test hands.
               </p>
             </div>
           </section>

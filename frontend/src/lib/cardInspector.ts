@@ -7,6 +7,7 @@ import type {
   GameChangerMatch,
   ImprovementSuggestion,
   IntelligenceActivationSpeed,
+  IntelligenceProfile,
   IntelligenceSignal,
   ResolvedDeckCard,
 } from "../types/api";
@@ -17,11 +18,17 @@ export interface CardComboMatch {
   entry: ComboEntry;
 }
 
+export type IntelligenceSacrificeChoice = NonNullable<
+  IntelligenceProfile["sacrifice_choices"]
+>[number];
+
 export interface CardV3Attributes {
   colorsProduced: string[];
   activationSpeed: IntelligenceActivationSpeed | null;
   summoningSickRelevant: boolean | null;
   backFaceSignals: IntelligenceSignal[];
+  sacrificeChoices: IntelligenceSacrificeChoice[];
+  unparsedSacrifices: string[];
   conditions: string[];
 }
 
@@ -158,12 +165,16 @@ export function buildCardInspectorData(
       ? profile.summoning_sick_relevant
       : null;
   const backFaceSignals = profile?.back_face_signals ?? [];
+  const sacrificeChoices = profile?.sacrifice_choices ?? [];
+  const unparsedSacrifices = profile?.unparsed_sacrifices ?? [];
   const conditions = profile?.conditions ?? [];
   const hasV3Attributes =
     colorsProduced.length > 0 ||
     activationSpeed !== null ||
     summoningSickRelevant !== null ||
     backFaceSignals.length > 0 ||
+    sacrificeChoices.length > 0 ||
+    unparsedSacrifices.length > 0 ||
     conditions.length > 0;
 
   return {
@@ -183,6 +194,8 @@ export function buildCardInspectorData(
           activationSpeed,
           summoningSickRelevant,
           backFaceSignals,
+          sacrificeChoices,
+          unparsedSacrifices,
           conditions,
         }
       : null,

@@ -65,10 +65,13 @@ export function CardInspectorDrawer({
   const antiSynergyReason =
     breakdown?.anti_synergy_reason ?? lensAdjustment?.anti_synergy_reason ?? null;
 
+  const unparsedSacrifices = info.v3Attributes?.unparsedSacrifices ?? [];
+
   const hasLimitationsOrWarnings = Boolean(
     antiSynergyReason ||
       info.bracketTriggers.length > 0 ||
       info.relatedImprovements.length > 0 ||
+      unparsedSacrifices.length > 0 ||
       intelligenceSummary.isSkipped ||
       (card && !card.resolved),
   );
@@ -310,6 +313,19 @@ export function CardInspectorDrawer({
                     className="rounded border border-amber-500/30 bg-[#0b1019] px-3 py-2 text-slate-200"
                   >
                     <strong className="text-amber-300">{imp.title}:</strong> {imp.description}
+                  </li>
+                ))}
+                {unparsedSacrifices.map((clause, idx) => (
+                  <li
+                    key={`unparsed-sac-${idx}`}
+                    className="rounded border border-sky-500/30 bg-[#0b1019] px-3 py-2 text-sky-100"
+                  >
+                    <strong>Parser Abstention (Unparsed Sacrifice Clause):</strong>{" "}
+                    <span className="font-mono text-[11px] text-sky-200">{clause}</span>
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      The mechanical parser intentionally abstained rather than guessing actor or
+                      payment structure for this clause.
+                    </p>
                   </li>
                 ))}
                 {(intelligenceSummary.isSkipped || (card && !card.resolved)) && (
@@ -662,10 +678,82 @@ export function CardInspectorDrawer({
                 </div>
               )}
 
+              {info.v3Attributes.sacrificeChoices.length > 0 && (
+                <div>
+                  <p className="mb-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    Parsed Sacrifice Costs &amp; Choices ({info.v3Attributes.sacrificeChoices.length})
+                  </p>
+                  <div className="space-y-1.5">
+                    {info.v3Attributes.sacrificeChoices.map((sac, idx) => (
+                      <div
+                        key={`sac-${idx}-${sac.actor}-${sac.timing}`}
+                        className="rounded border border-slate-800 bg-[#0b1019] p-2.5"
+                      >
+                        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                          <span
+                            className={`rounded border px-1.5 py-0.5 ${
+                              sac.actor === "controller"
+                                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                                : "border-amber-500/40 bg-amber-500/10 text-amber-200"
+                            }`}
+                          >
+                            actor: {sac.actor.replace(/_/g, " ")}
+                          </span>
+                          <span className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-slate-300">
+                            timing: {sac.timing}
+                          </span>
+                          <span className="rounded border border-sky-500/35 bg-sky-500/10 px-1.5 py-0.5 text-sky-300">
+                            kinds: {sac.kinds.join(" / ")}
+                          </span>
+                          {sac.optional && (
+                            <span className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-slate-300">
+                              optional
+                            </span>
+                          )}
+                          {sac.another && (
+                            <span className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-slate-300">
+                              another permanent
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1.5 text-[11px] text-slate-300">{sac.evidence}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {info.v3Attributes.unparsedSacrifices.length > 0 && (
+                <div>
+                  <p className="mb-1 font-mono text-[10px] uppercase tracking-wider text-sky-300">
+                    Parser Abstentions: Unparsed Sacrifice Clauses (
+                    {info.v3Attributes.unparsedSacrifices.length})
+                  </p>
+                  <div className="space-y-1.5">
+                    {info.v3Attributes.unparsedSacrifices.map((clause, idx) => (
+                      <div
+                        key={`v3-unparsed-sac-${idx}`}
+                        className="rounded border border-sky-500/30 bg-[#0b1019] p-2.5 text-[11px] text-sky-100"
+                      >
+                        <p className="font-mono text-sky-200">{clause}</p>
+                        <p className="mt-1 text-slate-400">
+                          Left unparsed intentionally — mixed/non-standard sacrifice phrasing is not
+                          assumed to match simple permanent-sacrifice patterns.
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {info.v3Attributes.backFaceSignals.length > 0 && (
                 <div>
                   <p className="mb-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
                     Back-Face Mechanical Signals ({info.v3Attributes.backFaceSignals.length})
+                  </p>
+                  <p className="mb-1.5 text-[11px] text-slate-400">
+                    Back-face signals are parsed separately and do not confirm a synergy or combo
+                    with the front face.
                   </p>
                   <div className="space-y-1.5">
                     {info.v3Attributes.backFaceSignals.map((sig, idx) => (
@@ -686,6 +774,19 @@ export function CardInspectorDrawer({
                   </div>
                 </div>
               )}
+            </div>
+          )}
+
+          {!info.v3Attributes && intelligenceSummary.profile && (
+            <div className="rounded-xl border border-slate-800 bg-[#0f1520] p-4">
+              <h4 className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                Card Intelligence V3+ Attributes
+              </h4>
+              <p className="mt-1.5 text-[11px] text-slate-400">
+                No extended V3 mana colors, activation timing, summoning-sickness flags,
+                conditions, sacrifice structures, or back-face signals were detected from printed
+                Oracle rules. Missing attributes reflect parser scope only, not a weakness verdict.
+              </p>
             </div>
           )}
 

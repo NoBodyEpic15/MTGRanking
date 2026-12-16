@@ -761,6 +761,7 @@ export default function App() {
                   <SynergyExplorer
                     data={analysisData}
                     initialFocusCard={synergyFocusCard}
+                    isHistoricalSnapshot={Boolean(activeSnapshot)}
                     onInspectCard={handleInspectCard}
                   />
                 </Suspense>

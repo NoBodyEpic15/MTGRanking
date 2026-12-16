@@ -3,6 +3,8 @@ import type {
   DeckAnalyzeResponse,
   HealthResponse,
   ImportErrorDetail,
+  IntelligenceLinkQueryRequest,
+  IntelligenceLinkQueryResponse,
   SampleDeckListResponse,
 } from "../types/api";
 import { getCachedAnalysis, setCachedAnalysis } from "./analysisCache";
@@ -127,4 +129,25 @@ export async function analyzeDeckCached(
     fromCache: false,
     elapsedMs: Math.max(1, Math.round(now() - t0)),
   };
+}
+
+export async function queryIntelligenceLinks(
+  payload: IntelligenceLinkQueryRequest,
+  signal?: AbortSignal,
+): Promise<IntelligenceLinkQueryResponse> {
+  const res = await fetch(getApiUrl("/api/v1/intelligence/links"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal,
+  });
+  if (!res.ok) {
+    const detail = await parseErrorDetail(res);
+    throw new ApiRequestError(
+      res.status,
+      detail?.message ?? `Failed to query mechanical links (HTTP ${res.status})`,
+      detail,
+    );
+  }
+  return (await res.json()) as IntelligenceLinkQueryResponse;
 }

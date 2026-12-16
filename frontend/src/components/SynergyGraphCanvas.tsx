@@ -599,7 +599,7 @@ export function SynergyGraphCanvas({
                       key={`ov-node-${node.name}`}
                       role="button"
                       tabIndex={0}
-                      aria-label={`Focus on ${node.name} (${node.summary?.totalPreviewLinks ?? 0} links)`}
+                      aria-label={`Focus on ${node.name} (${node.summary?.totalPreviewLinks ?? 0} preview links)`}
                       onClick={() => onSelectCard(node.name)}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {

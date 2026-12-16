@@ -1,9 +1,9 @@
 # MTGRanking — Project Plan & Live Progress
 
-## 2026-12-16 — Independent Mechanics Test Library (`feat/independent-mechanics-validation-suite`)
+## 2026-12-16 — Independent Review of PR #33/#35/#36 & Next-Action Backlog (`docs/validation-mechanics-engine-review`)
 
-- Built a standalone, zero-network, Scryfall-verified 5-level (`A–E`), 15-category mechanics validation framework under [`engine/benchmarks/validation/`](engine/benchmarks/validation/) (`schema.py`, `evaluator.py`, `metrics.py`, `runner.py`, `baseline.json`, `README.md`) plus [`test_mechanics_validation.py`](engine/tests/test_mechanics_validation.py) with `204` curated public development cases (`55 A`, `36 B`, `35 C`, `30 D`, `48 E`; `>= 10` per category across all 15 categories).
-- Baseline measurements on `38caacd`: `TP=57`, `FP=24`, `TN=48`, `FN=32`, `ABSTAIN=22 (+19/-3)`, `UNSUPPORTED=21` (`Precision=70.4%`, `Strict Recall=52.8%`, `Attempted Coverage=78.9%`, `Attempted Accuracy=65.2%`). Monotonic baseline gating enforces zero regressions on passing cases and zero new false positives without failing CI on unimplemented mechanics; a separate 45-case private holdout set remains uncommitted outside Git (`SHA-256: 36ba3ef5...`).
+- Executed reproducible real-Oracle probes against `main` (`e3ea727`, covering PRs #33, #35, and #36) across all 15 requested investigation areas and verified prior [`PR30_PR31_REVIEW.md`](docs/validation/PR30_PR31_REVIEW.md) fixes: confirmed PR #35 resolved the greedy sacrifice fallback, `candidates()` casing bug, and *Grave Pact* (`each_other`), while flagging active `P0` bugs (`signals.py:347` projecting `target_player`/`each_player`/`any_player` sacrifices into controller `provides`, *Consecrated Sphinx* dropped by `OTHER`, `instead` replacement doublers like *Alhammarret's Archive* emitting `draw: provides`, `\blifelink\b` keyword-mention false positives, *Shark Typhoon* self-cycling, multi-step greedy mana failures in `_pay()`, lowercase `board.identity`, and `pay_printed_mana` bypassing `unknown` guards) plus sample-deck errors (*Necropotence* downside inverted into `cedh_blue_farm`'s only 3 links).
+- Published [`MECHANICS_ENGINE_REVIEW.md`](docs/validation/MECHANICS_ENGINE_REVIEW.md), [`MECHANICS_VALIDATION_PLAN.md`](docs/validation/MECHANICS_VALIDATION_PLAN.md), and the severity/coverage/impact-ranked [`CODEX_NEXT_ACTIONS.md`](docs/validation/CODEX_NEXT_ACTIONS.md). PR #32's blind draw study remains strictly unread and Reviewer 1 labels untouched outside Git.
 
 ## 2026-12-16 — Independent Validation of PR #30/#31 & Blind Draw Review Setup (`docs/validation-pr30-pr31-and-blind-draw`)
 
@@ -77,6 +77,17 @@ Every deck evaluation answers 3 distinct questions:
 
 ---
 
+## 2026-12-16 — Single-target spell lab
+
+- [Scope and replay](engine/benchmarks/SPELL_LAB.md) extend #37 with
+  target checks before payment and on resolution, distinct zone movement,
+  temporary stats and cleanup. The 31 previous cases still pass.
+- 117 additional development cases across eight type profiles. 316 legal
+  pairings and 620 rejections. Fresh-object identity prevents slot reuse
+  from redirecting a spell. No live scoring or holdout changes.
+- Keep opponent interactions out of this pilot until controller and target
+  restrictions have independent coverage. See also the review in #38.
+
 ## 2026-12-16 — Spell costs and resolution lab
 
 - [Protocol and Oracle replay](engine/benchmarks/SPELL_LAB.md) on top of
@@ -109,6 +120,14 @@ Every deck evaluation answers 3 distinct questions:
 - Antigravity owns blind review of 100 disjoint front-text groups and
   review of #30 and #31. Freeze the benchmark commit before seeing labels.
   Independent outcomes pending. No runtime, scoring or API change.
+
+## 2026-12-16 — Sacrifice attribution after review #38 (fix/explicit-controller-sacrifice-links)
+
+- Preserve shared and target-player sacrifice choices for inspection. Only explicit controller choices emit ordinary sacrifice supply and token demand. Opponent-only activation is represented in the API and excluded from controller signals.
+- Replayed seven Oracle records. Avenger of Zendikar links to Ashnod’s Altar and Village Rites for creature tokens. Diabolic Edict, Innocent Blood and Gravelighter receive no such link.
+- [Audit](engine/benchmarks/MECHANICS_AUDIT.md) separates 430 possible matches from 407 same-line providers. Shared abilities may still be useful. No score weights or blind labels changed.
+- Local tests passed (271 passed, 3 skipped). With #39 applied locally, 292 passed and 3 skipped. Ruff and frontend build passed. Both combined Oracle reports reproduce byte for byte.
+- Next review draw and life-gain attribution, replacement effects and payment planning separately. Keep the blind draw review independent.
 
 ## 2026-12-16 — Actor attribution review follow-up
 

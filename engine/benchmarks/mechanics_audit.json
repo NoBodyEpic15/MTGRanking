@@ -259,10 +259,10 @@
       "rank_1_1000_mentions": 46
     },
     "draw": {
-      "card_provider": 3314,
+      "card_provider": 3313,
       "compiled": 100,
       "mention": 4442,
-      "provider": 3018,
+      "provider": 3017,
       "rank_1_1000_mentions": 164
     },
     "graveyard_return": {
@@ -283,7 +283,7 @@
       "card_provider": 430,
       "compiled": 0,
       "mention": 1733,
-      "provider": 430,
+      "provider": 407,
       "rank_1_1000_mentions": 47
     }
   },
@@ -730,7 +730,7 @@
       "back_signal": 441,
       "compiled_effect": 487,
       "front_text": 36271,
-      "front_text_signal": 16829,
+      "front_text_signal": 16811,
       "multiple_faces": 3387,
       "records": 39414
     },
@@ -741,7 +741,7 @@
       "back_signal": 435,
       "compiled_effect": 466,
       "front_text": 32311,
-      "front_text_signal": 15360,
+      "front_text_signal": 15343,
       "multiple_faces": 846,
       "records": 32654
     },

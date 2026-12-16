@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from app.card_intel.attributes import Attributes, attributes
 from app.card_intel.knowledge import serialized_profile
 from app.card_intel.requirements import ACTIONS, REQUIREMENTS, eligible
-from app.card_intel.sacrifice import Sacrifice, review_sacrifices
+from app.card_intel.sacrifice import Sacrifice, opponents_only, review_sacrifices
 
 Direction = Literal["provides", "uses"]
 
@@ -280,6 +280,12 @@ def _face(data: Mapping[str, Any], commander: bool) -> Profile:
     for original in text.splitlines():
         # Exclude reminder text and quote-granted abilities on other objects.
         lower = re.sub(r'\([^()]*\)|"[^"]*"', "", original.lower().replace("’", "'")).strip()
+        if opponents_only(lower):
+            # Neither the payment nor the effect belongs to this card's controller.
+            review = review_sacrifices(original)
+            choices.extend(review.choices)
+            unparsed.extend(review.unparsed)
+            continue
         if "creature" in words and re.match(
             r"^(?:(?:flying|reach|vigilance|first strike), )*defender(?:,|$)", lower
         ):
@@ -344,7 +350,9 @@ def _face(data: Mapping[str, Any], commander: bool) -> Profile:
         choices.extend(review.choices)
         unparsed.extend(review.unparsed)
         for choice in review.choices:
-            if choice.actor not in {"controller", "any_player", "each_player", "target_player"}:
+            # Keep shared and self-targetable actions visible in the structured profile.
+            # Only explicit controller actions supply ordinary synergy links.
+            if choice.actor != "controller":
                 continue
             for kind in choice.kinds:
                 add("sacrifice_" + kind, "provides", original)

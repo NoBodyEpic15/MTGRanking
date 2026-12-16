@@ -19,8 +19,8 @@ diff -u benchmarks/mechanics_lab.json permanent.json
 ```
 
 [Recorded replay](spell_lab.json) pins the input hash. Of 6,753 legal records
-with an exact Instant or Sorcery type line and no separate faces, 31 matched.
-Each has a [development fixture](spell_cases.csv) with starting mana, one
+with an exact Instant or Sorcery type line and no separate faces, 148 matched.
+The 31 untargeted spells each have a [development fixture](spell_cases.csv) with starting mana, one
 chosen payment and expected draw and token counts. Each cast branches into
 a countered and a resolved outcome. These 62 checks cover selected wiring
 and resource changes. The cases were written after inspecting the cards.
@@ -53,7 +53,7 @@ Consult [Magic Comprehensive Rules](https://magic.wizards.com/en/rules)
 A single controller supplies legal starting positions, priority, phase,
 pre-generated mana and explicit actions. The library starts at index zero,
 the stack resolves last in first out. A counter is injected as an external
-outcome. The lab does not model its source, cost or likelihood. No targeting,
+outcome. The lab does not model its source, cost or likelihood. No multi-target spells,
 copies, flashback, arbitrary cast triggers, cost modifiers, simultaneous
 opponent actions or general replacement system. The board exile switch
 applies to battlefield departures. Activated abilities remain atomic and
@@ -61,3 +61,33 @@ require an empty stack through use_permanent. Only draw triggers on equipped
 creature deaths are queued. Their order is fixed. No combat or token color
 checks. Unsupported spell bodies abstain in full. An unsupported face can
 still be a drawn or discarded card. No private validation data is used.
+
+## Single-target extension
+
+The [selector](../app/card_intel/targeting.py) checks type combinations
+before payment and again on resolution. The spell holds a reference to
+the incarnation of the chosen permanent. enter creates a new identity
+even if a slot is reused. Changing a permanent with dataclasses.replace
+preserves that identity. These references only work in memory.
+
+The [fixture table](target_cases.csv) was derived from this snapshot's
+Oracle wording during development. It covers 37 destroy, 19 exile, 10
+return and 51 temporary power/toughness effects. Nineteen have a subsequent
+draw instruction. The [runner](target_replay.py) tries eight type profiles
+per spell, including artifact creatures and artifact lands. It rejects 620
+pairs before payment. For each of 316 valid pairs it checks resolution,
+countering, a missing target and a replacement in the same slot. The last
+two are injected board states. Fixtures are regression checks, not blind labels.
+
+An illegal sole target skips the entire spell including later draws. A
+legal target can be sacrificed while paying costs. Its loss never refunds
+mana. Destruction happens during resolution, while zero toughness is checked
+after the spell finishes. Call cleanup to expire temporary modifiers and
+resolve any resulting triggers before advancing. See the [rules](https://magic.wizards.com/en/rules)
+400.7, 608.2b, 608.2n and 704.3.
+
+Only controller-owned permanents are in the lab. No opponent simulation,
+protection, indestructibility, combat damage, color filters or control changes.
+Unrecognized restrictions and unsupported extra clauses cause abstention.
+This is isolated from live scoring. Run tests/test_targeting_lab.py for
+response chains, cleanup, token movement and negative cases.

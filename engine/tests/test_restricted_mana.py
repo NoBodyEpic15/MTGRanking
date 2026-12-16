@@ -1,8 +1,9 @@
 import pytest
 
-from app.card_intel.mechanics import describe
+from app.card_intel.mechanics import Spending, describe
 from app.simulator.mechanics_lab import (
     Board,
+    ManaPayment,
     Permanent,
     activate,
     enter,
@@ -81,3 +82,44 @@ def test_same_mana_cannot_pay_for_a_spell_and_an_activation():
         activate(cast, "target", 0)
     result, _ = activate(board, "target", 0)
     assert result.draws == 1 and not result.restricted
+
+
+def test_reserve_artifact_mana_before_paying_generic_for_activation():
+    board = generate("one mana of any color", "cast an artifact spell or activate an ability",
+                     color="G", pool="U")
+    board = enter(board, "lens", face("Artifact", "{1}: Draw a card."))
+    future = ManaPayment("{G}", frozenset({"artifact"}))
+    after, _ = activate(board, "lens", 0, reserve_for=(future,))
+    assert not after.pool and after.restricted == board.restricted
+    assert not pay_printed_mana(after, face("Artifact", cost="{G}")).restricted
+    assert board.pool == "U" and board.draws == 0
+
+
+def test_reservation_reassigns_an_earlier_colored_payment():
+    shared = ("G", Spending(("artifact", "creature")))
+    artifact_only = ("G", Spending(("artifact",)))
+    board = Board({}, restricted=(shared, artifact_only))
+    # Both units can pay for the artifact. The first is also needed by the creature.
+    early = face("Artifact", cost="{G}")
+    future = ManaPayment("{G}", frozenset({"creature"}))
+    after = pay_printed_mana(board, early, reserve_for=(future,))
+    assert not after.pool and after.restricted == (shared,)
+    wrong = ManaPayment("{R}", frozenset({"creature"}))
+    with pytest.raises(ValueError, match="Missing"):
+        pay_printed_mana(board, early, reserve_for=(wrong,))
+
+
+def test_printed_mana_guard_rejects_unknown_costs_outside_compiled_spell_path():
+    spell = face("Instant", "As an additional cost to cast this spell, discard a card.", "{B}")
+    with pytest.raises(ValueError, match="Unmodeled spell text"):
+        pay_printed_mana(Board({}, pool="B"), spell)
+
+
+def test_identity_mana_accepts_lowercase_identity():
+    board = enter(
+        Board({}, identity="gu"),
+        "tower",
+        face("Land", "{T}: Add one mana of any color in your commander's color identity."),
+    )
+    paid, _ = activate(board, "tower", 0, color="G")
+    assert paid.pool == "G"

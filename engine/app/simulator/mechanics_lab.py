@@ -1,9 +1,11 @@
 """One controller, explicit actions, resolved in isolation. No dashboard dependency."""
 
 import re
+from collections import deque
 from dataclasses import dataclass, field, replace
 
 from app.card_intel.mechanics import COLORS, MANA, Attach, Draw, Face, Mana, Modifier, Spending
+from app.card_intel.targeting import PERMANENTS
 
 
 @dataclass(frozen=True)
@@ -39,7 +41,7 @@ def enter(board: Board, uid: str, face: Face, *, toughness: int | None = None) -
     if uid in board.objects or face.unknown:
         raise ValueError("Duplicate ID or unmodeled text")
     obj = Permanent(face, toughness, tapped=any(a.kind == "entry" for a in face.abilities))
-    if not obj.kinds.intersection({"artifact", "creature", "land", "enchantment"}):
+    if not obj.kinds.intersection(PERMANENTS):
         raise ValueError("Expected permanent")
     if "creature" in obj.kinds:
         if toughness is None or toughness <= 0:
@@ -60,36 +62,90 @@ def next_turn(board: Board) -> Board:
     )
 
 
-def _pay(board: Board, cost: str, kinds: set[str], *, activation: bool) -> Board:
-    """Only eligible units can cover generic costs. Prefer restricted units on ties."""
-    if cost and not re.fullmatch(MANA, cost):
-        raise ValueError("Unsupported mana cost")
-    eligible = []
-    locked = []
-    for unit, rule in board.restricted:
-        group = eligible if rule.permits(kinds, activation=activation) else locked
-        group.append((unit, rule))
-    eligible.extend((unit, None) for unit in board.pool)
-    if any(len(u) != 1 or u not in COLORS + "C" for u, _ in eligible):
+@dataclass(frozen=True)
+class ManaPayment:
+    cost: str
+    kinds: frozenset[str]
+    activation: bool = False
+
+
+def _assign_mana(options: list[list[int]], pips: list[str]) -> dict[int, int]:
+    """Find a complete matching between payable cost slots and available mana units."""
+    by_slot: dict[int, int] = {}
+    by_unit: dict[int, int] = {}
+    for first in range(len(options)):
+        nearby = deque([first])
+        from_slot: dict[int, int] = {}
+        free = None
+        while nearby and free is None:
+            slot = nearby.popleft()
+            for unit in options[slot]:
+                if unit in from_slot:
+                    continue
+                from_slot[unit] = slot
+                if unit not in by_unit:
+                    free = unit
+                    break
+                nearby.append(by_unit[unit])
+        if free is None:
+            if pips[first]:
+                raise ValueError("Missing required mana type")
+            raise ValueError("Insufficient generic mana")
+        # Follow the alternating path to reassociate earlier slots as needed.
+        while free is not None:
+            slot = from_slot[free]
+            previous = by_slot.get(slot)
+            by_slot[slot] = free
+            by_unit[free] = slot
+            free = previous
+    return by_slot
+
+
+def _pay(
+    board: Board,
+    cost: str,
+    kinds: set[str],
+    *,
+    activation: bool,
+    reserve_for: tuple[ManaPayment, ...] = (),
+) -> Board:
+    """Pay the current cost while preserving a feasible allocation to explicit future costs.
+
+    Planning uses the current pool only. It never grants permission to cast a spell,
+    activate an ability, or spend hypothetical mana generated later.
+    """
+    if any(p.face.unknown for p in board.objects.values()):
+        raise ValueError("Unmodeled board text")
+    units = list(board.restricted) + [(unit, None) for unit in board.pool]
+    if any(len(unit) != 1 or unit not in COLORS + "C" for unit, _ in units):
         raise ValueError("Unrecognized mana unit")
-    generic = 0
-    for pip in re.findall(r"\{([^}]+)\}", cost):
-        if pip.isdigit():
-            generic += int(pip)
-            continue
-        for i, (unit, _) in enumerate(eligible):
-            if unit == pip:
-                eligible.pop(i)
-                break
-        else:
-            raise ValueError("Missing required mana type")
-    if len(eligible) < generic:
-        raise ValueError("Insufficient generic mana")
-    rest = eligible[generic:]
+    slots = []
+    for step, payment in enumerate((ManaPayment(cost, frozenset(kinds), activation), *reserve_for)):
+        if payment.cost and not re.fullmatch(MANA, payment.cost):
+            raise ValueError("Unsupported mana cost")
+        pips = re.findall(r"\{([^}]+)\}", payment.cost)
+        colored = [pip for pip in pips if not pip.isdigit()]
+        generic = sum(int(pip) for pip in pips if pip.isdigit())
+        eligible = [
+            i
+            for i, (_, rule) in enumerate(units)
+            if rule is None or rule.permits(payment.kinds, activation=payment.activation)
+        ]
+        for pip in colored:
+            slots.append((step, pip, [i for i in eligible if units[i][0] == pip]))
+        if generic:
+            generic_order = sorted(
+                eligible, key=lambda i: (units[i][1] is None, units[i][0] != "C")
+            )
+            slots.extend((step, "", generic_order) for _ in range(generic))
+    slots.sort(key=lambda slot: not slot[1])
+    assignments = _assign_mana([slot[2] for slot in slots], [slot[1] for slot in slots])
+    paid_now = {unit for slot, unit in assignments.items() if slots[slot][0] == 0}
+    left = [pair for i, pair in enumerate(units) if i not in paid_now]
     return replace(
         board,
-        pool="".join(u for u, r in rest if r is None),
-        restricted=tuple(locked + [pair for pair in rest if pair[1] is not None]),
+        pool="".join(unit for unit, rule in left if rule is None),
+        restricted=tuple((unit, rule) for unit, rule in left if rule is not None),
     )
 
 
@@ -97,12 +153,16 @@ def pay(pool: str, cost: str) -> str:
     return _pay(Board({}, pool=pool), cost, set(), activation=False).pool
 
 
-def pay_printed_mana(board: Board, spell: Face) -> Board:
-    """Pay only the printed mana component. No assertion about cast legality."""
+def pay_printed_mana(
+    board: Board, spell: Face, *, reserve_for: tuple[ManaPayment, ...] = ()
+) -> Board:
+    """Pay printed mana for a fully described face, without casting it."""
     kinds = set(spell.type_line.lower().partition("—")[0].split())
     if not spell.mana_cost or "land" in kinds or not kinds:
         raise ValueError("Expected spell with a printed cost")
-    return _pay(board, spell.mana_cost, kinds, activation=False)
+    if spell.unknown:
+        raise ValueError("Unmodeled spell text")
+    return _pay(board, spell.mana_cost, kinds, activation=False, reserve_for=reserve_for)
 
 
 def generated(effect: Mana, identity: str, color: str | None) -> str:
@@ -112,7 +172,7 @@ def generated(effect: Mana, identity: str, color: str | None) -> str:
         return effect.symbols
     choices = set(effect.symbols) if effect.restriction == "choose_one" else set(COLORS)
     if effect.restriction == "identity":
-        choices.intersection_update(identity)
+        choices.intersection_update(identity.upper())
     if not choices and color is None:
         return ""
     if color not in choices:
@@ -167,6 +227,7 @@ def activate(
     sacrifice: str | None = None,
     color: str | None = None,
     sorcery_window: bool = False,
+    reserve_for: tuple[ManaPayment, ...] = (),
 ) -> tuple[Board, tuple[str, ...]]:
     """All objects controlled by pilot. A rejected action never changes the input."""
     objects = board.objects.copy()
@@ -195,7 +256,7 @@ def activate(
         raise ValueError("Unexpected color")
     if not isinstance(effect, Attach) and target is not None:
         raise ValueError("Unexpected target")
-    paid = _pay(board, cost.mana, obj.kinds, activation=True)
+    paid = _pay(board, cost.mana, obj.kinds, activation=True, reserve_for=reserve_for)
     events = []
     draws = board.draws
     if cost.tap:

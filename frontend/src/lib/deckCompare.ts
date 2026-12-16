@@ -484,7 +484,7 @@ function buildTradeOffHighlights(params: {
       tone: "tradeoff",
       headline: `Higher Velocity (+${speed.delta.toFixed(2)} Speed) paired with Tighter Mana Base (${manaBase.delta.toFixed(2)})`,
       detail:
-        "Check hypergeometric pip counts, total land count, and untapped land ratio before trusting faster raw velocity.",
+        "Check colored source counts, total land count, and untapped land ratio before trusting faster raw velocity.",
     });
   }
 

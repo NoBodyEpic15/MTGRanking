@@ -1,5 +1,5 @@
 import { Grid2X2, List, RefreshCw, Search, X } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   type DeckRoleGroupKey,
@@ -19,6 +19,7 @@ interface DecklistExplorerProps {
   comboCardNames?: string[];
   gameChangerNames?: string[];
   skippedCardNames?: string[];
+  initialFilterOverride?: { mode: DecklistFilterMode; nonce: number } | null;
   onInspectCard?: (cardName: string) => void;
 }
 
@@ -51,6 +52,7 @@ export function DecklistExplorer({
   comboCardNames = [],
   gameChangerNames = [],
   skippedCardNames = [],
+  initialFilterOverride = null,
   onInspectCard,
 }: DecklistExplorerProps) {
   const [viewMode, setViewMode] = useState<"grid" | "grouped">("grid");
@@ -59,6 +61,13 @@ export function DecklistExplorer({
   const [searchQuery, setSearchQuery] = useState("");
   const [flippedCards, setFlippedCards] = useState<Record<string, boolean>>({});
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!initialFilterOverride) return;
+    setFilterMode(initialFilterOverride.mode);
+    setCmcFilter("all");
+    setSearchQuery("");
+  }, [initialFilterOverride]);
 
   const breakdownByKey = useMemo(() => {
     const map = new Map<string, CardScoreBreakdown>();

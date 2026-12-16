@@ -1,11 +1,11 @@
 # MTGRanking — Project Plan & Live Progress
 
-## 2026-12-16 — Controller resources and sacrifice alternatives
+## 2026-12-16 — UI/UX Overhaul & Plain-English Magic Copy (`feat/ui-ux-overhaul-and-clear-copy`)
 
-- Completed the first two parser items from the [review backlog](docs/validation/CODEX_NEXT_ACTIONS.md). Draw and life gain are attributed to the recipient of the action. Replacement effects and self-only cycling stop generating ordinary supply and cycling links, respectively.
-- Sacrifice alternatives preserve which types require another permanent. Opponent-only activation wording is excluded from controller supply. The inspector displays asymmetric restrictions.
-- PR #43's public 244-case suite moved from 71 to 74 true positives and 21 to 6 false positives, with zero regressions. [Oracle audit](engine/benchmarks/MECHANICS_AUDIT.md) regenerated.
-- Next priority is payment planning across known costs. Structured replacement effects and shared draw attribution remain open. The blind draw labels and scoring formulas were left untouched.
+- Reorganized [`App.tsx`](frontend/src/App.tsx) into a 5-tab workspace (**Summary**, **Decklist**, **Mana & Goldfish**, **Combos & Synergy**, **Compare & History**) with collapsible [`ImportPanel`](frontend/src/components/ImportPanel.tsx) (auto-collapses after analysis into a compact Active Deck bar), collapsible `AnalysisCoverageAccordion` in [`AnalysisExplainabilityPanel.tsx`](frontend/src/components/AnalysisExplainabilityPanel.tsx) (auto-expands on degraded coverage), and collapsible Goldfish assumptions/scenarios in [`SimulationExplorer.tsx`](frontend/src/components/SimulationExplorer.tsx).
+- Split [`ChartsSection.tsx`](frontend/src/components/ChartsSection.tsx) into `DeckBreakdownRadarCard` (Summary tab) and `ManaCurveAndFixingSection` (Mana & Goldfish tab, removing the duplicate Goldfish quartile preview), capped [`ScoreHeroBanner.tsx`](frontend/src/components/ScoreHeroBanner.tsx) Game Changers at 8 chips with `+N more` and a `Filter in Decklist` jump (via `initialFilterOverride` in [`DecklistExplorer.tsx`](frontend/src/components/DecklistExplorer.tsx)), grouped header actions into an `Export` dropdown, and wired Commander themes + synergy shortcuts into [`CommanderLensCard.tsx`](frontend/src/components/CommanderLensCard.tsx).
+- Simplified UI headings and labels across [`App.tsx`](frontend/src/App.tsx), [`ScoreHeroBanner.tsx`](frontend/src/components/ScoreHeroBanner.tsx), [`InspectorTabs.tsx`](frontend/src/components/InspectorTabs.tsx), [`StrategyIntelligenceCard.tsx`](frontend/src/components/StrategyIntelligenceCard.tsx), [`TransparentMathDrawer.tsx`](frontend/src/components/TransparentMathDrawer.tsx), [`DeckComparisonView.tsx`](frontend/src/components/DeckComparisonView.tsx), [`MetricExplainer.tsx`](frontend/src/components/MetricExplainer.tsx), [`simulation.ts`](frontend/src/lib/simulation.ts), and [`deckCompare.ts`](frontend/src/lib/deckCompare.ts) into plain-English Magic terms while keeping `Card Intelligence V3+ Attributes`, `Effective eCMC`, `reportExport.ts` test-locked strings, and honest Goldfish-never-win-rate phrasing intact.
+- Verified with `ruff check engine database`, backend `pytest`, `benchmarks.calibrate --check`, `benchmarks.validation.runner --summary --check-baseline`, frontend `npm run test` (11/11), `npm run typecheck`, `npm run build`, and live desktop (`1440x900`) & mobile (`375x812`) Playwright browser QA.
 
 ## 2026-12-16 — Independent Validation of PR #39/#40 & Suite Expansion (`feat/validate-pr39-pr40-and-targeting-suite`)
 
@@ -112,6 +112,14 @@ Every deck evaluation answers 3 distinct questions:
 - No dashboard, score or blind-review changes. Next test mana windows,
   target legality at resolution and negative cases for conditional bodies.
   Independent validation remains separate from the development fixtures.
+
+## 2026-12-16 — Mana payment planning and battlefield entry
+
+- The mechanics and spell labs can reserve mana for specified future costs. Allocation respects the unit's spending restriction and the source or spell type. Single actions prefer available colorless mana for generic costs among equally restricted units.
+- Afflict into Dreadbore succeeds from BBRCC. An explicit reservation also finds a legal payment from BBRGU. The lab accepts modeled Planeswalker and Battle faces as battlefield objects. Lowercase commander identity works for mana abilities.
+- Printed mana payment fails closed on unmodeled text. The spell lab still handles compiled additional costs through its validated cast path.
+- Verified 18,432 small allocation cases against exhaustive enumeration. The public 244-case suite passes with no regressions. With PR #45 applied locally, it has 80 true positives and 5 false positives. Tests passed (321 combined, 3 skipped).
+- Next evaluate which unmodeled clauses can safely allow a specific lab action. Reservations currently use the existing pool and do not simulate acquiring mana between payments.
 
 ## 2026-12-16 — Restricted mana lab
 

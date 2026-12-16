@@ -23,7 +23,7 @@ export const METRIC_EXPLANATIONS: Record<
   MetricExplanation
 > = {
   power_rating: {
-    title: "Absolute Power Rating (0.0 – 10.0)",
+    title: "Power Rating (0.0 – 10.0)",
     measures:
       "Overall table strength across card quality, commander synergy, win conditions/combos, effective speed, interaction, and mana-base consistency.",
     whyItMatters:
@@ -45,7 +45,7 @@ export const METRIC_EXPLANATIONS: Record<
       "Reflects roles and lens rules recognized by the current engine; unconventional lines or unlisted synergies are not credited automatically.",
   },
   official_bracket: {
-    title: "Official WotC Commander Bracket (Dec 2026)",
+    title: "Official Commander Bracket (WotC)",
     measures:
       "The minimum deck bracket floor (1–5) dictated by the December 2026 Wizards of the Coast ruleset.",
     whyItMatters:
@@ -56,7 +56,7 @@ export const METRIC_EXPLANATIONS: Record<
       "If Commander Spellbook lookup failed or cards failed to resolve, combo-based bracket triggers may be incomplete.",
   },
   effective_bracket: {
-    title: "Effective Play Bracket (1 – 5)",
+    title: "Play Power Bracket (1 – 5)",
     measures:
       "The practical table power tier implied by the deck's overall Power Rating.",
     whyItMatters:
@@ -67,7 +67,7 @@ export const METRIC_EXPLANATIONS: Record<
       "Depends on current static analytical pillar calibration; does not account for pilot skill or pod-specific meta.",
   },
   commander_intelligence: {
-    title: "Mechanical Card Intelligence & Strategy Themes",
+    title: "Deck Themes & Card Interactions",
     measures:
       "Front-face Oracle/type/keyword signal extraction (`provides` and `uses`), directed card-to-card links, and commander-anchored theme clusters.",
     whyItMatters:
@@ -78,7 +78,7 @@ export const METRIC_EXPLANATIONS: Record<
       "Experimental diagnostic signal kept strictly separate from Power Rating. Inspects front faces only, skips unresolved cards, truncates link previews above 120 edges, and lacks external Oracle tags when offline.",
   },
   goldfish_simulation: {
-    title: "Unopposed Goldfish Role Simulation",
+    title: "Goldfish Simulator (Solo Test Hands)",
     measures:
       "Turn-by-turn available mana quartiles (P25 / Mean / P75), keepable opening 7 rate, screw/flood rates, and commander/payoff reach over the simulation horizon.",
     whyItMatters:
@@ -89,7 +89,7 @@ export const METRIC_EXPLANATIONS: Record<
       "Models unopposed goldfishing only — no opponents, stack interaction, combat, removal, or combo assembly in v1. Missing modeled payoffs report Unavailable rather than 0%.",
   },
   card_quality: {
-    title: "Card Quality Pillar",
+    title: "Card Quality",
     measures:
       "Individual card efficiency and staple density using functional roles and EDHREC competitive signals rather than dollar price.",
     whyItMatters:
@@ -100,7 +100,7 @@ export const METRIC_EXPLANATIONS: Record<
       "Generic staples score higher individually even before deck-specific synergy adjustments.",
   },
   synergy: {
-    title: "Synergy & Anti-Synergy Pillar",
+    title: "Synergy & Anti-Synergy",
     measures:
       "Density of Lens-classified Enablers, Payoffs, and Multipliers alongside explicit anti-synergy penalties.",
     whyItMatters:
@@ -111,7 +111,7 @@ export const METRIC_EXPLANATIONS: Record<
       "Driven by Commander Lenses rather than full Card Intelligence V3 graph scores while calibration is in progress.",
   },
   wincons_combos: {
-    title: "Wincons & Combos Pillar",
+    title: "Wincons & Combos",
     measures:
       "Closing capability from Commander Spellbook exact lines, tutors, combat/drain finishers, and stax locks.",
     whyItMatters:
@@ -122,7 +122,7 @@ export const METRIC_EXPLANATIONS: Record<
       "Does not verify whether situational prerequisites can be met in-game or whether a combo lookup outage occurred.",
   },
   effective_speed: {
-    title: "Effective Speed & Velocity Pillar",
+    title: "Speed",
     measures:
       "How quickly the deck converts mana and commander discounts/cheats into board impact.",
     whyItMatters:
@@ -133,7 +133,7 @@ export const METRIC_EXPLANATIONS: Record<
       "Simulation telemetry is displayed alongside for validation and does not overwrite this static pillar yet.",
   },
   interaction_resilience: {
-    title: "Interaction & Resilience Pillar",
+    title: "Interaction & Resilience",
     measures:
       "Density of spot removal, counterspells/stack interaction, board wipes, and commander protection.",
     whyItMatters:
@@ -144,15 +144,15 @@ export const METRIC_EXPLANATIONS: Record<
       "Counts role coverage rather than evaluating exact mana curves of modal spells.",
   },
   mana_base_consistency: {
-    title: "Mana Base & Consistency Pillar",
+    title: "Mana & Draw Consistency",
     measures:
-      "Land count, untapped land ratio, hypergeometric color pip hit probabilities, and sustainable card draw.",
+      "Land count, how many lands enter untapped, your chance to hit each color on time, and how much card draw you run.",
     whyItMatters:
       "Measures how reliably you cast spells on curve without color screw or running out of cards.",
     howCalculated:
-      "Computes exact hypergeometric probabilities for 1 color source by turn 3 and 2 sources by turn 4, paired with untapped land ratio and draw density.",
+      "Uses exact hypergeometric draw math: the chance of 1 color source by turn 3 and 2 sources by turn 4, paired with untapped land ratio and draw density.",
     limitations:
-      "Uses fixed hypergeometric land/source counts without simulating fetchland sequencing chains in static mode.",
+      "Counts each land's colors as fixed sources; it does not simulate fetchland sequencing in static mode.",
   },
 };
 

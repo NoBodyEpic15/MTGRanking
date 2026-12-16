@@ -349,7 +349,7 @@ export function StrategyIntelligenceCard({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-sky-400">
-                Card Intelligence V3 · Experimental Signals
+                Card Intelligence V3
               </p>
               <MetricExplainer
                 explanation={METRIC_EXPLANATIONS.commander_intelligence}
@@ -357,7 +357,7 @@ export function StrategyIntelligenceCard({
               />
             </div>
             <h3 className="text-base font-semibold text-white">
-              Commander Strategy &amp; Mechanical Link Evidence
+              Detected Deck Themes &amp; Card Interactions
             </h3>
           </div>
         </div>
@@ -369,7 +369,7 @@ export function StrategyIntelligenceCard({
             {linksTruncated ? `/${intelligence.total_links}` : ""} links
           </span>
           <span className="rounded border border-sky-500/35 bg-sky-500/10 px-2.5 py-1 font-mono text-[10px] uppercase text-sky-300">
-            Separate from Power Rating
+            Informational (Doesn&apos;t Change Score)
           </span>
           {onOpenSynergyExplorer && (
             <button

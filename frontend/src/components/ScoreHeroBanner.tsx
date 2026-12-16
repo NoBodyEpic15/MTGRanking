@@ -12,7 +12,7 @@ import {
   Printer,
   ShieldAlert,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { MANA_COLOR_META, getBracketColors, getCardImageUrl } from "../lib/cards";
 import {
@@ -27,6 +27,7 @@ interface ScoreHeroBannerProps {
   engineVersion?: string | null;
   onInspectPillar: (key?: PillarKey) => void;
   onInspectCard?: (cardName: string) => void;
+  onJumpToGameChangers?: () => void;
   onSaveSnapshot?: (params: { versionName: string; notes: string }) => boolean;
   suggestedVersionName?: string;
   snapshotNotice?: string | null;
@@ -37,15 +38,47 @@ export function ScoreHeroBanner({
   engineVersion,
   onInspectPillar,
   onInspectCard,
+  onJumpToGameChangers,
   onSaveSnapshot,
   suggestedVersionName = "v1",
   snapshotNotice,
 }: ScoreHeroBannerProps) {
   const [warningsExpanded, setWarningsExpanded] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const [showAllGameChangers, setShowAllGameChangers] = useState(false);
   const [versionInput, setVersionInput] = useState(suggestedVersionName);
   const [notesInput, setNotesInput] = useState("");
   const [copiedReport, setCopiedReport] = useState(false);
+  const exportMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setShowAllGameChangers(false);
+    setExportMenuOpen(false);
+  }, [data.deck_hash]);
+
+  useEffect(() => {
+    if (!exportMenuOpen) return;
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setExportMenuOpen(false);
+      }
+    }
+
+    function handlePointerDown(e: MouseEvent) {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target as Node)) {
+        setExportMenuOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("mousedown", handlePointerDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("mousedown", handlePointerDown);
+    };
+  }, [exportMenuOpen]);
 
   async function handleCopyMarkdown() {
     try {
@@ -93,6 +126,10 @@ export function ScoreHeroBanner({
   const offStyle = getBracketColors(analysis.official_bracket.official_bracket);
   const effStyle = getBracketColors(analysis.effective_bracket);
   const { mismatch_alert } = analysis;
+
+  const gameChangers = analysis.official_bracket.game_changers;
+  const visibleGameChangers = showAllGameChangers ? gameChangers : gameChangers.slice(0, 8);
+  const hiddenGameChangerCount = Math.max(0, gameChangers.length - visibleGameChangers.length);
 
   const issueCount =
     legality.errors.length +
@@ -172,7 +209,7 @@ export function ScoreHeroBanner({
                 }`}
               >
                 {simulation
-                  ? `Unopposed Role Sim: ${simulation.iterations.toLocaleString()} runs`
+                  ? `Goldfish Sim: ${simulation.iterations.toLocaleString()} hands`
                   : "Static Analysis Only"}
               </span>
             </div>
@@ -233,49 +270,79 @@ export function ScoreHeroBanner({
               className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-200 transition hover:bg-amber-500/20"
             >
               <BookmarkPlus className="h-3.5 w-3.5 text-amber-400" />
-              Save Snapshot
+              Save Version
             </button>
           )}
-          <button
-            type="button"
-            onClick={handleCopyMarkdown}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#151d2b] px-2.5 py-2 text-xs font-medium text-slate-200 transition hover:border-sky-400/50 hover:text-sky-200"
-          >
-            {copiedReport ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-emerald-400" />
-                Copied .md
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5 text-sky-400" />
-                Copy .md
-              </>
+
+          <div ref={exportMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setExportMenuOpen((v) => !v)}
+              aria-expanded={exportMenuOpen}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#151d2b] px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-sky-400/50 hover:text-sky-200"
+            >
+              <Download className="h-3.5 w-3.5 text-sky-400" />
+              {copiedReport ? "Copied .md" : "Export"}
+              <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+            </button>
+
+            {exportMenuOpen && (
+              <div
+                role="menu"
+                aria-label="Export deck report"
+                className="absolute right-0 top-full z-40 mt-1.5 w-44 max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-slate-700 bg-[#0b1019] p-1 text-xs shadow-2xl"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    void handleCopyMarkdown();
+                    setExportMenuOpen(false);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-slate-200 transition hover:bg-slate-800"
+                >
+                  {copiedReport ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5 text-sky-400" />
+                  )}
+                  <span>{copiedReport ? "Copied Markdown" : "Copy Markdown"}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    handleDownloadMarkdown();
+                    setExportMenuOpen(false);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-slate-200 transition hover:bg-slate-800"
+                >
+                  <Download className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>Download .md</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setExportMenuOpen(false);
+                    window.print();
+                  }}
+                  className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-slate-200 transition hover:bg-slate-800"
+                >
+                  <Printer className="h-3.5 w-3.5 text-slate-300" />
+                  <span>Print / PDF</span>
+                </button>
+              </div>
             )}
-          </button>
-          <button
-            type="button"
-            onClick={handleDownloadMarkdown}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#151d2b] px-2.5 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-400/50 hover:text-emerald-200"
-          >
-            <Download className="h-3.5 w-3.5 text-emerald-400" />
-            Download .md
-          </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#151d2b] px-2.5 py-2 text-xs font-medium text-slate-200 transition hover:border-slate-500 hover:text-white"
-          >
-            <Printer className="h-3.5 w-3.5 text-slate-300" />
-            Print / PDF
-          </button>
+          </div>
+
           <button
             type="button"
             onClick={() => onInspectPillar()}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#151d2b] px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-amber-500/45 hover:text-amber-200"
           >
             <Info className="h-3.5 w-3.5 text-amber-400" />
-            Transparent Math Breakdown
+            How It&apos;s Scored
           </button>
         </div>
       </div>
@@ -350,10 +417,10 @@ export function ScoreHeroBanner({
         >
           <div className="flex items-center justify-between gap-2">
             <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
-              Absolute Power Rating
+              Power Rating
             </p>
             <div className="flex items-center gap-1.5">
-              <span className="font-mono text-[10px] text-slate-500">Static reference</span>
+              <span className="font-mono text-[10px] text-slate-500">Static score</span>
               <MetricExplainer explanation={METRIC_EXPLANATIONS.power_rating} align="left" />
             </div>
           </div>
@@ -408,7 +475,7 @@ export function ScoreHeroBanner({
         <div className="rounded-lg border border-slate-800 bg-[#0b1019] p-4">
           <div className="flex items-center justify-between gap-2">
             <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
-              Official WotC Bracket
+              Official Bracket
             </p>
             <div className="flex items-center gap-1.5">
               <span className="font-mono text-[10px] text-slate-500">Dec 2026</span>
@@ -437,7 +504,7 @@ export function ScoreHeroBanner({
         <div className="rounded-lg border border-slate-800 bg-[#0b1019] p-4">
           <div className="flex items-center justify-between gap-2">
             <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
-              Effective Play Bracket
+              Play Power Bracket
             </p>
             <MetricExplainer explanation={METRIC_EXPLANATIONS.effective_bracket} />
           </div>
@@ -452,7 +519,7 @@ export function ScoreHeroBanner({
             </span>
           </div>
           <p className="mt-2.5 font-mono text-[11px] text-slate-400">
-            Avg CMC {analysis.raw_avg_cmc.toFixed(2)} -&gt; eCMC{" "}
+            Avg CMC {analysis.raw_avg_cmc.toFixed(2)} -&gt; Effective eCMC{" "}
             <span className="text-emerald-300">{analysis.effective_avg_cmc.toFixed(2)}</span>
           </p>
         </div>
@@ -461,7 +528,7 @@ export function ScoreHeroBanner({
       {analysis.official_bracket.reasons.length > 0 && (
         <div className="mt-3.5 rounded-lg border border-slate-800/80 bg-[#0b1019] px-4 py-3">
           <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
-            Official Bracket Triggers
+            What Sets Your Bracket
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {analysis.official_bracket.reasons.map((trigger, idx) => (
@@ -476,10 +543,12 @@ export function ScoreHeroBanner({
               </div>
             ))}
           </div>
-          {analysis.official_bracket.game_changers.length > 0 && (
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] text-slate-400">Game Changers:</span>
-              {analysis.official_bracket.game_changers.map((gc) => (
+          {gameChangers.length > 0 && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] text-slate-400">
+                Game Changers ({gameChangers.length}):
+              </span>
+              {visibleGameChangers.map((gc) => (
                 <button
                   key={gc.name}
                   type="button"
@@ -493,6 +562,24 @@ export function ScoreHeroBanner({
                   {gc.name}
                 </button>
               ))}
+              {gameChangers.length > 8 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllGameChangers((v) => !v)}
+                  className="rounded border border-slate-700 bg-[#151d2b] px-2 py-0.5 font-mono text-[11px] text-slate-300 transition hover:border-slate-500 hover:text-white"
+                >
+                  {showAllGameChangers ? "Show fewer" : `+${hiddenGameChangerCount} more`}
+                </button>
+              )}
+              {onJumpToGameChangers && gameChangers.length > 8 && (
+                <button
+                  type="button"
+                  onClick={onJumpToGameChangers}
+                  className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-200 transition hover:bg-amber-500/20"
+                >
+                  Filter in Decklist
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -532,10 +619,10 @@ export function ScoreHeroBanner({
           >
             <span className="flex items-center gap-2">
               <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
-              {issueCount} Deck Validation / Upstream Notice{issueCount === 1 ? "" : "s"}
+              {issueCount} Deck Notice{issueCount === 1 ? "" : "s"}
               {!legality.is_legal && (
                 <span className="rounded bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] text-rose-300">
-                  Non-Fatal Draft Warnings
+                  Draft / Legality Warnings
                 </span>
               )}
             </span>

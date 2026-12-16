@@ -105,6 +105,14 @@ Every deck evaluation answers 3 distinct questions:
   review of #30 and #31. Freeze the benchmark commit before seeing labels.
   Independent outcomes pending. No runtime, scoring or API change.
 
+## 2026-12-16 — Sacrifice attribution after review #38 (fix/explicit-controller-sacrifice-links)
+
+- Preserve shared and target-player sacrifice choices for inspection. Only explicit controller choices emit ordinary sacrifice supply and token demand. Opponent-only activation is represented in the API and excluded from controller signals.
+- Replayed seven Oracle records. Avenger of Zendikar links to Ashnod’s Altar and Village Rites for creature tokens. Diabolic Edict, Innocent Blood and Gravelighter receive no such link.
+- [Audit](engine/benchmarks/MECHANICS_AUDIT.md) separates 430 possible matches from 407 same-line providers. Shared abilities may still be useful. No score weights or blind labels changed.
+- Local tests passed (271 passed, 3 skipped). With #39 applied locally, 292 passed and 3 skipped. Ruff and frontend build passed. Both combined Oracle reports reproduce byte for byte.
+- Next review draw and life-gain attribution, replacement effects and payment planning separately. Keep the blind draw review independent.
+
 ## 2026-12-16 — Actor attribution review follow-up
 
 - Removed broad sacrifice provider fallback. Front profiles expose grouped

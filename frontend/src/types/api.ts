@@ -461,7 +461,7 @@ export interface IntelligenceProfile {
   back_face_signals?: IntelligenceSignal[];
   sacrifice_choices?: Array<{
     actor: "controller" | "each_opponent" | "target_opponent" | "each_player"
-      | "target_player" | "any_player" | "each_other";
+      | "target_player" | "any_player" | "each_other" | "opponents_only";
     timing: "cast" | "activate" | "kicker" | "resolution";
     kinds: Array<"artifact" | "creature" | "enchantment" | "land">;
     another: boolean;

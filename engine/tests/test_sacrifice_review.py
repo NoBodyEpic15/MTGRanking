@@ -42,7 +42,8 @@ def test_shared_and_alternative_costs_round_trip():
     )
     (c,) = p.sacrifice_choices
     assert c.actor == "any_player" and c.another
-    assert {"sacrifice_creature", "sacrifice_enchantment"} <= signals
+    assert c.controller_can_participate
+    assert not signals.intersection({"sacrifice_creature", "sacrifice_enchantment"})
     assert c.candidates({"a": {"Enchantment", "Creature"}, "b": {"Creature"}}, source_id="b") == {
         "a"
     }
@@ -70,10 +71,52 @@ def test_shared_and_alternative_costs_round_trip():
 def test_resolution_actor(line, actor, possible):
     p, signals = inspect(line)
     assert p.sacrifice_choices[0].actor == actor
-    assert ("sacrifice_creature" in signals) == possible
+    assert p.sacrifice_choices[0].controller_can_participate == possible
+    assert "sacrifice_creature" not in signals
 
 
 def test_listener_is_not_an_outlet():
     p, signals = inspect("Whenever you sacrifice an artifact, draw a card.")
     assert "sacrifice_artifact" not in signals and not p.sacrifice_choices
     assert any(s.channel == "sacrifice_artifact" and s.direction == "uses" for s in p.signals)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Target player sacrifices a creature of their choice.",
+        "Each player sacrifices a creature.",
+        "Sacrifice a creature: Draw a card. Any player may activate this ability.",
+        "Sacrifice a creature: Draw a card. Only your opponents may activate this ability.",
+    ],
+)
+def test_shared_and_player_effects_do_not_link_to_token_sources(line):
+    from app.card_intel.strategy import graph
+
+    source = profile(dict(name="Maker", oracle_text="Create a 1/1 green Plant creature token."))
+    listener = profile(
+        dict(name="Listener", oracle_text="Whenever you sacrifice a creature, draw a card.")
+    )
+    p, _ = inspect(line)
+    assert p.sacrifice_choices
+    result = graph([source, p, listener])
+    assert not any(e.channel in {"creature_token", "sacrifice_creature"} for e in result.links)
+    controller, _ = inspect(line + "\nSacrifice a creature: Draw a card.")
+    assert {e.channel for e in graph([source, controller, listener]).links} >= {
+        "creature_token",
+        "sacrifice_creature",
+    }
+
+
+@pytest.mark.parametrize(
+    "suffix", ["Only your opponents may", "Only opponents can", "Only an opponent may"]
+)
+def test_opponent_only_activation_preserves_evidence_but_no_reward(suffix):
+    from app.card_intel.mechanics import activation_cost
+
+    text = f"{{T}}, Sacrifice a creature: Draw a card. {suffix} activate this ability."
+    p, signals = inspect(text)
+    (choice,) = p.sacrifice_choices
+    assert choice.actor == "opponents_only" and not choice.controller_can_participate
+    assert not signals.intersection({"sacrifice_creature", "draw"})
+    assert activation_cost(text, text.split(":")[0]) is None

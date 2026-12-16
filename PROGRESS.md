@@ -130,6 +130,13 @@ Every deck evaluation answers 3 distinct questions:
 - A direct Depose and Deploy regression covers both halves. The existing public case LA-051 places the alternate-face evaluator option under expected instead of setup. This review leaves the independent case fixed in place for Antigravity to check.
 - Ruff, calibration, frontend build and offline pytest (322 passed, three skipped) passed. Profile revision hashing invalidates earlier snapshots.
 
+## 2026-12-16 — Synergy event matching and blink downside
+
+- Exclude artifact and historic lands from cast-only links. Artifact enters-the-battlefield events, historic land play and static artifact counts still accept those lands. Uthros Research Craft retains its artifact-land link through its artifact-count ability even though the cast trigger is printed first.
+- An unconditional entry trigger exiling its controller's library no longer receives an ordinary positive blink link. Draw entry effects still do.
+- LE-021, LE-022 and LE-024 moved from false positive to true negative. The 244-case public gate reports zero regressions. Offline pytest passed with 326 tests and three skips.
+- Discard polarity needs cross-clause evidence. Bag of Holding and Necropotence print the same discard-to-exile trigger. Bag's linked recovery makes that effect contextual. Oracle checks also found real discard costs missing from the current supply channel. Preserve both facts when adding typed discard outcomes.
+
 ## 2026-12-16 — Card understanding benchmark v1
 
 - [Antigravity handoff](docs/validation/ANTIGRAVITY_DRAW.md) and

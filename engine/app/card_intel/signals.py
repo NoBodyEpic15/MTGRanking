@@ -8,7 +8,13 @@ from pydantic import BaseModel, Field
 
 from app.card_intel.attributes import Attributes, attributes
 from app.card_intel.knowledge import serialized_profile
-from app.card_intel.requirements import ACTIONS, REQUIREMENTS, eligible
+from app.card_intel.requirements import (
+    ACTIONS,
+    EVENT_SCOPE_CHANNELS,
+    REQUIREMENTS,
+    demand_event_scope,
+    eligible,
+)
 from app.card_intel.sacrifice import Sacrifice, opponents_only, review_sacrifices
 
 Direction = Literal["provides", "uses"]
@@ -299,10 +305,18 @@ def _face(
     choices, unparsed = [], []
 
     def add(channel, direction, evidence, origin="text"):
-        found.setdefault(
-            (channel, direction),
-            Signal(channel=channel, direction=direction, evidence=evidence, origin=origin),
-        )
+        key = (channel, direction)
+        current = found.get(key)
+        if current is not None:
+            if direction != "uses" or channel not in EVENT_SCOPE_CHANNELS:
+                return
+            rule = DEMAND_RULES[channel]
+            if (
+                demand_event_scope(channel, current.evidence, rule) != "cast"
+                or demand_event_scope(channel, evidence, rule) != "land-compatible"
+            ):
+                return
+        found[key] = Signal(channel=channel, direction=direction, evidence=evidence, origin=origin)
 
     if "vehicle" in sub:
         add("vehicle", "provides", line, "type")

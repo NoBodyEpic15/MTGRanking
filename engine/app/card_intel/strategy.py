@@ -104,11 +104,7 @@ def graph(profiles: Sequence[Profile], limit: int | None = 120) -> Intelligence:
     for channel in supplies.keys() & demands.keys():
         for source in supplies[channel]:
             for target in demands[channel] - {source}:
-                if (
-                    channel == "counter"
-                    and source in restrictions.self_givers
-                    and target in restrictions.self_receivers
-                ):
+                if not restrictions.permits(source, target, channel):
                     continue
                 edges.add((source, target, channel))
                 family = FAMILY.get(channel, channel)

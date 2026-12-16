@@ -228,6 +228,14 @@ CHOICE_ACTION = re.compile(r"\bor (?:you )?(?:may )?(?:draw|gain|put|create)\b")
 TOKEN = re.compile(r"\bcreate (?!a copy of target spell)[^.;]{0,100}?\btokens?\b")
 
 
+# Rooms and Aftermath spells use the split layout in Scryfall.
+TWO_FACE_LAYOUTS = {"adventure", "flip", "modal_dfc", "prepare", "split", "transform"}
+MANA_COST = re.compile(r"(?:\{(?:[WUBRGCSPXYZ]|[0-9]+)(?:/[WUBRGCP]){0,2}\})+")
+SHARED_DRAW = re.compile(
+    r"^each player (?:shuffles their hand and graveyard into their library, then )?draws "
+)
+
+
 def profile(data: Mapping[str, Any], commander: bool = False) -> Profile:
     # Rehydrate per call so mutations and command-zone flags never leak across decks.
     result = Profile.model_validate_json(serialized_profile(data))
@@ -235,30 +243,53 @@ def profile(data: Mapping[str, Any], commander: bool = False) -> Profile:
     return result
 
 
+def _printed_mana_value(face: Mapping[str, Any]) -> int:
+    cost = face.get("mana_cost") or ""
+    if not MANA_COST.fullmatch(cost):
+        return 0
+    return sum(
+        max(
+            int(part) if part.isdigit() else int(part not in {"X", "Y", "Z"})
+            for part in symbol.split("/")
+        )
+        for symbol in re.findall(r"\{([^}]+)\}", cost)
+    )
+
+
 def extract_profile(data: Mapping[str, Any]) -> Profile:
-    commander = False
+    layout = data.get("layout")
     faces = data.get("card_faces") or []
-    if data.get("layout") in {"modal_dfc", "transform"} and len(faces) == 2:
-        if all(isinstance(f, dict) and f.get("type_line") for f in faces):
-            front = _face({**faces[0], "cmc": data.get("cmc")}, commander)
-            front.name = data.get("name") or front.name
-            back = _face(faces[1], False)
-            front.back_face_signals = back.signals
-            for color in back.colors_produced:
-                text = faces[1].get("oracle_text") or ""
-                front.back_face_signals.append(
-                    Signal(
-                        channel=f"mana:{color}",
-                        direction="provides",
-                        evidence=text or faces[1]["type_line"],
-                        origin="text" if text else "type",
-                    )
-                )
-            return front
-    return _face(data, commander)
+    if (
+        layout not in TWO_FACE_LAYOUTS
+        or len(faces) != 2
+        or not all(isinstance(f, dict) and f.get("type_line") for f in faces)
+    ):
+        return _face(data, False)
+
+    front, alternate = faces
+    front_mv = _printed_mana_value(front) if layout == "split" else data.get("cmc")
+    back_mv = front_mv if layout in {"flip", "transform"} else _printed_mana_value(alternate)
+    front_profile = _face({**front, "cmc": front_mv}, False)
+    front_profile.name = data.get("name") or front_profile.name
+    alternate_profile = _face({**alternate, "cmc": back_mv}, False, explanatory=True)
+    # The inspector retains alternate-face evidence. Strategy links use the front profile.
+    front_profile.back_face_signals = alternate_profile.signals
+    for color in alternate_profile.colors_produced:
+        text = alternate.get("oracle_text") or ""
+        front_profile.back_face_signals.append(
+            Signal(
+                channel=f"mana:{color}",
+                direction="provides",
+                evidence=text or alternate["type_line"],
+                origin="text" if text else "type",
+            )
+        )
+    return front_profile
 
 
-def _face(data: Mapping[str, Any], commander: bool) -> Profile:
+def _face(
+    data: Mapping[str, Any], commander: bool, *, explanatory: bool = False
+) -> Profile:
     name = data.get("name") or data.get("input_name") or ""
     line = (data.get("type_line") or "").split("//")[0].strip()
     types, _, subtypes = line.lower().partition("—")
@@ -402,6 +433,9 @@ def _face(data: Mapping[str, Any], commander: bool) -> Profile:
                 add("life_gain", "provides", original)
             if CHOICE_ACTION.search(effect):
                 continue
+            if explanatory and (shared := SHARED_DRAW.match(effect)):
+                if RESOURCE_RULES["draw"][0].match("draw " + effect[shared.end():]):
+                    add("draw", "provides", original)
             other = OTHER.search(effect)
             for channel, (implicit, explicit) in RESOURCE_RULES.items():
                 if (explicit if other else implicit).search(effect):

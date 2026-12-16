@@ -84,5 +84,3 @@ def test_back_side_is_explanatory_only(layout):
     assert {s.channel for s in p.back_face_signals} >= {"draw", "mana:U"}
     assert {s.channel for s in p.signals} == {"kindred:elf"}
     assert graph([p, inspect("Whenever you draw a card, gain 1 life.")]).total_links == 0
-    data["layout"] = "adventure"
-    assert not profile(data).back_face_signals

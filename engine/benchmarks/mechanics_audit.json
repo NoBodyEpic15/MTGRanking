@@ -245,10 +245,10 @@
   },
   "legal_front_cues": {
     "counter": {
-      "card_provider": 2006,
+      "card_provider": 2005,
       "compiled": 0,
       "mention": 3273,
-      "provider": 2006,
+      "provider": 2005,
       "rank_1_1000_mentions": 44
     },
     "creature_token": {
@@ -727,10 +727,10 @@
   "sha256": "181fcaf0969f9d4c8035e4c0b02a5715e567b0f37484d0d9d587c76833a1420f",
   "totals": {
     "all": {
-      "back_signal": 441,
+      "back_signal": 865,
       "compiled_effect": 487,
       "front_text": 36271,
-      "front_text_signal": 16164,
+      "front_text_signal": 16160,
       "multiple_faces": 3387,
       "records": 39414
     },
@@ -738,10 +738,10 @@
       "rows": 39414
     },
     "legal": {
-      "back_signal": 435,
+      "back_signal": 819,
       "compiled_effect": 466,
       "front_text": 32311,
-      "front_text_signal": 14773,
+      "front_text_signal": 14769,
       "multiple_faces": 846,
       "records": 32654
     },

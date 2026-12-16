@@ -138,6 +138,14 @@ Every deck evaluation answers 3 distinct questions:
 - Public validation passes with zero regressions. Offline pytest passed with 305 tests and three skips.
 - Next model which individual actions unknown local abilities can affect. Keep broad rule modifiers blocked. Multi-face support remains a separate backlog item.
 
+## 2026-12-16 — Optional activations and deferred equipment draws
+
+- Leave complete, unsupported scry and damaging mana activations available for inspection while running separate modeled abilities. Adarkar Wastes can add colorless mana and Quandrix Campus can use its mana ability. Global modifiers and other unknown effects still block execution.
+- Oracle replay across 33,500 legal faces increased mana faces without blocking text from 351 to 374. The scope change preserves the full printed spell guard.
+- Skullclamp now queues its draw when a modeled permanent action causes a death. Ashnod's Altar mana arrives immediately. An activated draw resolves below any draw trigger caused by its sacrifice cost. Exile replacement prevents the death trigger.
+- The public proof for the Altar and Skullclamp case (LD-038) now passes. All 244 public cases run with zero regressions. Offline pytest passed with 319 tests and three skips.
+- Equip still resolves atomically and permanent actions in the spell lab still require an empty stack. Future scope work can model individual restrictions and priority.
+
 ## 2026-12-16 — Card understanding benchmark v1
 
 - [Antigravity handoff](docs/validation/ANTIGRAVITY_DRAW.md) and

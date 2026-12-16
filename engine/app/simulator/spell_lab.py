@@ -6,7 +6,15 @@ from app.card_intel.mechanics import Draw, Face, Modifier
 from app.card_intel.spells import Create, Spell
 from app.card_intel.targeting import Move
 
-from .mechanics_lab import Board, ManaPayment, _pay, activate, check_toughness, depart, enter
+from .mechanics_lab import (
+    Board,
+    ManaPayment,
+    _pay,
+    apply_activation,
+    check_toughness,
+    depart,
+    enter,
+)
 
 Card = Spell | Face
 
@@ -27,11 +35,16 @@ class Aimed:
 
 
 @dataclass(frozen=True)
+class ActivatedDraw:
+    effect: Draw
+
+
+@dataclass(frozen=True)
 class State:
     board: Board
     hand: tuple[Card, ...]
     library: tuple[Card, ...]  # top first
-    stack: tuple[Spell | Draw | Aimed, ...] = ()  # top last
+    stack: tuple[Spell | Draw | Aimed | ActivatedDraw, ...] = ()  # top last
     graveyard: tuple[Card, ...] = ()
     exile: tuple[Face, ...] = ()
     serial: int = 0
@@ -191,6 +204,8 @@ def resolve(state: State) -> tuple[State, tuple[str, ...]]:
     result = replace(state, stack=state.stack[:-1])
     if isinstance(item, Draw):
         return _draw(result, item.count), ("resolve_trigger", "draw")
+    if isinstance(item, ActivatedDraw):
+        return _draw(result, item.effect.count), ("resolve_ability", "draw")
     uid = None
     if isinstance(item, Aimed):
         if not item.legal(state.board):
@@ -231,10 +246,11 @@ def resolve(state: State) -> tuple[State, tuple[str, ...]]:
 
 
 def use_permanent(state: State, source: str, index: int, **kwargs) -> tuple[State, tuple[str, ...]]:
-    """Bridge the lab's atomic permanent actions to zones between spell sequences."""
+    """Run an isolated permanent action with its draw abilities left on the stack."""
     if state.lost or state.stack:
         raise ValueError("Isolated activation requires an empty stack")
-    updated, events = activate(state.board, source, index, **kwargs)
-    count = updated.draws - state.board.draws
-    result = _leave(state, replace(updated, draws=state.board.draws))
-    return _draw(result, count), events
+    action = apply_activation(state.board, source, index, **kwargs)
+    result = _leave(state, action.board)
+    stack = (ActivatedDraw(action.effect),) if action.effect is not None else ()
+    events = action.events + (("activate",) if stack else ()) + ("trigger",) * len(action.triggers)
+    return replace(result, stack=stack + action.triggers), events

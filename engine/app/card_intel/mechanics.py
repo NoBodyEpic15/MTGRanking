@@ -96,6 +96,25 @@ _EQUIP = re.compile(
     r"Equip only as a sorcery\.\))?"
 )
 
+_SCRY_ACTION = re.compile(
+    r"Scry (?:[1-9]\d*)\."
+    r"(?: \(Look at the top card of your library\. "
+    r"You may put that card on the bottom\.\))?"
+)
+_MANA_WITH_DAMAGE = re.compile(r"(Add .+?\.) This land deals [1-9]\d* damage to you\.")
+
+
+def _unmodeled_optional_activation(line: str) -> bool:
+    # Only complete, voluntary actions may be left out when the caller chooses
+    # a different modeled ability. An unmodeled effect is never executable.
+    prefix, sep, action = line.partition(": ")
+    if not sep or not activation_cost(line, prefix):
+        return False
+    if _SCRY_ACTION.fullmatch(action):
+        return True
+    damage = _MANA_WITH_DAMAGE.fullmatch(action)
+    return bool(damage and isinstance(effect_of(damage[1]), Mana))
+
 
 @dataclass(frozen=True)
 class Face:
@@ -105,11 +124,14 @@ class Face:
     abilities: tuple[Ability, ...]
     unknown: tuple[str, ...]
 
-
     @property
     def blocking_text(self) -> tuple[str, ...]:
         """Retain unknown text for inspection and classify its impact on this lab."""
-        return tuple(line for line in self.unknown if not _COMBAT_LINE.fullmatch(line))
+        return tuple(
+            line
+            for line in self.unknown
+            if not _COMBAT_LINE.fullmatch(line) and not _unmodeled_optional_activation(line)
+        )
 
 
 def effect_of(action: str):

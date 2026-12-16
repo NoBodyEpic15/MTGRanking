@@ -67,17 +67,16 @@ Every deck evaluation answers 3 distinct questions:
 
 ---
 
-## 2026-12-16 — Executable permanent abilities v1
+## 2026-12-16 — Card understanding benchmark v1
 
-- Based on main after #30 and #31. Independent of the frozen #32 draw
-  review. [Scope and replay](engine/benchmarks/MECHANICS_LAB.md).
-- Printed costs, alternative sacrifices, explicit mana choices, entry,
-  equipment modifiers and death triggers share a face representation.
-  Six equipment probes matched the prior reference and a four-activation
-  mana sequence passed. 317 of 1,398 mana faces with a recognized ability
-  had no unknown lines in this narrow parser.
-- Offline only. Keep #32 review labels private. Next tackle restricted
-  mana, safe partial interpretation and multi-effect spells before R5.
+- [Antigravity handoff](docs/validation/ANTIGRAVITY_DRAW.md) and
+  [benchmark](engine/benchmarks/DRAW_STUDY.md) on top of #31.
+- Codex compared provider tags, a clause grammar, offline naive Bayes and
+  hybrid fallback on 76 development cases. Hybrid fixed eight abstentions
+  and introduced three false positives. Do not promote it yet.
+- Antigravity owns blind review of 100 disjoint front-text groups and
+  review of #30 and #31. Freeze the benchmark commit before seeing labels.
+  Independent outcomes pending. No runtime, scoring or API change.
 
 ## 2026-12-16 — First typed sacrifice choices
 

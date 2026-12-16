@@ -1,10 +1,11 @@
-"""Conservative compilation of complete, untargeted instant and sorcery faces."""
+"""Conservative compilation of complete, narrowly supported instant and sorcery faces."""
 
 import re
 from dataclasses import dataclass
 
-from .mechanics import MANA, Draw, Face, describe, effect_of
+from .mechanics import MANA, Draw, Face, Modifier, describe, effect_of
 from .sacrifice import Sacrifice, parse_sacrifice
+from .targeting import Move, Target, targeted
 
 
 @dataclass(frozen=True)
@@ -21,8 +22,9 @@ class Spell:
     sacrifice: Sacrifice | None
     quantity: int
     discard_option: bool
-    effects: tuple[Draw | Create, ...]
+    effects: tuple[Draw | Create | Move | Modifier, ...]
     evidence: str
+    target: Target | None = None
 
 
 TREASURE = describe(
@@ -68,7 +70,9 @@ def compile_spell(card: dict) -> Spell | None:
     choice = None
     quantity = 0
     discard_option = False
-    if len(lines) == 2:
+    if not lines:
+        return None
+    if lines[0].startswith("As an additional cost to cast this spell, "):
         cost = lines[0]
         if cost == "As an additional cost to cast this spell, discard a card.":
             discard_option = True
@@ -109,9 +113,23 @@ def compile_spell(card: dict) -> Spell | None:
             ):
                 return None
             quantity = 1
-    elif len(lines) != 1:
+        lines = lines[1:]
+    body = " ".join(lines)
+    # Keep token reminder text intact. Only split at supported sentence boundaries.
+    actions = effects(body)
+    if actions:
+        return Spell(face, choice, quantity, discard_option, actions, text)
+    if not body.endswith("."):
         return None
-    actions = effects(lines[-1])
-    if not actions:
+    clauses = body[:-1].split(". ")
+    first = targeted(clauses[0])
+    if not first:
         return None
-    return Spell(face, choice, quantity, discard_option, actions, text)
+    selector, action = first
+    ordered = [action]
+    for clause in clauses[1:]:
+        draw = effect_of(clause + ".")
+        if not isinstance(draw, Draw):
+            return None
+        ordered.append(draw)
+    return Spell(face, choice, quantity, discard_option, tuple(ordered), text, selector)

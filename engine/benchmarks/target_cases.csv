@@ -1,0 +1,118 @@
+name,pool,cost,target,effect,draw
+Aegis of the Heavens,CW,,creature,+1/+7,0
+Afflict,CCB,,creature,-1/-1,1
+Aggressive Urge,CG,,creature,+1/+1,1
+Altar's Light,CCWW,,artifact|enchantment,exile,0
+Angelic Edict,CCCCW,,creature|enchantment,exile,0
+Antagonize,CR,,creature,+4/+3,0
+Auger Spree,CBR,,creature,+4/-4,0
+Aura Blast,CW,,enchantment,destroy,1
+Befuddle,CCU,,creature,-4/-0,1
+Bewilder,CCU,,creature,-3/-0,1
+Bilbo's Deadly Slice,CBB,,creature,destroy,0
+Blessed Light,CCCCW,,creature|enchantment,exile,0
+Bone Splinters,B,creature,creature,destroy,0
+Boomerang,UU,,permanent,return,0
+Brute Force,R,,creature,+3/+3,0
+Bull Rush,R,,creature,+2/+0,0
+Caustic Rain,CCBB,,land,exile,0
+Craterize,CCCR,,land,destroy,0
+Dark Deed,CB,,creature,-4/-4,0
+Dark Remedy,CB,,creature,+1/+3,0
+Defiant Strike,W,,creature,+1/+0,1
+Demolish,CCCR,,artifact|land,destroy,0
+Demon's Grasp,CCCCB,,creature,-5/-5,0
+Demystify,W,,enchantment,destroy,0
+Desecration Plague,CCCG,,enchantment|land,destroy,0
+Desert Twister,CCCCGG,,permanent,destroy,0
+Disenchant,CW,,artifact|enchantment,destroy,0
+Disfigure,B,,creature,-2/-2,0
+Disorient,CCCU,,creature,-7/-0,0
+Disperse,CU,,nonland permanent,return,0
+Drag Under,CCU,,creature,return,1
+Dreadbore,BR,,creature|planeswalker,destroy,0
+Drown in Shapelessness,CU,,creature,return,0
+Erase,W,,enchantment,exile,0
+Eviscerate,CCCB,,creature,destroy,0
+Eyes of the Beholder,CCCCBB,,creature,-11/-11,0
+Fade into Antiquity,CCG,,artifact|enchantment,exile,0
+Fatal Fumes,CCCB,,creature,-4/-2,0
+Fate Forgotten,CCW,,artifact|enchantment,exile,0
+Feed the Serpent,CCBB,,creature|planeswalker,exile,0
+Fell,CB,,creature,destroy,0
+Feral Ferocity,CG,,creature,+4/+4,0
+Final Death,CCCCB,,creature,exile,0
+Final Reward,CCCCB,,creature,exile,0
+Final Vengeance,B,creature,creature,exile,0
+Finishing Blow,CCCCB,,creature|planeswalker,destroy,0
+Fists of the Anvil,CR,,creature,+4/+0,0
+Flatten,CCCB,,creature,-4/-4,0
+Fleeting Distraction,U,,creature,-1/-0,1
+Flowstone Infusion,R,,creature,+2/-2,0
+Giant Growth,G,,creature,+3/+3,0
+Go for the Throat,CB,,nonartifact creature,destroy,0
+Grasp of Darkness,BB,,creature,-4/-4,0
+Hero's Downfall,CBB,,creature|planeswalker,destroy,0
+Howling Fury,CCB,,creature,+4/+0,0
+Hydrosurge,U,,creature,-5/-0,0
+Ice Storm,CCG,,land,destroy,0
+Impale,CCBB,,creature,destroy,0
+Implode,CCCCR,,land,destroy,1
+Infuriate,R,,creature,+3/+2,0
+Iona's Judgment,CCCCW,,creature|enchantment,exile,0
+Ironwright's Cleansing,CCW,,artifact|enchantment,exile,0
+Lash of Malice,B,,creature,+2/-2,0
+Lash of the Whip,CCCCB,,creature,-4/-4,0
+Last Gasp,CB,,creature,-3/-3,0
+Lava Flow,CCCRR,,creature|land,destroy,0
+Leave in the Dust,CCCU,,nonland permanent,return,1
+Might of Oaks,CCCG,,creature,+7/+7,0
+Monstrous Growth,CG,,creature,+4/+4,0
+Mortify,CWB,,creature|enchantment,destroy,0
+Murder,CBB,,creature,destroy,0
+Naturalize,CG,,artifact|enchantment,destroy,0
+Overkill,CCB,,creature,-0/-9999,0
+Phyrexian Tribute,CCB,double,artifact,destroy,0
+Phytoburst,CG,,creature,+5/+5,0
+Powerstone Fracture,CB,creature,creature|planeswalker,destroy,0
+Qilin's Blessing,W,,creature,+2/+2,0
+Rain of Tears,CBB,,land,destroy,0
+Raze,R,land,land,destroy,0
+Rebellious Strike,CW,,creature,+3/+0,1
+Regress,CCU,,permanent,return,0
+Repulse,CCU,,creature,return,1
+Revoke Existence,CW,,artifact|enchantment,exile,0
+Scorpion's Sting,CB,,creature,-3/-3,0
+Scour from Existence,CCCCCCC,,permanent,exile,0
+Shatter,CR,,artifact,destroy,0
+Shocking Grasp,CU,,creature,-2/-0,1
+Show of Valor,CW,,creature,+2/+4,0
+Shrink,G,,creature,-5/-0,0
+Sinkhole,BB,,land,destroy,0
+Slice in Twain,CCGG,,artifact|enchantment,destroy,1
+Smash,CCR,,artifact,destroy,1
+Smelt,R,,artifact,destroy,0
+Stab,B,,creature,-2/-2,0
+Stone Rain,CCR,,land,destroy,0
+Strangling Spores,CCCB,,creature,-3/-3,0
+Sudden Strength,CCCG,,creature,+3/+3,1
+Sugar Rush,CB,,creature,+3/+0,1
+Symbol of Unsummoning,CCU,,creature,return,1
+Tar Snare,CCB,,creature,-3/-2,0
+Throttle,CCCCB,,creature,-4/-4,0
+Titanic Growth,CG,,creature,+4/+4,0
+True Love's Kiss,CCWW,,artifact|enchantment,exile,1
+Unsummon,U,,creature,return,0
+Utter End,CCWB,,nonland permanent,exile,0
+Verdigris,CCG,,artifact,destroy,0
+Vindicate,CWB,,permanent,destroy,0
+Void Snare,U,,nonland permanent,return,0
+Volcanic Upheaval,CCCR,,land,destroy,0
+Wander Off,CCCB,,creature,exile,0
+Waste Away,CCCCB,discard,creature,-5/-5,0
+Wicked Reward,CB,creature,creature,+4/+2,0
+Wielding the Green Dragon,CG,,creature,+4/+4,0
+Winter's Grasp,CGG,,land,destroy,0
+Worthy Cost,B,creature,creature|planeswalker,exile,0
+Wrecking Ball,CCBR,,creature|land,destroy,0
+Wring Flesh,B,,creature,-3/-1,0

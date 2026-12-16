@@ -1,7 +1,7 @@
 """One controller, explicit actions, resolved in isolation. No dashboard dependency."""
 
 import re
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 from app.card_intel.mechanics import COLORS, MANA, Attach, Draw, Face, Mana, Modifier, Spending
 
@@ -15,6 +15,9 @@ class Permanent:
     sick: bool = False
     attached_to: str | None = None
     sacrificable: bool = True
+    temporary: Modifier = Modifier(0, 0)
+    # dataclasses.replace preserves identity across changes to the same permanent.
+    incarnation: object = field(default_factory=object, repr=False, compare=False)
 
     @property
     def kinds(self):
@@ -47,6 +50,8 @@ def enter(board: Board, uid: str, face: Face, *, toughness: int | None = None) -
 
 def next_turn(board: Board) -> Board:
     """Advance to next own untap with no intervening effects or floating mana."""
+    if any(p.temporary != Modifier(0, 0) for p in board.objects.values()):
+        raise ValueError("Run spell lab cleanup before advancing")
     return replace(
         board,
         pool="",
@@ -115,13 +120,14 @@ def generated(effect: Mana, identity: str, color: str | None) -> str:
     return color
 
 
-def depart(objects, leaving, exile, events, pending):
+def depart(objects, leaving, exile, events, pending, *, bounce=False):
     """Update an action's private copy using attachments from before simultaneous departures."""
     before = tuple(objects.items())
     for uid in leaving:
         dying = objects.pop(uid)
-        death = "creature" in dying.kinds and not exile
-        events.append("exile" if exile else "dies" if death else "graveyard")
+        death = "creature" in dying.kinds and not (exile or bounce)
+        destination = "exile" if exile else "dies" if death else "graveyard"
+        events.append("hand" if bounce else destination)
         for key, equipment in before:
             if equipment.attached_to == uid:
                 if death:
@@ -147,7 +153,7 @@ def check_toughness(board, objects, events, pending):
             for a in p.face.abilities
             if isinstance(a.effect, Modifier)
         )
-        if permanent.toughness + modifier <= 0:
+        if permanent.toughness + modifier + permanent.temporary.toughness <= 0:
             events.append("zero_toughness")
             depart(objects, (uid,), board.exile_instead, events, pending)
 

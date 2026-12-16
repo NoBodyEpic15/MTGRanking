@@ -67,6 +67,17 @@ Every deck evaluation answers 3 distinct questions:
 
 ---
 
+## 2026-12-16 — Card understanding benchmark v1
+
+- [Antigravity handoff](docs/validation/ANTIGRAVITY_DRAW.md) and
+  [benchmark](engine/benchmarks/DRAW_STUDY.md) on top of #31.
+- Codex compared provider tags, a clause grammar, offline naive Bayes and
+  hybrid fallback on 76 development cases. Hybrid fixed eight abstentions
+  and introduced three false positives. Do not promote it yet.
+- Antigravity owns blind review of 100 disjoint front-text groups and
+  review of #30 and #31. Freeze the benchmark commit before seeing labels.
+  Independent outcomes pending. No runtime, scoring or API change.
+
 ## 2026-12-16 — First typed sacrifice choices
 
 - Follow-up to #30. [Updated audit](engine/benchmarks/MECHANICS_AUDIT.md)

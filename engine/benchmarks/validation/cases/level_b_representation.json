@@ -1171,6 +1171,923 @@
       "support_status": "unsupported_mechanic",
       "title": "Glorious Anthem creature buff awaits layer-7c anthem representation",
       "tracking_note": ""
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "effects": [
+          "Move"
+        ],
+        "expect_target": true,
+        "target_excluded": null,
+        "target_kinds": [
+          "creature",
+          "planeswalker"
+        ]
+      },
+      "id": "LB-037",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Dreadbore destroys one target creature or planeswalker with no unsupported qualifiers.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "B",
+            "R"
+          ],
+          "colors": [
+            "B",
+            "R"
+          ],
+          "edhrec_rank": 4729,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/a/5/a5134828-5876-4d17-b0bb-f7e80e54c100.jpg?1783913290",
+            "normal": "https://cards.scryfall.io/normal/front/a/5/a5134828-5876-4d17-b0bb-f7e80e54c100.jpg?1783913290",
+            "small": "https://cards.scryfall.io/small/front/a/5/a5134828-5876-4d17-b0bb-f7e80e54c100.jpg?1783913290"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "not_legal",
+            "paupercommander": "not_legal",
+            "penny": "legal",
+            "pioneer": "legal",
+            "predh": "not_legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{B}{R}",
+          "name": "Dreadbore",
+          "name_normalized": "dreadbore",
+          "oracle_id": "d685799f-cc1a-40d6-9df6-d05b8b1f5b13",
+          "oracle_tags": [],
+          "oracle_text": "Destroy target creature or planeswalker.",
+          "prices": {
+            "eur": "0.46",
+            "eur_foil": "0.73",
+            "tix": "0.06",
+            "usd": "0.88",
+            "usd_etched": null,
+            "usd_foil": "0.89"
+          },
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Dreadbore compiles single target ['creature', 'planeswalker'] Move('destroy')"
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "effects": [
+          "Move"
+        ],
+        "expect_target": true,
+        "target_excluded": "land"
+      },
+      "id": "LB-038",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Disperse returns one target nonland permanent to its owner's hand.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "U"
+          ],
+          "colors": [
+            "U"
+          ],
+          "edhrec_rank": 12798,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/2/f/2ff7c89c-41dc-4ac3-bbce-38ab86f435ea.jpg?1783934590",
+            "normal": "https://cards.scryfall.io/normal/front/2/f/2ff7c89c-41dc-4ac3-bbce-38ab86f435ea.jpg?1783934590",
+            "small": "https://cards.scryfall.io/small/front/2/f/2ff7c89c-41dc-4ac3-bbce-38ab86f435ea.jpg?1783934590"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "legal",
+            "predh": "legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{1}{U}",
+          "name": "Disperse",
+          "name_normalized": "disperse",
+          "oracle_id": "9d8fe3f8-5027-4f9e-999e-e277caa96478",
+          "oracle_tags": [],
+          "oracle_text": "Return target nonland permanent to its owner's hand.",
+          "prices": {
+            "eur": "0.03",
+            "eur_foil": "0.35",
+            "tix": "0.03",
+            "usd": "0.16",
+            "usd_etched": null,
+            "usd_foil": "0.48"
+          },
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Disperse compiles permanent target excluding land with bounce Move"
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "effects": [
+          "Move",
+          "Draw"
+        ],
+        "expect_target": true,
+        "target_kinds": [
+          "enchantment"
+        ]
+      },
+      "id": "LB-039",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Aura Blast chains two ordered effects: destroy target enchantment, then draw a card.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "W"
+          ],
+          "colors": [
+            "W"
+          ],
+          "edhrec_rank": 13979,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/0/9/090f5ad6-e10e-49b3-8643-51a4e792517c.jpg?1783945631",
+            "normal": "https://cards.scryfall.io/normal/front/0/9/090f5ad6-e10e-49b3-8643-51a4e792517c.jpg?1783945631",
+            "small": "https://cards.scryfall.io/small/front/0/9/090f5ad6-e10e-49b3-8643-51a4e792517c.jpg?1783945631"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "not_legal",
+            "commander": "legal",
+            "competitivebrawl": "not_legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "not_legal",
+            "historic": "not_legal",
+            "legacy": "legal",
+            "modern": "not_legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "not_legal",
+            "pioneer": "not_legal",
+            "predh": "legal",
+            "premodern": "legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "not_legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{1}{W}",
+          "name": "Aura Blast",
+          "name_normalized": "aura blast",
+          "oracle_id": "4e3c3bdc-667d-42ec-b960-159a39c53cb3",
+          "oracle_tags": [],
+          "oracle_text": "Destroy target enchantment.\nDraw a card.",
+          "prices": {
+            "eur": "0.30",
+            "eur_foil": "1.72",
+            "tix": "0.04",
+            "usd": "0.19",
+            "usd_etched": null,
+            "usd_foil": "3.26"
+          },
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Aura Blast compiles targeted enchantment removal followed by cantrip Draw"
+    },
+    {
+      "category": "alternative_costs",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "effects": [
+          "Move"
+        ],
+        "expect_target": true,
+        "quantity": 1,
+        "sacrifice_kinds": [
+          "creature",
+          "enchantment"
+        ],
+        "target_kinds": [
+          "creature"
+        ]
+      },
+      "id": "LB-040",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Final Vengeance combines an alternative creature/enchantment sacrifice additional cost with exiled creature targeting.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "color_identity": [
+            "B"
+          ],
+          "colors": [
+            "B"
+          ],
+          "edhrec_rank": 5726,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/6/4/648da934-71f6-4945-a08f-09698414417b.jpg?1783909482",
+            "normal": "https://cards.scryfall.io/normal/front/6/4/648da934-71f6-4945-a08f-09698414417b.jpg?1783909482",
+            "small": "https://cards.scryfall.io/small/front/6/4/648da934-71f6-4945-a08f-09698414417b.jpg?1783909482"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "not_legal",
+            "pioneer": "legal",
+            "predh": "not_legal",
+            "premodern": "not_legal",
+            "standard": "legal",
+            "standardbrawl": "legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{B}",
+          "name": "Final Vengeance",
+          "name_normalized": "final vengeance",
+          "oracle_id": "cdba7f43-df9e-4bfb-9480-721c787ad051",
+          "oracle_tags": [],
+          "oracle_text": "As an additional cost to cast this spell, sacrifice a creature or enchantment.\nExile target creature.",
+          "prices": {
+            "eur": "0.08",
+            "eur_foil": "0.22",
+            "tix": "0.03",
+            "usd": "0.22",
+            "usd_etched": null,
+            "usd_foil": "0.31"
+          },
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Final Vengeance compiles sacrifice ['creature', 'enchantment'] cost + creature target"
+    },
+    {
+      "category": "counters_and_stat_mods",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "effects": [
+          "Modifier",
+          "Draw"
+        ],
+        "expect_target": true,
+        "target_kinds": [
+          "creature"
+        ]
+      },
+      "id": "LB-041",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Afflict models temporary -1/-1 until end of turn followed by Draw(1).",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "color_identity": [
+            "B"
+          ],
+          "colors": [
+            "B"
+          ],
+          "edhrec_rank": 19952,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/2/0/20f18447-2853-469b-b3b3-20d6bcafa6e7.jpg?1783943043",
+            "normal": "https://cards.scryfall.io/normal/front/2/0/20f18447-2853-469b-b3b3-20d6bcafa6e7.jpg?1783943043",
+            "small": "https://cards.scryfall.io/small/front/2/0/20f18447-2853-469b-b3b3-20d6bcafa6e7.jpg?1783943043"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "not_legal",
+            "commander": "legal",
+            "competitivebrawl": "not_legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "not_legal",
+            "historic": "not_legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "not_legal",
+            "predh": "legal",
+            "premodern": "legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "not_legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{2}{B}",
+          "name": "Afflict",
+          "name_normalized": "afflict",
+          "oracle_id": "471f6ad3-cf01-42dd-a519-ea8e13039fea",
+          "oracle_tags": [],
+          "oracle_text": "Target creature gets -1/-1 until end of turn.\nDraw a card.",
+          "prices": {
+            "eur": "0.05",
+            "eur_foil": "0.36",
+            "tix": "0.04",
+            "usd": "0.32",
+            "usd_etched": null,
+            "usd_foil": "0.50"
+          },
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Afflict compiles temporary [-1/-1] Modifier plus Draw cantrip"
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "expect_abstain": true
+      },
+      "id": "LB-042",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "Color-restricted target qualifier 'nonblack creature' is outside supported target kinds and must abstain.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "B"
+          ],
+          "colors": [
+            "B"
+          ],
+          "edhrec_rank": 2274,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/5/d/5dcd0c4e-4047-47a2-8969-c62616d457c2.jpg?1783903090",
+            "normal": "https://cards.scryfall.io/normal/front/5/d/5dcd0c4e-4047-47a2-8969-c62616d457c2.jpg?1783903090",
+            "small": "https://cards.scryfall.io/small/front/5/d/5dcd0c4e-4047-47a2-8969-c62616d457c2.jpg?1783903090"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "legal",
+            "predh": "legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{1}{B}",
+          "name": "Doom Blade",
+          "name_normalized": "doom blade",
+          "oracle_id": "59e7f2ae-4535-4191-98be-3e65b6b2befa",
+          "oracle_tags": [],
+          "oracle_text": "Destroy target nonblack creature.",
+          "prices": {
+            "eur": "0.24",
+            "eur_foil": null,
+            "tix": "0.02",
+            "usd": "0.33",
+            "usd_etched": null,
+            "usd_foil": null
+          },
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Doom Blade ('nonblack creature') fails closed in compile_spell"
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "expect_abstain": true
+      },
+      "id": "LB-043",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "Unsupported second clause ('Its controller gains life equal to its power') must abstain in full.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "color_identity": [
+            "W"
+          ],
+          "colors": [
+            "W"
+          ],
+          "edhrec_rank": 11,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/f/7/f7e12477-d59f-442b-a678-1be746d0b7be.jpg?1789599810",
+            "normal": "https://cards.scryfall.io/normal/front/f/7/f7e12477-d59f-442b-a678-1be746d0b7be.jpg?1789599810",
+            "small": "https://cards.scryfall.io/small/front/f/7/f7e12477-d59f-442b-a678-1be746d0b7be.jpg?1789599810"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "banned",
+            "legacy": "legal",
+            "modern": "not_legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "not_legal",
+            "paupercommander": "not_legal",
+            "penny": "not_legal",
+            "pioneer": "not_legal",
+            "predh": "legal",
+            "premodern": "legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{W}",
+          "name": "Swords to Plowshares",
+          "name_normalized": "swords to plowshares",
+          "oracle_id": "b1544f21-7e98-461b-aed5-e748b0168c52",
+          "oracle_tags": [],
+          "oracle_text": "Exile target creature. Its controller gains life equal to its power.",
+          "prices": {
+            "eur": "1.58",
+            "eur_foil": null,
+            "tix": "0.02",
+            "usd": "1.35",
+            "usd_etched": null,
+            "usd_foil": null
+          },
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Swords to Plowshares (opponent life gain side effect) abstains safely"
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "expect_abstain": true
+      },
+      "id": "LB-044",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "MV-restricted targeting must not compile as unrestricted 'permanent' removal.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "B",
+            "W"
+          ],
+          "colors": [
+            "B",
+            "W"
+          ],
+          "edhrec_rank": 400,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/2/c/2c09f45f-54a5-47b5-afd7-9ac7c05438e7.jpg?1789599827",
+            "normal": "https://cards.scryfall.io/normal/front/2/c/2c09f45f-54a5-47b5-afd7-9ac7c05438e7.jpg?1789599827",
+            "small": "https://cards.scryfall.io/small/front/2/c/2c09f45f-54a5-47b5-afd7-9ac7c05438e7.jpg?1789599827"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "not_legal",
+            "paupercommander": "not_legal",
+            "penny": "legal",
+            "pioneer": "legal",
+            "predh": "not_legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{W}{B}",
+          "name": "Despark",
+          "name_normalized": "despark",
+          "oracle_id": "bd16434d-55ea-4c5a-a9ef-752971a4af16",
+          "oracle_tags": [],
+          "oracle_text": "Exile target permanent with mana value 4 or greater.",
+          "prices": {
+            "eur": "0.18",
+            "eur_foil": null,
+            "tix": "0.04",
+            "usd": "0.24",
+            "usd_etched": null,
+            "usd_foil": null
+          },
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Despark ('mana value 4 or greater') fails closed without dropping restriction"
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "expect_abstain": true
+      },
+      "id": "LB-045",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "Modal spells must abstain rather than miscompiling a single branch.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "R"
+          ],
+          "colors": [
+            "R"
+          ],
+          "edhrec_rank": 144,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/8/4/847b4081-25c9-4a9a-a2f3-d5fdadbfe81b.jpg?1793111894",
+            "normal": "https://cards.scryfall.io/normal/front/8/4/847b4081-25c9-4a9a-a2f3-d5fdadbfe81b.jpg?1793111894",
+            "small": "https://cards.scryfall.io/small/front/8/4/847b4081-25c9-4a9a-a2f3-d5fdadbfe81b.jpg?1793111894"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "not_legal",
+            "pioneer": "legal",
+            "predh": "not_legal",
+            "premodern": "not_legal",
+            "standard": "legal",
+            "standardbrawl": "legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{1}{R}",
+          "name": "Abrade",
+          "name_normalized": "abrade",
+          "oracle_id": "f9db72dc-9a5b-48a4-a86e-7464d9a2166a",
+          "oracle_tags": [],
+          "oracle_text": "Choose one \u2014\n\u2022 Abrade deals 3 damage to target creature.\n\u2022 Destroy target artifact.",
+          "prices": {
+            "eur": "0.13",
+            "eur_foil": null,
+            "tix": "0.02",
+            "usd": "0.30",
+            "usd_etched": null,
+            "usd_foil": null
+          },
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Abrade (modal 'Choose one') abstains cleanly in compile_spell"
+    },
+    {
+      "category": "alternative_costs",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "expect_abstain": true
+      },
+      "id": "LB-046",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "Current spells.py whitelists exact Deadly Dispute discard option only and abstains on creature/discard.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "color_identity": [
+            "B"
+          ],
+          "colors": [
+            "B"
+          ],
+          "edhrec_rank": 2837,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/1/e/1ee98955-4c47-4d45-9377-608dfa755337.jpg?1783926865",
+            "normal": "https://cards.scryfall.io/normal/front/1/e/1ee98955-4c47-4d45-9377-608dfa755337.jpg?1783926865",
+            "small": "https://cards.scryfall.io/small/front/1/e/1ee98955-4c47-4d45-9377-608dfa755337.jpg?1783926865"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "not_legal",
+            "pioneer": "not_legal",
+            "predh": "not_legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{B}",
+          "name": "Bone Shards",
+          "name_normalized": "bone shards",
+          "oracle_id": "6e760cfe-45b9-4a3f-b2e2-4ca6ec2bd13a",
+          "oracle_tags": [],
+          "oracle_text": "As an additional cost to cast this spell, sacrifice a creature or discard a card.\nDestroy target creature or planeswalker.",
+          "prices": {
+            "eur": "0.21",
+            "eur_foil": "0.24",
+            "tix": "0.03",
+            "usd": "0.30",
+            "usd_etched": null,
+            "usd_foil": "0.36"
+          },
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Bone Shards (alternative sac-or-discard + targeted destroy) abstains safely"
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "expect_abstain": true
+      },
+      "id": "LB-047",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "Unsupported prevention clause 'It can't be regenerated' causes safe abstention.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "B",
+            "R"
+          ],
+          "colors": [
+            "B",
+            "R"
+          ],
+          "edhrec_rank": 228,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/a/3/a3666439-e859-417b-b39e-5f14dbef81d8.jpg?1793197541",
+            "normal": "https://cards.scryfall.io/normal/front/a/3/a3666439-e859-417b-b39e-5f14dbef81d8.jpg?1793197541",
+            "small": "https://cards.scryfall.io/small/front/a/3/a3666439-e859-417b-b39e-5f14dbef81d8.jpg?1793197541"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "not_legal",
+            "pioneer": "not_legal",
+            "predh": "legal",
+            "premodern": "legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{B}{R}",
+          "name": "Terminate",
+          "name_normalized": "terminate",
+          "oracle_id": "6257c2fd-005f-41e3-8a72-af76df1eb134",
+          "oracle_tags": [],
+          "oracle_text": "Destroy target creature. It can't be regenerated.",
+          "prices": {
+            "eur": "0.22",
+            "eur_foil": null,
+            "tix": "0.02",
+            "usd": "0.30",
+            "usd_etched": null,
+            "usd_foil": null
+          },
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Terminate ('It can't be regenerated') abstains cleanly rather than ignoring regeneration clause"
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "B_sacrifice_review",
+      "expected": {
+        "forbidden_actor": "controller"
+      },
+      "id": "LB-048",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "'Any opponent may activate' grants activation permission solely to opponents, never the controller.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 0.0,
+          "name": "Any Opp Sac",
+          "oracle_text": "{1}{B}, Sacrifice a creature: Draw a card. Any opponent may activate this ability.",
+          "type_line": "Creature \u2014 Demon"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "review_sacrifices must NOT attribute 'Any opponent may activate this ability' to controller",
+      "tracking_note": "Known bug in PR #40 sacrifice.opponents_only regex."
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "B_sacrifice_review",
+      "expected": {
+        "actor": "opponents_only",
+        "kinds": [
+          "creature"
+        ],
+        "min_choices": 1
+      },
+      "id": "LB-049",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "PR #40 explicitly classifies 'Only your opponents may activate' with actor='opponents_only'.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 0.0,
+          "name": "Only Opp Sac",
+          "oracle_text": "{T}, Sacrifice a creature: Draw a card. Only your opponents may activate this ability.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "review_sacrifices parses 'Only your opponents may activate this ability' as opponents_only"
     }
   ]
 }

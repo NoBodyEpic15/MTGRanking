@@ -44,15 +44,16 @@ Success at one level never assumes success at another. False positives emitted o
 
 ---
 
-## Baseline Benchmark Summary (`38caacd`, Public Dev Corpus `N = 204`)
+## Baseline Benchmark Summary (`a075093`, Public Dev Corpus `N = 244`)
 
-- **Overall:** `TP=57`, `FP=24`, `TN=48`, `FN=32`, `ABSTAIN=22 (+19/-3)`, `UNSUPPORTED=21` | **Precision:** `70.4%` | **Strict Recall:** `52.8%` | **Supported Recall:** `64.0%` | **Attempted Coverage:** `78.9%` | **Attempted Accuracy:** `65.2%`
-- **By Level:**
-  - `A_oracle_interpretation` (`N=55`): `TP=13, FP=13, TN=10, FN=18, ABSTAIN=1` (`Prec=50.0%`, `Acc=42.6%`)
-  - `B_structured_representation` (`N=36`): `TP=13, FP=1, TN=10, FN=0, ABSTAIN=12` (`Prec=92.9%`, `Acc=95.8%`)
-  - `C_legal_action` (`N=35`): `TP=8, FP=2, TN=17, FN=3, ABSTAIN=3, UNSUP=2` (`Prec=80.0%`, `Acc=83.3%`)
-  - `D_effect_resolution` (`N=30`): `TP=21, FP=0, TN=2, FN=1, ABSTAIN=6` (`Prec=100.0%`, `Acc=95.8%`)
-  - `E_contextual_interaction` (`N=48`): `TP=2, FP=8, TN=9, FN=10, UNSUP=19` (`Prec=20.0%`, `Acc=37.9%`)
+- **Overall:** `TP=71`, `FP=21`, `TN=72`, `FN=36`, `ABSTAIN=23 (+20/-3)`, `UNSUPPORTED=21` | **Precision:** `77.2%` | **Strict Recall:** `55.9%` | **Supported Recall:** `66.4%` | **Attempted Coverage:** `82.0%` | **Attempted Accuracy:** `71.5%`
+- **PR #40 Delta on Prior `N = 204` Baseline (`38caacd` → `a075093`):** Precision `+5.6pp` (`70.4% → 76.0%`), Attempted Accuracy `+3.7pp` (`65.2% → 68.9%`), zero regressions — all `6` tracked sacrifice-attribution FPs (`LA-028`, `LA-029`, `LA-030`, `LA-031`, `LB-026`, `LE-025`) flipped directly to `TN`.
+- **By Level (`N = 244`):**
+  - `A_oracle_interpretation` (`N=61`): `TP=15, FP=10, TN=16, FN=18, ABSTAIN=2` (`Prec=60.0%`, `Cov=96.7%`, `Acc=52.5%`)
+  - `B_structured_representation` (`N=49`): `TP=19, FP=1, TN=17, FN=0, ABSTAIN=12` (`Prec=95.0%`, `Cov=75.5%`, `Acc=97.3%`)
+  - `C_legal_action` (`N=46`): `TP=9, FP=2, TN=24, FN=6, ABSTAIN=3, UNSUP=2` (`Prec=81.8%`, `Cov=89.1%`, `Acc=80.5%`)
+  - `D_effect_resolution` (`N=38`): `TP=26, FP=0, TN=4, FN=2, ABSTAIN=6` (`Prec=100.0%`, `Cov=84.2%`, `Acc=93.8%`)
+  - `E_contextual_interaction` (`N=50`): `TP=2, FP=8, TN=11, FN=10, UNSUP=19` (`Prec=20.0%`, `Cov=62.0%`, `Acc=41.9%`)
 
 ---
 

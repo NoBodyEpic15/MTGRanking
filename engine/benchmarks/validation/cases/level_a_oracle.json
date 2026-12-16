@@ -1852,6 +1852,339 @@
       "support_status": "supported",
       "title": "Rhystic Study opponent-triggered condition preserves controller draw signal",
       "tracking_note": ""
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "A_sacrifice_actor",
+      "expected": {
+        "forbidden_pairs": [
+          [
+            "sacrifice_creature",
+            "provides"
+          ],
+          [
+            "creature_token",
+            "uses"
+          ]
+        ]
+      },
+      "id": "LA-056",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Each-player ETB edict is table removal/punisher, not an explicit controller sacrifice outlet.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "color_identity": [
+            "B"
+          ],
+          "colors": [
+            "B"
+          ],
+          "edhrec_rank": 5495,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/5/3/532c5b14-75cf-4e4c-9b80-2d56a86e2844.jpg?1783923886",
+            "normal": "https://cards.scryfall.io/normal/front/5/3/532c5b14-75cf-4e4c-9b80-2d56a86e2844.jpg?1783923886",
+            "small": "https://cards.scryfall.io/small/front/5/3/532c5b14-75cf-4e4c-9b80-2d56a86e2844.jpg?1783923886"
+          },
+          "keywords": [
+            "Flying"
+          ],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "not_legal",
+            "paupercommander": "not_legal",
+            "penny": "not_legal",
+            "pioneer": "legal",
+            "predh": "not_legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{2}{B}",
+          "name": "Gravelighter",
+          "name_normalized": "gravelighter",
+          "oracle_id": "45ef5ea9-70a6-4999-8778-6a11cb97d28e",
+          "oracle_tags": [],
+          "oracle_text": "Flying\nWhen this creature enters, draw a card if a creature died this turn. Otherwise, each player sacrifices a creature of their choice.",
+          "prices": {
+            "eur": "0.18",
+            "eur_foil": "0.38",
+            "tix": "0.03",
+            "usd": "0.35",
+            "usd_etched": null,
+            "usd_foil": "0.42"
+          },
+          "type_line": "Creature \u2014 Spirit"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Gravelighter each_player sacrifice must NOT project controller outlet or token use"
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "A_sacrifice_actor",
+      "expected": {
+        "forbidden_controller_choice": true,
+        "forbidden_pairs": [
+          [
+            "sacrifice_creature",
+            "provides"
+          ],
+          [
+            "creature_token",
+            "uses"
+          ]
+        ]
+      },
+      "id": "LA-057",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "CR 118.1 / CR 602.2: When text restricts activation to opponents ('Any opponent may activate'), controller cannot use it as a controller sacrifice outlet.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 4.0,
+          "mana_cost": "{2}{B}{B}",
+          "name": "Opponent Sac Outlet",
+          "oracle_text": "{1}{B}, Sacrifice a creature: Draw a card. Any opponent may activate this ability.",
+          "type_line": "Creature \u2014 Demon"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "'Any opponent may activate this ability' sacrifice must NOT emit controller signals",
+      "tracking_note": "Known bug in PR #40: sacrifice.opponents_only requires literal word 'only', missing 'Any opponent may activate'."
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "A_sacrifice_actor",
+      "expected": {
+        "forbidden_controller_choice": true,
+        "forbidden_pairs": [
+          [
+            "sacrifice_creature",
+            "provides"
+          ],
+          [
+            "creature_token",
+            "uses"
+          ],
+          [
+            "draw",
+            "provides"
+          ]
+        ]
+      },
+      "id": "LA-058",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "CR 602.2: Abilities only opponents may activate supply neither sacrifice outlets nor draw to the permanent's controller.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 3.0,
+          "mana_cost": "{3}",
+          "name": "Opp Only Draw Artifact",
+          "oracle_text": "{T}, Sacrifice a creature: Draw a card. Only your opponents may activate this ability.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "'Only your opponents may activate' ability must NOT emit controller draw or sac signals"
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "A_sacrifice_actor",
+      "expected": {
+        "expected_actor": "target_player"
+      },
+      "id": "LA-059",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "PR #40 keeps target_player sacrifice metadata visible in profile.sacrifice_choices even when excluded from controller synergy links.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "B"
+          ],
+          "colors": [
+            "B"
+          ],
+          "edhrec_rank": 11325,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/4/e/4eabbed2-1399-4cf1-9eba-b53c56caced4.jpg?1783933130",
+            "normal": "https://cards.scryfall.io/normal/front/4/e/4eabbed2-1399-4cf1-9eba-b53c56caced4.jpg?1783933130",
+            "small": "https://cards.scryfall.io/small/front/4/e/4eabbed2-1399-4cf1-9eba-b53c56caced4.jpg?1783933130"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "not_legal",
+            "commander": "legal",
+            "competitivebrawl": "not_legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "not_legal",
+            "historic": "not_legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "not_legal",
+            "pioneer": "not_legal",
+            "predh": "legal",
+            "premodern": "legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "not_legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{1}{B}",
+          "name": "Diabolic Edict",
+          "name_normalized": "diabolic edict",
+          "oracle_id": "058917c1-21ab-488a-9f9c-591c55f3c596",
+          "oracle_tags": [],
+          "oracle_text": "Target player sacrifices a creature of their choice.",
+          "prices": {
+            "eur": "0.14",
+            "eur_foil": "0.46",
+            "tix": "0.03",
+            "usd": "0.33",
+            "usd_etched": null,
+            "usd_foil": "0.68"
+          },
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Diabolic Edict retains structured actor='target_player' choice while staying off controller links"
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "A_sacrifice_actor",
+      "expected": {
+        "expected_actor": "any_player"
+      },
+      "id": "LA-060",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Shared table land-sacrifice outlets preserve actor='any_player' in sacrifice_choices without pretending to be controller-only.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "U"
+          ],
+          "colors": [
+            "U"
+          ],
+          "edhrec_rank": 17688,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/1/a/1a4b87ff-42a9-4ea0-a79e-1208ca35ffb2.jpg?1783945791",
+            "normal": "https://cards.scryfall.io/normal/front/1/a/1a4b87ff-42a9-4ea0-a79e-1208ca35ffb2.jpg?1783945791",
+            "small": "https://cards.scryfall.io/small/front/1/a/1a4b87ff-42a9-4ea0-a79e-1208ca35ffb2.jpg?1783945791"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "not_legal",
+            "commander": "legal",
+            "competitivebrawl": "not_legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "not_legal",
+            "historic": "not_legal",
+            "legacy": "legal",
+            "modern": "not_legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "not_legal",
+            "paupercommander": "not_legal",
+            "penny": "not_legal",
+            "pioneer": "not_legal",
+            "predh": "legal",
+            "premodern": "legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "not_legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{1}{U}",
+          "name": "Excavation",
+          "name_normalized": "excavation",
+          "oracle_id": "9f7b2ec6-a828-499b-a2ac-766bdaaf30c1",
+          "oracle_tags": [],
+          "oracle_text": "{1}, Sacrifice a land: Draw a card. Any player may activate this ability.",
+          "prices": {
+            "eur": "0.30",
+            "eur_foil": "6.35",
+            "tix": "0.07",
+            "usd": "0.29",
+            "usd_etched": null,
+            "usd_foil": "11.77"
+          },
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Excavation retains structured actor='any_player' choice in profile metadata"
+    },
+    {
+      "category": "alternative_costs",
+      "evaluator_kind": "A_sacrifice_actor",
+      "expected": {
+        "channel": "sacrifice_creature",
+        "direction": "provides",
+        "expected_actor": "controller"
+      },
+      "id": "LA-061",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Controller-paid alternative sacrifice allowing any artifact or another creature should emit both artifact and creature sacrifice channels.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 3.0,
+          "mana_cost": "{3}",
+          "name": "Asymmetric Outlet",
+          "oracle_text": "Sacrifice an artifact or another creature: Draw a card.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Asymmetric 'Sacrifice an artifact or another creature' parses controller sacrifice choice",
+      "tracking_note": "Known gap: sacrifice.py requires shared leading article, dropping 'or another <kind>' into unparsed_sacrifices."
     }
   ]
 }

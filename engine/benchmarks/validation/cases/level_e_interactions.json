@@ -2346,6 +2346,233 @@
       "support_status": "unsupported_mechanic",
       "title": "Grafdigger's Cage prevents casting from graveyards (Underworld Breach)",
       "tracking_note": "card_intel currently has no conflict / anti-synergy edge representation"
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "creature_token",
+        "source": "Avenger of Zendikar",
+        "target": "Gravelighter"
+      },
+      "id": "LE-049",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Each-player ETB sacrifice is not a controller sacrifice payoff for token generators.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 7.0,
+          "color_identity": [
+            "G"
+          ],
+          "colors": [
+            "G"
+          ],
+          "edhrec_rank": 306,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/c/6/c6f1e60f-a195-4590-80b0-86767de6c423.jpg?1783904552",
+            "normal": "https://cards.scryfall.io/normal/front/c/6/c6f1e60f-a195-4590-80b0-86767de6c423.jpg?1783904552",
+            "small": "https://cards.scryfall.io/small/front/c/6/c6f1e60f-a195-4590-80b0-86767de6c423.jpg?1783904552"
+          },
+          "keywords": [
+            "Landfall"
+          ],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "not_legal",
+            "commander": "legal",
+            "competitivebrawl": "not_legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "not_legal",
+            "historic": "not_legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "not_legal",
+            "paupercommander": "not_legal",
+            "penny": "legal",
+            "pioneer": "not_legal",
+            "predh": "legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "not_legal",
+            "tlr": "not_legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{5}{G}{G}",
+          "name": "Avenger of Zendikar",
+          "name_normalized": "avenger of zendikar",
+          "oracle_id": "4ba5b3f6-503b-43e6-b66e-4f8c55cffed7",
+          "oracle_tags": [],
+          "oracle_text": "When this creature enters, create a 0/1 green Plant creature token for each land you control.\nLandfall \u2014 Whenever a land you control enters, you may put a +1/+1 counter on each Plant creature you control.",
+          "prices": {
+            "eur": "0.64",
+            "eur_foil": null,
+            "tix": "0.15",
+            "usd": "0.81",
+            "usd_etched": null,
+            "usd_foil": null
+          },
+          "type_line": "Creature \u2014 Elemental"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "color_identity": [
+            "B"
+          ],
+          "colors": [
+            "B"
+          ],
+          "edhrec_rank": 5495,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/5/3/532c5b14-75cf-4e4c-9b80-2d56a86e2844.jpg?1783923886",
+            "normal": "https://cards.scryfall.io/normal/front/5/3/532c5b14-75cf-4e4c-9b80-2d56a86e2844.jpg?1783923886",
+            "small": "https://cards.scryfall.io/small/front/5/3/532c5b14-75cf-4e4c-9b80-2d56a86e2844.jpg?1783923886"
+          },
+          "keywords": [
+            "Flying"
+          ],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "not_legal",
+            "paupercommander": "not_legal",
+            "penny": "not_legal",
+            "pioneer": "legal",
+            "predh": "not_legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{2}{B}",
+          "name": "Gravelighter",
+          "name_normalized": "gravelighter",
+          "oracle_id": "45ef5ea9-70a6-4999-8778-6a11cb97d28e",
+          "oracle_tags": [],
+          "oracle_text": "Flying\nWhen this creature enters, draw a card if a creature died this turn. Otherwise, each player sacrifices a creature of their choice.",
+          "prices": {
+            "eur": "0.18",
+            "eur_foil": "0.38",
+            "tix": "0.03",
+            "usd": "0.35",
+            "usd_etched": null,
+            "usd_foil": "0.42"
+          },
+          "type_line": "Creature \u2014 Spirit"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Avenger of Zendikar tokens MUST NOT link to Gravelighter symmetrical ETB edict"
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "creature_token",
+        "source": "Avenger of Zendikar",
+        "target": "Opponent Demon"
+      },
+      "id": "LE-050",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Opponents activating a sacrifice ability cannot use the controller's tokens as a positive controller synergy engine.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 7.0,
+          "color_identity": [
+            "G"
+          ],
+          "colors": [
+            "G"
+          ],
+          "edhrec_rank": 306,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/c/6/c6f1e60f-a195-4590-80b0-86767de6c423.jpg?1783904552",
+            "normal": "https://cards.scryfall.io/normal/front/c/6/c6f1e60f-a195-4590-80b0-86767de6c423.jpg?1783904552",
+            "small": "https://cards.scryfall.io/small/front/c/6/c6f1e60f-a195-4590-80b0-86767de6c423.jpg?1783904552"
+          },
+          "keywords": [
+            "Landfall"
+          ],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "not_legal",
+            "commander": "legal",
+            "competitivebrawl": "not_legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "not_legal",
+            "historic": "not_legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "not_legal",
+            "paupercommander": "not_legal",
+            "penny": "legal",
+            "pioneer": "not_legal",
+            "predh": "legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "not_legal",
+            "tlr": "not_legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{5}{G}{G}",
+          "name": "Avenger of Zendikar",
+          "name_normalized": "avenger of zendikar",
+          "oracle_id": "4ba5b3f6-503b-43e6-b66e-4f8c55cffed7",
+          "oracle_tags": [],
+          "oracle_text": "When this creature enters, create a 0/1 green Plant creature token for each land you control.\nLandfall \u2014 Whenever a land you control enters, you may put a +1/+1 counter on each Plant creature you control.",
+          "prices": {
+            "eur": "0.64",
+            "eur_foil": null,
+            "tix": "0.15",
+            "usd": "0.81",
+            "usd_etched": null,
+            "usd_foil": null
+          },
+          "type_line": "Creature \u2014 Elemental"
+        },
+        {
+          "cmc": 4.0,
+          "mana_cost": "{2}{B}{B}",
+          "name": "Opponent Demon",
+          "oracle_text": "{1}{B}, Sacrifice a creature: Draw a card. Any opponent may activate this ability.",
+          "type_line": "Creature \u2014 Demon"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Avenger of Zendikar MUST NOT link to opponent-activatable Demon sacrifice outlet",
+      "tracking_note": "Known bug in PR #40: sacrifice.opponents_only only catches 'Only ... opponent(s)', leaving 'Any opponent may activate' on controller links."
     }
   ]
 }

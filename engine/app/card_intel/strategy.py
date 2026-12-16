@@ -1,6 +1,6 @@
 """Directed evidence graph. Distinct card names, never a power or win estimator."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Sequence
 
 from pydantic import BaseModel
@@ -67,6 +67,8 @@ class Strategy(BaseModel):
     support: list[str]
     recipients: list[str]
     edge_count: int
+    untruncated_edge_count: int
+    truncated_link_count: int
 
 
 class Intelligence(BaseModel):
@@ -77,8 +79,8 @@ class Intelligence(BaseModel):
     skipped: list[str]
 
 
-def graph(profiles: Sequence[Profile], limit: int = 120) -> Intelligence:
-    if limit < 0:
+def graph(profiles: Sequence[Profile], limit: int | None = 120) -> Intelligence:
+    if limit is not None and limit < 0:
         raise ValueError("Negative edge limit")
     profiles = sorted(profiles, key=lambda p: (not p.commander, p.name))
     leaders = {p.name for p in profiles if p.commander}
@@ -121,6 +123,10 @@ def graph(profiles: Sequence[Profile], limit: int = 120) -> Intelligence:
                     }
                 ):
                     anchors_by_family[family][source].add(target)
+    ranked = sorted(edges, key=lambda e: (not bool(leaders.intersection(e[:2])), e[2], e[0], e[1]))
+    preview = ranked[:limit]
+    totals = Counter(FAMILY.get(c, c) for _, _, c in ranked)
+    visible = Counter(FAMILY.get(c, c) for _, _, c in preview)
     strategies = []
     for archetype, pairs in groups.items():
         involved = {n for pair in pairs for n in pair}
@@ -148,14 +154,15 @@ def graph(profiles: Sequence[Profile], limit: int = 120) -> Intelligence:
                 support=sorted(support),
                 recipients=sorted(recipients),
                 edge_count=len(pairs),
+                untruncated_edge_count=totals[archetype],
+                truncated_link_count=totals[archetype] - visible[archetype],
             )
         )
     strategies.sort(key=lambda s: (-len(s.direct_support), -len(s.support), s.archetype))
-    ranked = sorted(edges, key=lambda e: (not bool(leaders.intersection(e[:2])), e[2], e[0], e[1]))
     return Intelligence(
         profiles=profiles,
         strategies=strategies,
-        links=[Link(source=a, target=b, channel=c) for a, b, c in ranked[:limit]],
+        links=[Link(source=a, target=b, channel=c) for a, b, c in preview],
         total_links=len(edges),
         skipped=[],
     )

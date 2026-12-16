@@ -68,7 +68,9 @@ def test_direct_threshold_deduplication_and_preview():
     result = graph(deck, limit=1)
     assert graph(deck[::-1], limit=1) == result
     assert result.total_links == 5 and len(result.links) == 1
-    assert graph(deck, limit=0).strategies == result.strategies
+    hidden = graph(deck, limit=0).strategies[0]
+    assert hidden.truncated_link_count == hidden.untruncated_edge_count == 5
+    assert hidden.model_copy(update={"truncated_link_count": 4}) == result.strategies[0]
     assert result.strategies[0].commanders == ["A"]
     assert result.strategies[0].direct_support == list("0123")
 

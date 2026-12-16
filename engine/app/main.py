@@ -11,6 +11,7 @@ from app.api.analyze import router as analyze_router
 from app.api.combos import router as combos_router
 from app.api.health import router as health_router
 from app.api.importers import router as importers_router
+from app.api.intelligence import router as intelligence_router
 from app.api.samples import router as samples_router
 from app.config import get_settings
 
@@ -57,6 +58,7 @@ def create_app() -> FastAPI:
     app.include_router(importers_router, prefix="/api/v1")
     app.include_router(combos_router, prefix="/api/v1")
     app.include_router(analyze_router, prefix="/api/v1")
+    app.include_router(intelligence_router, prefix="/api/v1")
     app.include_router(samples_router, prefix="/api/v1")
 
     return app

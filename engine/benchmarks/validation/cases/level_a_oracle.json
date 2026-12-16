@@ -1,0 +1,1857 @@
+{
+  "cases": [
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "extra_land",
+        "direction": "provides"
+      },
+      "id": "LA-001",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Nature's Lore searches library for a Forest card and puts it onto the battlefield (land ramp / ETB).",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{G}",
+          "name": "Nature's Lore",
+          "oracle_text": "Search your library for a Forest card, put that card onto the battlefield, then shuffle.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Nature's Lore subtyped Forest ramp",
+      "tracking_note": "Literal 'land card' regex misses Forest/basic-type ramp"
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "extra_land",
+        "direction": "provides"
+      },
+      "id": "LA-002",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Three Visits puts a Forest card onto the battlefield.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{G}",
+          "name": "Three Visits",
+          "oracle_text": "Search your library for a Forest card, put it onto the battlefield, then shuffle.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Three Visits subtyped Forest ramp",
+      "tracking_note": "Misses subtyped Forest wording"
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "extra_land",
+        "direction": "provides"
+      },
+      "id": "LA-003",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Farseek puts a Plains, Island, Swamp, or Mountain card onto the battlefield.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{G}",
+          "name": "Farseek",
+          "oracle_text": "Search your library for a Plains, Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Farseek non-Forest subtype ramp",
+      "tracking_note": "Misses basic-type list"
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "extra_land",
+        "direction": "provides"
+      },
+      "id": "LA-004",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Kodama's Reach puts a basic land card onto the battlefield.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{G}",
+          "name": "Kodama's Reach",
+          "oracle_text": "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle.",
+          "type_line": "Sorcery \u2014 Arcane"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Kodama's Reach fetches basic land into play and hand",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "A_attribute",
+      "expected": {
+        "equals": [
+          "W",
+          "U",
+          "C"
+        ],
+        "field": "colors_produced"
+      },
+      "id": "LA-005",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Adarkar Wastes produces W, U, or C via its printed mana abilities.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Adarkar Wastes",
+          "oracle_text": "{T}: Add {C}.\n{T}: Add {W} or {U}. This land deals 1 damage to you.",
+          "type_line": "Land"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Adarkar Wastes detects W/U/C mana attributes",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "A_attribute",
+      "expected": {
+        "field": "conditions",
+        "substring": "damage"
+      },
+      "id": "LA-006",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Colored abilities deal 1 damage to controller; inspector should not hide downside condition.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Adarkar Wastes",
+          "oracle_text": "{T}: Add {C}.\n{T}: Add {W} or {U}. This land deals 1 damage to you.",
+          "type_line": "Land"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Adarkar Wastes exposes pain-land life cost condition",
+      "tracking_note": "Pain-land damage clause absent from CONDITIONS"
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "A_attribute",
+      "expected": {
+        "contains_all": [
+          "W",
+          "U",
+          "B",
+          "R",
+          "G"
+        ],
+        "field": "colors_produced"
+      },
+      "id": "LA-007",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Add one mana of any color in commander's identity produces colored mana.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Arcane Signet",
+          "oracle_text": "{T}: Add one mana of any color in your commander's color identity.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Arcane Signet inspector lists WUBRG identity colors",
+      "tracking_note": "ANY_COLOR regex requires period immediately after 'color'"
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "A_attribute",
+      "expected": {
+        "contains_all": [
+          "W",
+          "U",
+          "B",
+          "R",
+          "G"
+        ],
+        "field": "colors_produced"
+      },
+      "id": "LA-008",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Command Tower produces colored mana matching commander identity.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Command Tower",
+          "oracle_text": "{T}: Add one mana of any color in your commander's color identity.",
+          "type_line": "Land"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Command Tower inspector lists WUBRG identity colors",
+      "tracking_note": "ANY_COLOR regex misses 'in your commander's color identity'"
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "extra_land",
+        "direction": "provides"
+      },
+      "id": "LA-009",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Artifact mana rocks add mana without putting lands onto the battlefield.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Sol Ring",
+          "oracle_text": "{T}: Add {C}{C}.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Sol Ring must not falsely count as extra land drop ramp",
+      "tracking_note": ""
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "draw",
+        "direction": "provides"
+      },
+      "id": "LA-010",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Brainstorm instructs controller to draw three cards.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{U}",
+          "name": "Brainstorm",
+          "oracle_text": "Draw three cards, then put two cards from your hand on top of your library in any order.",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Brainstorm emits controller draw provides",
+      "tracking_note": ""
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "draw",
+        "direction": "provides"
+      },
+      "id": "LA-011",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Divination draws two cards directly.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{U}",
+          "name": "Divination",
+          "oracle_text": "Draw two cards.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Divination emits controller draw provides",
+      "tracking_note": ""
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "draw",
+        "direction": "provides"
+      },
+      "id": "LA-012",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Target player draws two cards is legal self-targeting draw.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}{B}",
+          "name": "Sign in Blood",
+          "oracle_text": "Target player draws two cards and loses 2 life.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Sign in Blood target player can target controller to draw",
+      "tracking_note": "OTHER blocks 'target player draws'"
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "draw",
+        "direction": "provides"
+      },
+      "id": "LA-013",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Target player draws X cards is self-targetable.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{X}{U}{U}{U}",
+          "name": "Blue Sun's Zenith",
+          "oracle_text": "Target player draws X cards. Shuffle Blue Sun's Zenith into its owner's library.",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Blue Sun's Zenith X draw self-targetable",
+      "tracking_note": "OTHER + X pattern missing"
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "draw",
+        "direction": "provides"
+      },
+      "id": "LA-014",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Each player draws an additional card includes controller.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Howling Mine",
+          "oracle_text": "At the beginning of each player's draw step, if this artifact is untapped, that player draws an additional card.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Howling Mine symmetrical draw grants controller extra draw",
+      "tracking_note": "Singular 'draw' vs 'draws'"
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "draw",
+        "direction": "provides"
+      },
+      "id": "LA-015",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Whenever an opponent draws a card, controller draws two cards.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 6.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Flying"
+          ],
+          "layout": "normal",
+          "mana_cost": "{4}{U}{U}",
+          "name": "Consecrated Sphinx",
+          "oracle_text": "Flying\nWhenever an opponent draws a card, you may draw two cards.",
+          "type_line": "Creature \u2014 Sphinx"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Consecrated Sphinx opponent-triggered controller draw",
+      "tracking_note": "OTHER suppresses sentence before controller reward clause"
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "draw",
+        "direction": "provides"
+      },
+      "id": "LA-016",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Each player can't draw more than one card each turn is a draw restriction.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Spirit of the Labyrinth",
+          "oracle_text": "Each player can't draw more than one card each turn.",
+          "type_line": "Enchantment Creature \u2014 Spirit"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Spirit of the Labyrinth restricts draw and must not provide draw",
+      "tracking_note": ""
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "draw",
+        "direction": "provides"
+      },
+      "id": "LA-017",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Whenever an opponent draws a card deals damage.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}{B}{B}",
+          "name": "Underworld Dreams",
+          "oracle_text": "Whenever an opponent draws a card, this enchantment deals 1 damage to that player.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Underworld Dreams punishes opponent draws, never provides controller draw",
+      "tracking_note": ""
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "draw",
+        "direction": "provides"
+      },
+      "id": "LA-018",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "An opponent choosing to draw a card is not controller card advantage.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Punisher Draw Test",
+          "oracle_text": "Target opponent loses 2 life unless they pay {2} or draw a card.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Disjunctive opponent punisher (pay 2 or draw) must not emit controller draw",
+      "tracking_note": "OR-disjunct after 'they pay' bypasses OTHER"
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "draw",
+        "direction": "provides"
+      },
+      "id": "LA-019",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "CR 614.1: Draws zero cards by itself; only modifies existing draw events.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 4.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{U}{U}",
+          "name": "Teferi's Ageless Insight",
+          "oracle_text": "If you would draw a card except the first one you draw in each of your draw steps, draw two cards instead.",
+          "type_line": "Legendary Enchantment"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Teferi's Ageless Insight is replacement only, not standalone draw",
+      "tracking_note": "signals.py only skips 'instead of', not trailing 'instead'"
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "draw",
+        "direction": "provides"
+      },
+      "id": "LA-020",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "CR 614.1: Multiplies controller life gain and card draws without generating events alone.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 5.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{5}",
+          "name": "Alhammarret's Archive",
+          "oracle_text": "If you would gain life, you gain twice that much life instead.\nIf you would draw a card except the first one you draw in each of your draw steps, draw two cards instead.",
+          "type_line": "Legendary Artifact"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Alhammarret's Archive is replacement only, not standalone draw",
+      "tracking_note": "False positive draw: provides from missing 'instead' guard"
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "draw",
+        "direction": "provides"
+      },
+      "id": "LA-021",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Double draws instead is a replacement effect only.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 7.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{4}{U}{U}{U}",
+          "name": "Thought Reflection",
+          "oracle_text": "If you would draw a card, draw two cards instead.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Thought Reflection replacement must not emit draw provides",
+      "tracking_note": "False positive draw: provides"
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "life_gain",
+        "direction": "provides"
+      },
+      "id": "LA-022",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "'gain that much life plus 1 instead' requires another lifegain source.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Flying"
+          ],
+          "layout": "normal",
+          "mana_cost": "{2}{W}",
+          "name": "Angel of Vitality",
+          "oracle_text": "Flying\nIf you would gain life, you gain that much life plus 1 instead.\nThis creature gets +2/+2 as long as you have 25 or more life.",
+          "type_line": "Creature \u2014 Angel"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Angel of Vitality replacement must not emit direct life gain provides",
+      "tracking_note": "False positive life_gain: provides"
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "creature_token",
+        "direction": "provides"
+      },
+      "id": "LA-023",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Doubles tokens created rather than creating tokens itself.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 4.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}{G}",
+          "name": "Parallel Lives",
+          "oracle_text": "If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Parallel Lives replacement must not emit creature_token provides",
+      "tracking_note": ""
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "counter",
+        "direction": "provides"
+      },
+      "id": "LA-024",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Adds +1/+1 counter only as replacement when counters are already put.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{G}",
+          "name": "Hardened Scales",
+          "oracle_text": "If one or more +1/+1 counters would be put on a creature you control, that many plus one +1/+1 counters are put on it instead.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Hardened Scales replacement must not emit counter provides",
+      "tracking_note": ""
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "A_sacrifice_actor",
+      "expected": {
+        "channel": "sacrifice_artifact",
+        "direction": "provides",
+        "expected_actor": "controller"
+      },
+      "id": "LA-025",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Controller chooses artifact or creature to sacrifice as cast cost.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Treasure"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Deadly Dispute",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards and create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Deadly Dispute emits controller artifact and creature sacrifice",
+      "tracking_note": ""
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "sacrifice_enchantment",
+        "direction": "provides"
+      },
+      "id": "LA-026",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "'Sacrifice this enchantment' sacrifices a controller enchantment.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Seal of Cleansing",
+          "oracle_text": "Sacrifice this enchantment: Destroy target artifact or enchantment.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Seal of Cleansing emits controller enchantment sacrifice",
+      "tracking_note": "Both signals.py and sacrifice.py miss 'this enchantment'"
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "A_sacrifice_actor",
+      "expected": {
+        "forbidden_controller_choice": true,
+        "forbidden_pairs": [
+          [
+            "sacrifice_creature",
+            "provides"
+          ],
+          [
+            "creature_token",
+            "uses"
+          ]
+        ]
+      },
+      "id": "LA-027",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Grave Pact forces other players to sacrifice.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 4.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{B}{B}{B}",
+          "name": "Grave Pact",
+          "oracle_text": "Whenever a creature you control dies, each other player sacrifices a creature of their choice.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Grave Pact edict emits no controller sacrifice outlet",
+      "tracking_note": ""
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "A_sacrifice_actor",
+      "expected": {
+        "forbidden_pairs": [
+          [
+            "sacrifice_creature",
+            "provides"
+          ],
+          [
+            "creature_token",
+            "uses"
+          ]
+        ]
+      },
+      "id": "LA-028",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Target player edict is removal targeting opponents, not a token-fed sacrifice engine.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Diabolic Edict",
+          "oracle_text": "Target player sacrifices a creature of their choice.",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Diabolic Edict must NOT project as controller creature sacrifice outlet",
+      "tracking_note": "signals.py:347 projects target_player into controller provides/uses"
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "A_sacrifice_actor",
+      "expected": {
+        "forbidden_pairs": [
+          [
+            "sacrifice_creature",
+            "provides"
+          ]
+        ]
+      },
+      "id": "LA-029",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Each-player symmetrical edict is not a controller sacrifice outlet.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}",
+          "name": "Innocent Blood",
+          "oracle_text": "Each player sacrifices a creature of their choice.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Innocent Blood symmetrical edict must NOT project as controller sac outlet",
+      "tracking_note": "signals.py:347 includes each_player"
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "A_sacrifice_actor",
+      "expected": {
+        "forbidden_pairs": [
+          [
+            "sacrifice_land",
+            "provides"
+          ]
+        ]
+      },
+      "id": "LA-030",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Any player may activate changes shared symmetry; should not look like controller Zuran Orb.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{U}",
+          "name": "Excavation",
+          "oracle_text": "{1}, Sacrifice a land: Draw a card. Any player may activate this ability.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Excavation shared table ability must NOT equate to unconditional controller land sac outlet",
+      "tracking_note": "signals.py:347 includes any_player"
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "A_sacrifice_actor",
+      "expected": {
+        "forbidden_controller_choice": true,
+        "forbidden_pairs": [
+          [
+            "sacrifice_creature",
+            "provides"
+          ],
+          [
+            "draw",
+            "provides"
+          ]
+        ]
+      },
+      "id": "LA-031",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Controller cannot activate abilities restricted solely to opponents.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Opponent Trap Altar",
+          "oracle_text": "Sacrifice a creature: Draw a card. Only your opponents may activate this ability.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "'Only opponents may activate' sac ability must NOT attribute to controller",
+      "tracking_note": "sacrifice.py:79 only checks 'any player may activate'"
+    },
+    {
+      "category": "tokens_and_creature_types",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "creature_token",
+        "direction": "provides"
+      },
+      "id": "LA-032",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Creates two Soldier creature tokens.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Raise the Alarm",
+          "oracle_text": "Create two 1/1 white Soldier creature tokens.",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Raise the Alarm provides creature tokens",
+      "tracking_note": ""
+    },
+    {
+      "category": "tokens_and_creature_types",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "artifact_token",
+        "direction": "provides"
+      },
+      "id": "LA-033",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Investigate creates a Clue artifact token (hidden in stripped reminder text).",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Investigate"
+          ],
+          "layout": "normal",
+          "mana_cost": "{W}",
+          "name": "Thraben Inspector",
+          "oracle_text": "When this creature enters, investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
+          "type_line": "Creature \u2014 Human Soldier"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Thraben Inspector investigate provides artifact token (Clue)",
+      "tracking_note": "Keyword action Investigate invisible without reminder/keyword map"
+    },
+    {
+      "category": "tokens_and_creature_types",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "treasure",
+        "direction": "provides"
+      },
+      "id": "LA-034",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Opponent draw-tax miss creates Treasure tokens for controller.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 4.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Treasure"
+          ],
+          "layout": "normal",
+          "mana_cost": "{3}{W}",
+          "name": "Smothering Tithe",
+          "oracle_text": "Whenever an opponent draws a card, that player may pay {2}. If the player doesn't, you create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Smothering Tithe provides Treasure artifact token",
+      "tracking_note": ""
+    },
+    {
+      "category": "tokens_and_creature_types",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "sacrifice_creature",
+        "direction": "provides"
+      },
+      "id": "LA-035",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Blood Fountain creates a Blood token and sacrifices itself to return creature cards.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}",
+          "name": "Blood Fountain",
+          "oracle_text": "When this artifact enters, create a Blood token. (It's an artifact with \"{1}, {T}, Discard a card, Sacrifice this token: Draw a card.\")\n{3}{B}, {T}, Sacrifice this artifact: Return up to two target creature cards from your graveyard to your hand.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Blood Fountain mentions Blood tokens and artifact sac without being creature sac outlet",
+      "tracking_note": ""
+    },
+    {
+      "category": "counters_and_stat_mods",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "life_gain",
+        "direction": "provides"
+      },
+      "id": "LA-036",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Checks graveyard creature cards for lifelink; does not inherently gain life.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 5.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Changeling"
+          ],
+          "layout": "normal",
+          "mana_cost": "{4}{B}",
+          "name": "Cairn Wanderer",
+          "oracle_text": "Changeling (This card is every creature type.)\nAs long as a creature card with flying is in a graveyard, this creature has flying. The same is true for fear, first strike, double strike, deathtouch, haste, landwalk, lifelink, protection, reach, trample, shroud, and vigilance.",
+          "type_line": "Creature \u2014 Shapeshifter"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Cairn Wanderer keyword mention must NOT emit life_gain provides",
+      "tracking_note": "Bare \\blifelink\\b matches keyword mention"
+    },
+    {
+      "category": "counters_and_stat_mods",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "life_gain",
+        "direction": "provides"
+      },
+      "id": "LA-037",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Gains lifelink conditionally only if another controlled creature has lifelink.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 5.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{4}{G}",
+          "name": "Majestic Myriarch",
+          "oracle_text": "Majestic Myriarch's power and toughness are each equal to twice the number of creatures you control.\nAt the beginning of each combat, this creature gains flying until end of turn if you control a creature with flying. The same is true for first strike, double strike, deathtouch, haste, hexproof, indestructible, lifelink, menace, reach, trample, and vigilance.",
+          "type_line": "Creature \u2014 Chimera"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Majestic Myriarch keyword mention must NOT emit life_gain provides",
+      "tracking_note": "Bare \\blifelink\\b matches mention"
+    },
+    {
+      "category": "counters_and_stat_mods",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "counter",
+        "direction": "provides"
+      },
+      "id": "LA-038",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Activated ability puts +1/+1 counters on green creatures that entered this turn.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Oran-Rief, the Vastwood",
+          "oracle_text": "This land enters tapped.\n{T}: Add {G}.\n{T}: Put a +1/+1 counter on each green creature that entered this turn.",
+          "type_line": "Land"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Oran-Rief, the Vastwood grants +1/+1 counters",
+      "tracking_note": ""
+    },
+    {
+      "category": "counters_and_stat_mods",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "counter",
+        "direction": "provides"
+      },
+      "id": "LA-039",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Proliferate adds another +1/+1 counter to permanents with counters.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 4.0,
+          "colors": [
+            "B",
+            "G",
+            "U",
+            "W"
+          ],
+          "keywords": [
+            "Deathtouch",
+            "Flying",
+            "Lifelink",
+            "Vigilance",
+            "Proliferate"
+          ],
+          "layout": "normal",
+          "mana_cost": "{G}{W}{U}{B}",
+          "name": "Atraxa, Praetors' Voice",
+          "oracle_text": "Flying, vigilance, deathtouch, lifelink\nAt the beginning of your end step, proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)",
+          "type_line": "Legendary Creature \u2014 Phyrexian Angel Horror"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Atraxa Proliferate supports counters",
+      "tracking_note": "Proliferate keyword missing"
+    },
+    {
+      "category": "counters_and_stat_mods",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "counter",
+        "direction": "provides"
+      },
+      "id": "LA-040",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Opponent choosing to buff their creature is not controller counter supply.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Counter Trap",
+          "oracle_text": "Target opponent loses 2 life unless they pay {2} or put a +1/+1 counter on a creature.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Opponent punisher (pay 2 or put +1/+1 counter) must NOT emit counter provides",
+      "tracking_note": "OR-disjunct bypasses OTHER"
+    },
+    {
+      "category": "graveyard_and_recursion",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "graveyard_return",
+        "direction": "provides"
+      },
+      "id": "LA-041",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Reanimate returns a creature card from a graveyard to battlefield.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}",
+          "name": "Reanimate",
+          "oracle_text": "Put target creature card from a graveyard onto the battlefield under your control. You lose life equal to that card's mana value.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Reanimate puts creature from graveyard onto battlefield",
+      "tracking_note": "Requires 'return ... from your graveyard'"
+    },
+    {
+      "category": "graveyard_and_recursion",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "graveyard_return",
+        "direction": "provides"
+      },
+      "id": "LA-042",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Reanimation Aura returning creature to play.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Enchant"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Animate Dead",
+          "oracle_text": "Enchant creature card in a graveyard\nWhen this Aura enters, if it's on the battlefield, it loses \"enchant creature card in a graveyard\" and gains \"enchant creature put onto the battlefield with this Aura.\" Return enchanted creature card to the battlefield under your control and attach this Aura to it. When this Aura leaves the battlefield, that creature's controller sacrifices it.\nEnchanted creature gets -1/-0.",
+          "type_line": "Enchantment \u2014 Aura"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Animate Dead puts creature from graveyard onto battlefield",
+      "tracking_note": "Missed phrasing"
+    },
+    {
+      "category": "graveyard_and_recursion",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "graveyard_return",
+        "direction": "provides"
+      },
+      "id": "LA-043",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Returns target card from graveyard to hand.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [
+            {
+              "colors": [
+                "G"
+              ],
+              "mana_cost": "{2}{G}",
+              "name": "Bala Ged Recovery",
+              "oracle_text": "Return target card from your graveyard to your hand.",
+              "type_line": "Sorcery"
+            },
+            {
+              "colors": [],
+              "name": "Bala Ged Sanctuary",
+              "oracle_text": "This land enters tapped.\n{T}: Add {G}.",
+              "type_line": "Land"
+            }
+          ],
+          "cmc": 3.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "modal_dfc",
+          "mana_cost": "{2}{G}",
+          "name": "Bala Ged Recovery // Bala Ged Sanctuary",
+          "oracle_text": "Return target card from your graveyard to your hand.\n//\nThis land enters tapped.\n{T}: Add {G}.",
+          "type_line": "Sorcery // Land"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Bala Ged Recovery returns card from graveyard to hand",
+      "tracking_note": ""
+    },
+    {
+      "category": "graveyard_and_recursion",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "self_mill",
+        "direction": "provides"
+      },
+      "id": "LA-044",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Millikin's mana ability requires milling one card.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [
+            "Mill"
+          ],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Millikin",
+          "oracle_text": "{T}, Mill a card: Add {C}. (Activate only as an instant. To mill a card, put the top card of your library into your graveyard.)",
+          "type_line": "Artifact Creature \u2014 Construct"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Millikin self-mill mana cost ('Mill a card') provides self_mill",
+      "tracking_note": "SUPPLY['self_mill'] requires 'mill <num|word> card(s)', missing 'mill a card'"
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "A_attribute",
+      "expected": {
+        "equals": true,
+        "field": "summoning_sick_relevant"
+      },
+      "id": "LA-045",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Haste removes summoning sickness regardless of Flash preceding it.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{R}",
+          "name": "Quick Tapper",
+          "oracle_text": "Flash, haste\n{T}: Add {R}.",
+          "type_line": "Creature \u2014 Rogue"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Flash, haste creature is NOT summoning-sickness relevant",
+      "tracking_note": "attributes.STATIC lacks 'flash'"
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "A_attribute",
+      "expected": {
+        "equals": true,
+        "field": "summoning_sick_relevant"
+      },
+      "id": "LA-046",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Creature with {T} ability and no haste is affected by summoning sickness.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [
+            "Flying"
+          ],
+          "layout": "normal",
+          "mana_cost": "{G}",
+          "name": "Birds of Paradise",
+          "oracle_text": "Flying\n{T}: Add one mana of any color.",
+          "type_line": "Creature \u2014 Bird"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Birds of Paradise with {T} is summoning-sickness relevant",
+      "tracking_note": ""
+    },
+    {
+      "category": "alternative_costs",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "discard",
+        "direction": "provides"
+      },
+      "id": "LA-047",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Cycling discards Krosan Tusker cleanly via keyword signal.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 7.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [
+            "Cycling"
+          ],
+          "layout": "normal",
+          "mana_cost": "{5}{G}{G}",
+          "name": "Krosan Tusker",
+          "oracle_text": "Cycling {2}{G} ({2}{G}, Discard this card: Draw a card.)\nWhen you cycle this card, you may search your library for a basic land card, reveal that card, put it into your hand, then shuffle. (Do this before you draw.)",
+          "type_line": "Creature \u2014 Boar Beast"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Krosan Tusker Cycle provides discard via Cycling keyword",
+      "tracking_note": ""
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "artifact",
+        "direction": "provides"
+      },
+      "id": "LA-048",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Activated abilities of artifacts can't be activated is hate, not artifact supply.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{G}",
+          "name": "Collector Ouphe",
+          "oracle_text": "Activated abilities of artifacts can't be activated.",
+          "type_line": "Creature \u2014 Ouphe"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Collector Ouphe is artifact hate, not artifact synergy enabler",
+      "tracking_note": ""
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "forbidden_pairs": [
+          [
+            "artifact",
+            "provides"
+          ],
+          [
+            "graveyard_return",
+            "provides"
+          ]
+        ]
+      },
+      "id": "LA-049",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Sorcery modal exile sweeper provides no graveyard recursion or artifact supply.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 6.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{4}{W}{W}",
+          "name": "Farewell",
+          "oracle_text": "Choose one or more \u2014\n\u2022 Exile all artifacts.\n\u2022 Exile all creatures.\n\u2022 Exile all enchantments.\n\u2022 Exile all graveyards.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Farewell modal sweeper does not falsely emit graveyard_return or artifact supply",
+      "tracking_note": ""
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "forbidden_pairs": [
+          [
+            "creature_token",
+            "provides"
+          ],
+          [
+            "graveyard_return",
+            "provides"
+          ]
+        ]
+      },
+      "id": "LA-050",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Pure creature board wipe.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 4.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{W}{W}",
+          "name": "Wrath of God",
+          "oracle_text": "Destroy all creatures. They can't be regenerated.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Wrath of God regeneration-cant sweeper does not emit creature_token or graveyard_return",
+      "tracking_note": ""
+    },
+    {
+      "category": "multi_face_cards",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "creature_token",
+        "direction": "provides",
+        "include_back_face_signals": true
+      },
+      "id": "LA-051",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Deploy (right split face) creates two 1/1 Thopter artifact creature tokens.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [
+            {
+              "colors": [],
+              "mana_cost": "{1}{W/U}",
+              "name": "Depose",
+              "oracle_text": "Tap target creature.\nDraw a card.",
+              "type_line": "Instant"
+            },
+            {
+              "colors": [],
+              "mana_cost": "{2}{W}{U}",
+              "name": "Deploy",
+              "oracle_text": "Create two 1/1 colorless Thopter artifact creature tokens with flying, then you gain 1 life for each creature you control.",
+              "type_line": "Instant"
+            }
+          ],
+          "cmc": 6.0,
+          "colors": [
+            "U",
+            "W"
+          ],
+          "keywords": [],
+          "layout": "split",
+          "mana_cost": "{1}{W/U} // {2}{W}{U}",
+          "name": "Depose // Deploy",
+          "oracle_text": "Tap target creature.\nDraw a card.\n//\nCreate two 1/1 colorless Thopter artifact creature tokens with flying, then you gain 1 life for each creature you control.",
+          "type_line": "Instant // Instant"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Depose // Deploy retains second split face creature_token signal",
+      "tracking_note": "signals.py:215 skips split layout"
+    },
+    {
+      "category": "multi_face_cards",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "back_face_channel": "life_gain",
+        "back_face_direction": "provides"
+      },
+      "id": "LA-052",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Adventure face Locthwain Scorn gains 2 life.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [
+            {
+              "colors": [],
+              "mana_cost": "{5}{B}{B}",
+              "name": "Virtue of Persistence",
+              "oracle_text": "At the beginning of your upkeep, put target creature card from a graveyard onto the battlefield under your control.",
+              "type_line": "Enchantment"
+            },
+            {
+              "colors": [],
+              "mana_cost": "{1}{B}",
+              "name": "Locthwain Scorn",
+              "oracle_text": "Target creature gets -3/-3 until end of turn. You gain 2 life.",
+              "type_line": "Sorcery \u2014 Adventure"
+            }
+          ],
+          "cmc": 7.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "adventure",
+          "mana_cost": "{5}{B}{B} // {1}{B}",
+          "name": "Virtue of Persistence // Locthwain Scorn",
+          "oracle_text": "At the beginning of your upkeep, put target creature card from a graveyard onto the battlefield under your control.\n//\nTarget creature gets -3/-3 until end of turn. You gain 2 life.",
+          "type_line": "Enchantment // Sorcery \u2014 Adventure"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Virtue of Persistence retains adventure/creature split face signals cleanly",
+      "tracking_note": "signals.py:215 skips adventure layout"
+    },
+    {
+      "category": "multi_face_cards",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "back_face_channel": "draw",
+        "back_face_direction": "provides"
+      },
+      "id": "LA-053",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Memory (aftermath face) instructs each player to draw seven cards.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [
+            {
+              "colors": [],
+              "mana_cost": "{3}{U}",
+              "name": "Commit",
+              "oracle_text": "Put target spell or nonland permanent into its owner's library second from the top.",
+              "type_line": "Instant"
+            },
+            {
+              "colors": [],
+              "mana_cost": "{4}{U}{U}",
+              "name": "Memory",
+              "oracle_text": "Aftermath (Cast this spell only from your graveyard. Then exile it.)\nEach player shuffles their hand and graveyard into their library, then draws seven cards.",
+              "type_line": "Sorcery"
+            }
+          ],
+          "cmc": 10.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Aftermath"
+          ],
+          "layout": "split",
+          "mana_cost": "{3}{U} // {4}{U}{U}",
+          "name": "Commit // Memory",
+          "oracle_text": "Put target spell or nonland permanent into its owner's library second from the top.\n//\nAftermath (Cast this spell only from your graveyard. Then exile it.)\nEach player shuffles their hand and graveyard into their library, then draws seven cards.",
+          "type_line": "Instant // Sorcery"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Commit // Memory aftermath back face Memory emits wheel draw signal",
+      "tracking_note": "Aftermath layout omitted by signals.py:215"
+    },
+    {
+      "category": "multi_face_cards",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "back_face_channel": "planeswalker",
+        "back_face_direction": "provides"
+      },
+      "id": "LA-054",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Tibalt back face on modal_dfc provides planeswalker and mana:R signals.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [
+            {
+              "colors": [
+                "B"
+              ],
+              "mana_cost": "{1}{B}",
+              "name": "Valki, God of Lies",
+              "oracle_text": "When Valki enters, each opponent reveals their hand. For each opponent, exile a creature card they revealed this way until Valki leaves the battlefield.\n{X}: Choose a creature card exiled with Valki with mana value X. Valki becomes a copy of that card.",
+              "type_line": "Legendary Creature \u2014 God"
+            },
+            {
+              "colors": [
+                "B",
+                "R"
+              ],
+              "mana_cost": "{5}{B}{R}",
+              "name": "Tibalt, Cosmic Impostor",
+              "oracle_text": "As Tibalt enters, you get an emblem with \"You may play cards exiled with Tibalt, Cosmic Impostor, and you may spend mana as though it were mana of any color to cast those spells.\"\n+2: Exile the top card of each player's library.\n\u22123: Exile target artifact or creature.\n\u22128: Exile all graveyards. Add {R}{R}{R}.",
+              "type_line": "Legendary Planeswalker \u2014 Tibalt"
+            }
+          ],
+          "cmc": 2.0,
+          "colors": [
+            "B",
+            "R"
+          ],
+          "keywords": [],
+          "layout": "modal_dfc",
+          "mana_cost": "{1}{B} // {5}{B}{R}",
+          "name": "Valki, God of Lies // Tibalt, Cosmic Impostor",
+          "oracle_text": "When Valki enters, each opponent reveals their hand. For each opponent, exile a creature card they revealed this way until Valki leaves the battlefield.\n{X}: Choose a creature card exiled with Valki with mana value X. Valki becomes a copy of that card.\n//\nAs Tibalt enters, you get an emblem with \"You may play cards exiled with Tibalt, Cosmic Impostor, and you may spend mana as though it were mana of any color to cast those spells.\"\n+2: Exile the top card of each player's library.\n\u22123: Exile target artifact or creature.\n\u22128: Exile all graveyards. Add {R}{R}{R}.",
+          "type_line": "Legendary Creature \u2014 God // Legendary Planeswalker \u2014 Tibalt"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Valki // Tibalt MDFC preserves back planeswalker type and red mana signal",
+      "tracking_note": ""
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "draw",
+        "direction": "provides"
+      },
+      "id": "LA-055",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Opponent spell cast unless {1} still yields controller draw.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{U}",
+          "name": "Rhystic Study",
+          "oracle_text": "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Rhystic Study opponent-triggered condition preserves controller draw signal",
+      "tracking_note": ""
+    }
+  ]
+}

@@ -17,6 +17,7 @@ class Sacrifice:
         "each_player",
         "target_player",
         "any_player",
+        "opponents_only",
         "each_other",
     ]
     timing: Timing
@@ -25,6 +26,11 @@ class Sacrifice:
     optional: bool
     prefix: str
     evidence: str
+
+    @property
+    def controller_can_participate(self) -> bool:
+        """Broad possibility used for review, including self-targeting and shared payments."""
+        return self.actor in {"controller", "any_player", "each_player", "target_player"}
 
     def candidates(self, available: dict[str, set[str]], *, source_id: str) -> set[str]:
         """IDs of sacrificable permanents controlled by the acting player, after restrictions.
@@ -71,13 +77,26 @@ RULES = tuple(
 )
 
 
+def opponents_only(line: str) -> bool:
+    return bool(
+        re.search(
+            r"\bonly (?:(?:your |an )?opponents?) (?:may|can) activate this ability\b",
+            line,
+            re.I,
+        )
+    )
+
+
 def parse_sacrifice(line: str) -> Sacrifice | None:
     for timing, pattern in RULES:
         if match := pattern.match(line.strip()):
             kinds = tuple(k.lower() for k in match.group("first", "second") if k)
             actor = timing if timing.startswith(("each_", "target_")) else "controller"
-            if timing == "activate" and "any player may activate" in line.lower():
-                actor = "any_player"
+            if timing == "activate":
+                if opponents_only(line):
+                    actor = "opponents_only"
+                elif "any player may activate" in line.lower():
+                    actor = "any_player"
             return Sacrifice(
                 actor,
                 "resolution"

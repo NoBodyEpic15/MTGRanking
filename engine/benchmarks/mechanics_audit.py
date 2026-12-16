@@ -73,7 +73,13 @@ def observe(row):
                 e.outcome in outcomes and e.evidence.strip() in lines for e in rules.effects
             ),
         }
-    return flags, hits, {s.channel for s in profile.signals if s.direction == "provides"}
+    possible = {s.channel for s in profile.signals if s.direction == "provides"}
+    # The original developer labels include symmetric actions. Preserve that question
+    # independently of the stricter graph projection.
+    for choice in profile.sacrifice_choices:
+        if choice.controller_can_participate:
+            possible.update("sacrifice_" + kind for kind in choice.kinds)
+    return flags, hits, possible
 
 
 def audit(path, sample_size=10):

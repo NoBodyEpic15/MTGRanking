@@ -14,8 +14,8 @@ python -m pytest -q tests/test_mechanics_audit.py
 
 | Population | Records | Front text | Text strategy signal | Lab compiled effect |
 | --- | ---: | ---: | ---: | ---: |
-| Oracle | 39,414 | 36,271 | 16,829 | 487 |
-| Commander legal | 32,654 | 32,311 | 15,360 | 466 |
+| Oracle | 39,414 | 36,271 | 16,811 | 487 |
+| Commander legal | 32,654 | 32,311 | 15,343 | 466 |
 | Legal with snapshot EDHREC rank 1–1,000 | 992 | 992 | 398 | 23 |
 
 Rows overlap. Every input normalized. Text signals count at least one front
@@ -30,11 +30,11 @@ The two tests can succeed independently. Back signals are counted separately.
 
 | Front text cue | Legal records mentioning it | Provider on matching line | Matching lab outcome |
 | --- | ---: | ---: | ---: |
-| Draw | 4,442 | 3,018 | 100 |
+| Draw | 4,442 | 3,017 | 100 |
 | +1/+1 counter | 3,273 | 2,004 | 0 |
 | Creature token | 2,718 | 2,301 | 234 |
 | Gain life | 1,800 | 1,490 | 114 |
-| Sacrifice creature | 1,733 | 430 | 0 |
+| Sacrifice creature | 1,733 | 407 | 0 |
 | Return from your graveyard | 1,197 | 1,075 | 0 |
 
 Counts use one record per cue. The broad search includes reminder text,
@@ -105,7 +105,7 @@ cannot establish simultaneous payment. The sacrifice fallback has been removed. 
 
 ## Follow-up to the independent review
 
-The stricter extractor finds 430 provider matches on the same broad
+The #35 extractor found 430 provider matches on the same broad
 creature-sacrifice cue. The drop includes valid but unsupported actions
 such as multiple-permanent costs. Do not equate fewer signals with improved
 accuracy. The actor-aware cases now include Gravelighter. Conditions are
@@ -119,6 +119,17 @@ distinct actors. Generated-object reminder text stays out of these choices.
 The JSON adds card_provider among cards matching each cue. It counts
 a provider anywhere on the card's front, including keywords. The earlier
 provider column still requires retained text evidence on a matching line.
-Draw has 3,314 card providers vs 3,018 same-line matches. Broad cues can
+Draw has 3,313 card providers vs 3,017 same-line matches. Broad cues can
 still span unrelated words. The positive-heavy labels are diagnostic only.
 Separate face support and a balanced independent evaluation remain open.
+
+## Controller attribution after review #38
+
+The sacrifice cue now has 407 same-line provider matches. Only explicit
+controller actions project sacrifice supply and token demand. These can
+still carry conditions or one-shot costs. The broader card_provider
+measure retains 430 matches because the original labels include possible
+participation through shared or self-targetable actions. For example,
+Gravelighter retains its each-player choice without an ordinary outlet link.
+Opponent-only activation restrictions also remove one draw match.
+Neither count estimates precision.

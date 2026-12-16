@@ -123,7 +123,7 @@ def activation_cost(line: str, prefix: str) -> Cost | None:
     if re.fullmatch(r"Sacrifice this (?:artifact|creature|permanent|land)", parts[0]):
         return Cost(mana, tap, sacrifice_self=True)
     choice = parse_sacrifice(line)
-    if choice and choice.timing == "activate":
+    if choice and choice.actor == "controller" and choice.timing == "activate":
         return Cost(mana, tap, choice=choice)
     return None
 

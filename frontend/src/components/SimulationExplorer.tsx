@@ -2,9 +2,10 @@ import {
   Activity,
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Clock,
   Compass,
-  Droplets,
   Gauge,
   HelpCircle,
   Layers,
@@ -12,6 +13,7 @@ import {
   Sparkles,
   XCircle,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 import {
   Area,
   CartesianGrid,
@@ -24,7 +26,6 @@ import {
   YAxis,
 } from "recharts";
 
-import { MANA_COLOR_META } from "../lib/cards";
 import {
   FUTURE_SIMULATION_SCENARIOS,
   GOLDFISH_V1_ASSUMPTIONS,
@@ -64,14 +65,14 @@ function SimulationTurnTooltip({
       <p className="font-mono font-semibold text-white">Turn T{row.turn}</p>
       <div className="mt-1 space-y-0.5 font-mono text-[11px]">
         <p className="text-sky-300">
-          P75 (Upper Quartile): {row.p75_mana !== null ? row.p75_mana.toFixed(1) : "Unknown"}
+          Top 25%: {row.p75_mana !== null ? row.p75_mana.toFixed(1) : "Unknown"}
         </p>
-        <p className="text-emerald-300">Mean Mana: {row.avg_mana.toFixed(2)}</p>
+        <p className="text-emerald-300">Average: {row.avg_mana.toFixed(2)}</p>
         <p className="text-slate-300">
-          P25 (Lower Quartile): {row.p25_mana !== null ? row.p25_mana.toFixed(1) : "Unknown"}
+          Bottom 25%: {row.p25_mana !== null ? row.p25_mana.toFixed(1) : "Unknown"}
         </p>
         <p className="border-t border-slate-800 pt-1 text-slate-400">
-          vs 1 Land/Turn Baseline ({row.baseline_mana}):{" "}
+          vs 1 land per turn ({row.baseline_mana}):{" "}
           <span className={row.delta_vs_baseline >= 0 ? "text-emerald-300" : "text-rose-300"}>
             {row.delta_vs_baseline >= 0 ? "+" : ""}
             {row.delta_vs_baseline.toFixed(2)}
@@ -102,6 +103,15 @@ export function SimulationExplorer({
     Boolean(getScenarioResult(simulation, slot.id)),
   ).length;
 
+  const [showAssumptions, setShowAssumptions] = useState(false);
+  const [showScenarios, setShowScenarios] = useState(() => liveScenarioCount > 0);
+
+  useEffect(() => {
+    if (liveScenarioCount > 0) {
+      setShowScenarios(true);
+    }
+  }, [liveScenarioCount]);
+
   return (
     <div className="space-y-6">
       {/* Header & Status Banner */}
@@ -113,7 +123,7 @@ export function SimulationExplorer({
                 className={`h-4.5 w-4.5 ${simulation ? "text-emerald-400" : "text-amber-400"}`}
               />
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-emerald-400">
-                Simulation Explorer · Goldfish Telemetry
+                Goldfish Simulator
               </p>
               <MetricExplainer
                 explanation={METRIC_EXPLANATIONS.goldfish_simulation}
@@ -122,14 +132,12 @@ export function SimulationExplorer({
             </div>
             <h3 className="mt-1 text-lg font-semibold text-white">
               {simulation
-                ? "Opening Hands, Mana Velocity & Strategy Timing"
-                : "Static Analysis Only — Simulation Unavailable"}
+                ? "Solo Opening Hands, Mana & Timing"
+                : "Static Analysis Only — Goldfish Didn't Run"}
             </h3>
             <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-400">
               {simulation
-                ? `Evaluates unopposed solitaire draws across ${simulation.iterations.toLocaleString()} Monte Carlo trials (T1–T${horizon}${
-                    simulation.seed !== null ? `, deterministic seed ${simulation.seed}` : ""
-                  }). Results measure resource consistency and timing—not multiplayer win rates.`
+                ? `Simulates ${simulation.iterations.toLocaleString()} solo opening hands over turns 1–${horizon} with no opponents. Shows how consistently your mana and key cards come together — never multiplayer win chances.`
                 : simulation_warning ??
                   "Goldfish simulation requires a resolved 100-card deck with 1 or 2 commanders."}
             </p>
@@ -144,11 +152,11 @@ export function SimulationExplorer({
               }`}
             >
               {simulation
-                ? `${simulation.iterations.toLocaleString()} Runs · Seed ${simulation.seed ?? "Auto"}`
-                : "Static Reference Active"}
+                ? `${simulation.iterations.toLocaleString()} Solo Hands`
+                : "Static Score Only"}
             </span>
             <span className="rounded border border-slate-700 bg-[#0b1019] px-2.5 py-1 font-mono text-[11px] text-slate-300">
-              Power Rating: Static Score Kept
+              Static Score Kept
             </span>
           </div>
         </div>
@@ -158,7 +166,7 @@ export function SimulationExplorer({
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-lg border border-slate-800 bg-[#0b1019] p-3.5">
               <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
-                <span>Opening 7 Keepable</span>
+                <span>Keepable Opening 7</span>
                 <span className="font-mono text-[10px] text-slate-500">2–4 lands</span>
               </div>
               <p className="mt-1.5 font-mono text-2xl font-bold text-emerald-300">
@@ -171,7 +179,7 @@ export function SimulationExplorer({
 
             <div className="rounded-lg border border-slate-800 bg-[#0b1019] p-3.5">
               <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
-                <span>Screw / Flood (T5)</span>
+                <span>Mana Screw / Flood (By T5)</span>
                 <span className="font-mono text-[10px] text-slate-500">First 12 cards</span>
               </div>
               <p className="mt-1.5 font-mono text-2xl font-bold text-rose-300">
@@ -203,7 +211,7 @@ export function SimulationExplorer({
 
             <div className="rounded-lg border border-slate-800 bg-[#0b1019] p-3.5">
               <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
-                <span>Lens Payoff (T1–T{horizon})</span>
+                <span>Key Payoff Cast (T1–T{horizon})</span>
                 <span className="font-mono text-[10px] text-slate-500">
                   {inputs.payoffs.length} modeled
                 </span>
@@ -237,12 +245,11 @@ export function SimulationExplorer({
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
               <div>
                 <p className="text-sm font-semibold text-amber-200">
-                  Goldfish Simulation Did Not Run — All Simulated Metrics Report Unknown
+                  Goldfish Didn't Run — Simulated Numbers Unknown
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                  No synthetic fallback statistics are generated when a list is incomplete or
-                  contains unresolved cards. Complete a legal 100-card list with 1 or 2 resolved
-                  commanders to run the Monte Carlo engine.
+                  We don't guess numbers for incomplete lists. Add a full 100-card deck with 1 or
+                  2 recognized commanders to run the Goldfish simulator.
                 </p>
               </div>
             </div>
@@ -271,8 +278,7 @@ export function SimulationExplorer({
                 <div className="flex items-center gap-2 text-slate-300">
                   <Sparkles className="h-4 w-4 text-amber-400" />
                   <span>
-                    Static <span className="font-semibold text-white">Effective Speed</span>{" "}
-                    pillar active:{" "}
+                    Static <span className="font-semibold text-white">Speed</span> score:{" "}
                     <span className="font-mono font-semibold text-amber-300">
                       {speedPillar.score.toFixed(1)} / 10
                     </span>{" "}
@@ -285,7 +291,7 @@ export function SimulationExplorer({
                     onClick={() => onInspectPillar("effective_speed")}
                     className="rounded border border-slate-700 bg-[#0f1520] px-2.5 py-1 font-medium text-amber-300 transition hover:border-amber-500/45"
                   >
-                    Inspect Speed Formula
+                    How Speed Is Scored
                   </button>
                 )}
               </div>
@@ -301,14 +307,14 @@ export function SimulationExplorer({
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-sky-400">
-                  Turn-by-Turn Resource Trajectory
+                  Mana Growth
                 </p>
                 <h3 className="mt-0.5 text-base font-semibold text-white">
-                  Mana Availability Quartiles (P25 / Mean / P75)
+                  Available Mana by Turn
                 </h3>
               </div>
               <span className="font-mono text-[11px] text-slate-400">
-                vs 1 Land/Turn Dotted Baseline
+                Dotted line = 1 land per turn
               </span>
             </div>
 
@@ -354,7 +360,7 @@ export function SimulationExplorer({
                   <Line
                     type="monotone"
                     dataKey="baseline_mana"
-                    name="1 Land/Turn Baseline"
+                    name="1 Land per Turn"
                     stroke="#475569"
                     strokeDasharray="2 4"
                     strokeWidth={1.5}
@@ -363,7 +369,7 @@ export function SimulationExplorer({
                   <Line
                     type="monotone"
                     dataKey="p75_mana"
-                    name="P75 (Upper Quartile)"
+                    name="Good Hands (Top 25%)"
                     stroke="#38bdf8"
                     strokeDasharray="4 4"
                     strokeWidth={1.75}
@@ -372,7 +378,7 @@ export function SimulationExplorer({
                   <Line
                     type="monotone"
                     dataKey="avg_mana"
-                    name="Mean Mana"
+                    name="Average Mana"
                     stroke="#10b981"
                     strokeWidth={2.5}
                     dot={{ r: 2.5, fill: "#10b981" }}
@@ -380,7 +386,7 @@ export function SimulationExplorer({
                   <Line
                     type="monotone"
                     dataKey="p25_mana"
-                    name="P25 (Lower Quartile)"
+                    name="Slow Hands (Bottom 25%)"
                     stroke="#94a3b8"
                     strokeDasharray="4 4"
                     strokeWidth={1.75}
@@ -392,10 +398,10 @@ export function SimulationExplorer({
 
             <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
               {[
-                { label: "T2 Mean", value: simulation.avg_mana_t2 },
-                { label: "T3 Mean", value: simulation.avg_mana_t3 },
-                { label: "T4 Mean", value: simulation.avg_mana_t4 },
-                { label: "T5 Mean", value: simulation.avg_mana_t5 },
+                { label: "Turn 2 Avg", value: simulation.avg_mana_t2 },
+                { label: "Turn 3 Avg", value: simulation.avg_mana_t3 },
+                { label: "Turn 4 Avg", value: simulation.avg_mana_t4 },
+                { label: "Turn 5 Avg", value: simulation.avg_mana_t5 },
               ].map((item) => (
                 <div
                   key={item.label}
@@ -412,19 +418,19 @@ export function SimulationExplorer({
 
           <div className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-5 lg:col-span-5">
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
-              Exact Probability Quartiles
+              Numbers Behind the Chart
             </p>
-            <h3 className="mt-0.5 text-base font-semibold text-white">Turn-by-Turn Distribution</h3>
+            <h3 className="mt-0.5 text-base font-semibold text-white">Mana per Turn (Slow / Avg / Good)</h3>
 
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[320px] border-collapse text-left font-mono text-xs">
                 <thead>
                   <tr className="border-b border-slate-800 text-[11px] text-slate-400">
                     <th className="py-2 pr-2 font-medium">Turn</th>
-                    <th className="py-2 px-2 text-right font-medium">P25</th>
-                    <th className="py-2 px-2 text-right font-medium">Mean</th>
-                    <th className="py-2 px-2 text-right font-medium">P75</th>
-                    <th className="py-2 pl-2 text-right font-medium">vs T</th>
+                    <th className="py-2 px-2 text-right font-medium">Slow</th>
+                    <th className="py-2 px-2 text-right font-medium">Avg</th>
+                    <th className="py-2 px-2 text-right font-medium">Good</th>
+                    <th className="py-2 pl-2 text-right font-medium" title="Difference vs. 1 land per turn">vs Base</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/70">
@@ -644,12 +650,13 @@ export function SimulationExplorer({
                 <p className="mt-0.5 font-mono text-sm font-semibold text-slate-300">
                   {formatSimRate(simulation.color_hit_rate_t3)}
                 </p>
-                <p className="mt-0.5 text-[10px] text-slate-500">
-                  See Analytical Fixing below
-                </p>
+                <p className="mt-0.5 text-[10px] text-slate-500">See Color Fixing above</p>
               </div>
-              <div className="rounded-lg border border-slate-800 bg-[#0b1019] p-3">
-                <span className="text-[11px] text-slate-400">Wilson 95% CIs / By-T4</span>
+              <div
+                className="rounded-lg border border-slate-800 bg-[#0b1019] p-3"
+                title="95% Wilson confidence interval across solo trials (sampling variance only)"
+              >
+                <span className="text-[11px] text-slate-400">By Turn 4 (Confidence Range)</span>
                 {commanderCheckpoints.length > 0 ? (
                   (() => {
                     const t4 =
@@ -660,7 +667,7 @@ export function SimulationExplorer({
                           T{t4.turn}: {formatSimRate(t4.rate)}
                         </p>
                         <p className="mt-0.5 font-mono text-[10px] text-slate-400">
-                          95% Wilson CI: {formatEventCheckpointRange(t4)}
+                          95% range: {formatEventCheckpointRange(t4)}
                         </p>
                       </>
                     );
@@ -682,17 +689,17 @@ export function SimulationExplorer({
               <div className="rounded-lg border border-emerald-500/25 bg-[#0b1019] p-3.5 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-300">
-                    Fixed-Horizon EventCurve Checkpoints · 95% Wilson CIs
+                    Early-Game Consistency (Turns 2–6)
                   </span>
                   <span className="text-[10px] text-slate-400">
-                    Sampling uncertainty only (not win probability or opponent interaction)
+                    95% confidence range across solo trials (not win probability)
                   </span>
                 </div>
                 <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
                   {simulation.commander_event && commanderCheckpoints.length > 0 && (
                     <div className="rounded border border-slate-800 bg-[#0f1520] p-2.5">
                       <div className="flex items-center justify-between gap-2 text-[11px]">
-                        <span className="font-semibold text-sky-200">Commander Cast Curve</span>
+                        <span className="font-semibold text-sky-200">Commander Cast Timing</span>
                         <span className="font-mono text-[10px] text-slate-400">
                           Median{" "}
                           {simulation.commander_event.median_turn !== null
@@ -717,7 +724,7 @@ export function SimulationExplorer({
                   {simulation.payoff_event && payoffCheckpoints.length > 0 && (
                     <div className="rounded border border-slate-800 bg-[#0f1520] p-2.5">
                       <div className="flex items-center justify-between gap-2 text-[11px]">
-                        <span className="font-semibold text-amber-200">Lens Payoff Curve</span>
+                        <span className="font-semibold text-amber-200">Key Payoff Timing</span>
                         <span className="font-mono text-[10px] text-slate-400">
                           Median{" "}
                           {simulation.payoff_event.median_turn !== null
@@ -745,158 +752,107 @@ export function SimulationExplorer({
         </section>
       )}
 
-      {/* Analytical Companion (Hypergeometric Color Fixing & Modeled Counts) */}
+      {/* Model Assumptions & Limitations (Collapsible) */}
       <section className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3.5">
+        <button
+          type="button"
+          onClick={() => setShowAssumptions((prev) => !prev)}
+          aria-expanded={showAssumptions}
+          className="flex w-full flex-wrap items-center justify-between gap-2 text-left"
+        >
           <div className="flex items-center gap-2">
-            <Droplets className="h-4 w-4 text-sky-400" />
-            <div>
-              <h3 className="text-base font-semibold text-white">
-                Analytical Mana &amp; Hypergeometric Fixing Reference
-              </h3>
-              <p className="text-xs text-slate-400">
-                Computed deterministically from deck composition (because v1 goldfish drops lands by
-                untapped speed without color pip simulation).
-              </p>
+            <HelpCircle className="h-4 w-4 text-amber-400" />
+            <h3 className="text-base font-semibold text-white">
+              How Goldfish Works (Assumptions &amp; Limits)
+            </h3>
+          </div>
+          <div className="flex items-center gap-2">
+            {simulation?.seed !== null && simulation?.seed !== undefined && (
+              <span className="rounded border border-slate-700 bg-[#0b1019] px-2 py-0.5 font-mono text-[10px] text-slate-400">
+                Seed {simulation.seed}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+              {showAssumptions ? "Hide" : "Show details"}
+              {showAssumptions ? (
+                <ChevronDown className="h-4 w-4" />
+              ) : (
+                <ChevronRight className="h-4 w-4" />
+              )}
+            </span>
+          </div>
+        </button>
+
+        {showAssumptions && (
+          <div className="mt-4 grid gap-4 border-t border-slate-800/80 pt-4 md:grid-cols-2">
+            <div className="rounded-lg border border-emerald-500/25 bg-[#0b1019] p-4">
+              <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                <CheckCircle2 className="h-4 w-4" />
+                What Goldfish v1 Models
+              </h4>
+              <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-slate-300">
+                {GOLDFISH_V1_ASSUMPTIONS.modeled.map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+                {hasEventCurves && (
+                  <li className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                    <span>
+                      Exports fixed-horizon EventCurve reach checkpoints, restricted waiting turns,
+                      median turns, and 95% Wilson Monte Carlo sampling intervals.
+                    </span>
+                  </li>
+                )}
+              </ul>
             </div>
-          </div>
-          <span className="rounded border border-sky-500/35 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] uppercase text-sky-300">
-            Analytical Reference · Not Simulated in v1
-          </span>
-        </div>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-lg border border-slate-800 bg-[#0b1019] p-3">
-            <span className="text-[11px] text-slate-400">Lands &amp; Untapped Share</span>
-            <p className="mt-1 font-mono text-sm font-semibold text-white">
-              {inputs.totalLands} lands · {(inputs.untappedLandRatio * 100).toFixed(0)}% untapped
-            </p>
-          </div>
-          <div className="rounded-lg border border-slate-800 bg-[#0b1019] p-3">
-            <span className="text-[11px] text-slate-400">Ramp &amp; Fast Mana Tagged</span>
-            <p className="mt-1 font-mono text-sm font-semibold text-white">
-              {inputs.rampCount} ramp · {inputs.fastManaCount} fast mana
-            </p>
-          </div>
-          <div className="rounded-lg border border-slate-800 bg-[#0b1019] p-3">
-            <span className="text-[11px] text-slate-400">Effective Mana Curve</span>
-            <p className="mt-1 font-mono text-sm font-semibold text-emerald-300">
-              {inputs.rawAvgCmc.toFixed(2)} raw -&gt; {inputs.effectiveAvgCmc.toFixed(2)} eCMC
-            </p>
-          </div>
-          <div className="rounded-lg border border-slate-800 bg-[#0b1019] p-3">
-            <span className="text-[11px] text-slate-400">Card Draw Tagged (Not in v1 Sim)</span>
-            <p className="mt-1 font-mono text-sm font-semibold text-slate-200">
-              {inputs.drawCount} draw spells/engines
-            </p>
-          </div>
-        </div>
-
-        {analysis.color_fixing.length > 0 && (
-          <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
-            {analysis.color_fixing.map((metric) => {
-              const colorMeta = MANA_COLOR_META[metric.color] ?? MANA_COLOR_META.C;
-              return (
-                <div
-                  key={metric.color}
-                  className="rounded-lg border border-slate-800 bg-[#0b1019] p-3 text-xs"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-slate-100">
-                      <span
-                        className={`inline-flex h-4.5 w-4.5 items-center justify-center rounded-full border font-mono text-[9px] font-bold ${colorMeta.badgeClass}`}
-                      >
-                        {metric.color}
-                      </span>
-                      {colorMeta.name}
-                    </span>
-                    <span className="font-mono text-[11px] text-slate-400">
-                      {metric.sources}/{metric.recommended_sources}
-                    </span>
-                  </div>
-                  <div className="mt-2 space-y-0.5 font-mono text-[11px] text-slate-400">
-                    <p>T3 (1 pip): {(metric.prob_1_by_turn_3 * 100).toFixed(1)}%</p>
-                    <p>T4 (2 pips): {(metric.prob_2_by_turn_4 * 100).toFixed(1)}%</p>
-                  </div>
-                </div>
-              );
-            })}
+            <div className="rounded-lg border border-amber-500/25 bg-[#0b1019] p-4">
+              <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-300">
+                <XCircle className="h-4 w-4" />
+                What Goldfish v1 Does Not Model
+              </h4>
+              <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-slate-300">
+                {GOLDFISH_V1_ASSUMPTIONS.notModeled
+                  .filter((item) => !(hasEventCurves && item.includes("Wilson confidence intervals")))
+                  .map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+              </ul>
+            </div>
           </div>
         )}
       </section>
 
-      {/* Model Assumptions & Limitations */}
+      {/* Stress Tests & Future Simulation Scenarios (Collapsible) */}
       <section className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-5">
-        <div className="flex items-center gap-2 border-b border-slate-800/80 pb-3">
-          <HelpCircle className="h-4 w-4 text-amber-400" />
-          <h3 className="text-base font-semibold text-white">
-            Goldfish Model Assumptions &amp; Known Limitations
-          </h3>
-        </div>
-
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <div className="rounded-lg border border-emerald-500/25 bg-[#0b1019] p-4">
-            <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-300">
-              <CheckCircle2 className="h-4 w-4" />
-              What Goldfish v1 Models
-            </h4>
-            <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-slate-300">
-              {GOLDFISH_V1_ASSUMPTIONS.modeled.map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
-                  <span>{item}</span>
-                </li>
-              ))}
-              {hasEventCurves && (
-                <li className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
-                  <span>
-                    Exports fixed-horizon EventCurve reach checkpoints, restricted waiting turns,
-                    median turns, and 95% Wilson Monte Carlo sampling intervals.
-                  </span>
-                </li>
-              )}
-            </ul>
-          </div>
-
-          <div className="rounded-lg border border-amber-500/25 bg-[#0b1019] p-4">
-            <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-300">
-              <XCircle className="h-4 w-4" />
-              What Goldfish v1 Does Not Model
-            </h4>
-            <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-slate-300">
-              {GOLDFISH_V1_ASSUMPTIONS.notModeled
-                .filter((item) => !(hasEventCurves && item.includes("Wilson confidence intervals")))
-                .map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* Extensible Future Simulation Scenarios (Zero Fabricated Metrics) */}
-      <section className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800/80 pb-3.5">
+        <button
+          type="button"
+          onClick={() => setShowScenarios((prev) => !prev)}
+          aria-expanded={showScenarios}
+          className="flex w-full flex-wrap items-start justify-between gap-3 text-left"
+        >
           <div>
             <div className="flex items-center gap-2">
               <Compass className="h-4 w-4 text-sky-400" />
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-sky-400">
-                Extensible Architecture · V2+ Engine Hooks
+                Stress Tests &amp; Future Scenarios
               </p>
             </div>
             <h3 className="mt-0.5 text-base font-semibold text-white">
               {liveScenarioCount > 0
                 ? "Simulation Scenarios & Stress Diagnostics"
-                : "Planned Simulation Scenarios (Awaiting Backend API Exposure)"}
+                : "Planned Stress-Test Scenarios (Coming Soon)"}
             </h3>
             <p className="mt-1 text-xs text-slate-400">
-              Typed scenario slots prepared for `SequencedSimulator` and multiplayer table runs.
-              Live diagnostics do not change Power Rating, and unexported slots show zero
-              fabricated numbers.
+              Additional scenario runs such as commander removal or board-wipe recovery. Live
+              diagnostics never change your Power Rating, and unexported slots show zero made-up
+              numbers.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -908,122 +864,131 @@ export function SimulationExplorer({
             <span className="rounded border border-slate-700 bg-[#0b1019] px-2.5 py-1 font-mono text-[10px] uppercase text-slate-400">
               0 Fabricated Metrics
             </span>
+            <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+              {showScenarios ? (
+                <ChevronDown className="h-4 w-4" />
+              ) : (
+                <ChevronRight className="h-4 w-4" />
+              )}
+            </span>
           </div>
-        </div>
+        </button>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {FUTURE_SIMULATION_SCENARIOS.map((slot) => {
-            const liveScenario = getScenarioResult(simulation, slot.id);
-            return (
-              <div
-                key={slot.id}
-                className={`flex flex-col justify-between rounded-lg border p-4 ${
-                  liveScenario
-                    ? "border-emerald-500/40 bg-[#0b1019]"
-                    : "border-dashed border-slate-700/80 bg-[#0b1019]"
-                }`}
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                      {slot.category}
-                    </span>
-                    {liveScenario ? (
-                      <span className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
-                        <CheckCircle2 className="h-3 w-3" />
-                        Live Diagnostic
+        {showScenarios && (
+          <div className="mt-4 grid gap-3 border-t border-slate-800/80 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FUTURE_SIMULATION_SCENARIOS.map((slot) => {
+              const liveScenario = getScenarioResult(simulation, slot.id);
+              return (
+                <div
+                  key={slot.id}
+                  className={`flex flex-col justify-between rounded-lg border p-4 ${
+                    liveScenario
+                      ? "border-emerald-500/40 bg-[#0b1019]"
+                      : "border-dashed border-slate-700/80 bg-[#0b1019]"
+                  }`}
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                        {slot.category}
                       </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800/70 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
-                        <Clock className="h-3 w-3 text-slate-400" />
-                        Awaiting API
-                      </span>
-                    )}
-                  </div>
-                  <h4 className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-slate-100">
-                    {slot.id === "commander_removal" || slot.id === "boardwipe_recovery" ? (
-                      <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
-                    ) : (
-                      <Activity className="h-4 w-4 shrink-0 text-sky-400" />
-                    )}
-                    {slot.title}
-                  </h4>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-                    {slot.description}
-                  </p>
-                </div>
-
-                {liveScenario ? (
-                  <div className="mt-3 space-y-2 border-t border-slate-800/80 pt-2.5 text-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-1 font-mono text-[10px]">
-                      <span className="text-slate-400">
-                        {liveScenario.iterations.toLocaleString()} runs
-                      </span>
-                      <span className="rounded border border-slate-700 bg-[#0f1520] px-1.5 py-0.5 text-slate-300">
-                        Does Not Affect Power Rating
-                      </span>
+                      {liveScenario ? (
+                        <span className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                          <CheckCircle2 className="h-3 w-3" />
+                          Live Diagnostic
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800/70 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                          <Clock className="h-3 w-3 text-slate-400" />
+                          Awaiting API
+                        </span>
+                      )}
                     </div>
-                    <div className="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
-                      <div className="rounded border border-slate-800 bg-[#0f1520] px-2 py-1.5">
-                        <span className="block text-[10px] text-slate-500">Commander Cast</span>
-                        <span className="text-sky-300">
-                          {formatSimRate(liveScenario.commander_cast_rate)}
-                        </span>
-                      </div>
-                      <div className="rounded border border-slate-800 bg-[#0f1520] px-2 py-1.5">
-                        <span className="block text-[10px] text-slate-500">Recast Rate</span>
-                        <span className="text-emerald-300">
-                          {formatSimRate(liveScenario.commander_recast_rate)}
-                        </span>
-                      </div>
-                      <div className="rounded border border-slate-800 bg-[#0f1520] px-2 py-1.5">
-                        <span className="block text-[10px] text-slate-500">Post-Wipe Mana T6</span>
-                        <span className="text-slate-200">
-                          {liveScenario.post_wipe_mana_t6 !== null
-                            ? liveScenario.post_wipe_mana_t6.toFixed(2)
-                            : "Unknown"}
-                        </span>
-                      </div>
-                      <div className="rounded border border-slate-800 bg-[#0f1520] px-2 py-1.5">
-                        <span className="block text-[10px] text-slate-500">Protection Saves</span>
-                        <span className="text-amber-300">
-                          {liveScenario.protection_saves.toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
-                    {liveScenario.limitations.length > 0 && (
-                      <ul className="space-y-1 text-[10px] text-slate-400">
-                        {liveScenario.limitations.map((lim) => (
-                          <li key={lim} className="flex items-start gap-1.5">
-                            <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-amber-400" />
-                            <span>{lim}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                ) : (
-                  <div className="mt-3 border-t border-slate-800/80 pt-2.5">
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-                      Planned Metrics ({slot.backendHook})
+                    <h4 className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-slate-100">
+                      {slot.id === "commander_removal" || slot.id === "boardwipe_recovery" ? (
+                        <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
+                      ) : (
+                        <Activity className="h-4 w-4 shrink-0 text-sky-400" />
+                      )}
+                      {slot.title}
+                    </h4>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                      {slot.description}
                     </p>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {slot.plannedMetrics.map((metric) => (
-                        <span
-                          key={metric}
-                          className="inline-flex items-center gap-1 rounded border border-slate-800 bg-[#0f1520] px-2 py-0.5 text-[11px] text-slate-400"
-                        >
-                          <Layers className="h-2.5 w-2.5 text-slate-500" />
-                          {metric}
-                        </span>
-                      ))}
-                    </div>
                   </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+
+                  {liveScenario ? (
+                    <div className="mt-3 space-y-2 border-t border-slate-800/80 pt-2.5 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-1 font-mono text-[10px]">
+                        <span className="text-slate-400">
+                          {liveScenario.iterations.toLocaleString()} runs
+                        </span>
+                        <span className="rounded border border-slate-700 bg-[#0f1520] px-1.5 py-0.5 text-slate-300">
+                          Does Not Affect Power Rating
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
+                        <div className="rounded border border-slate-800 bg-[#0f1520] px-2 py-1.5">
+                          <span className="block text-[10px] text-slate-500">Commander Cast</span>
+                          <span className="text-sky-300">
+                            {formatSimRate(liveScenario.commander_cast_rate)}
+                          </span>
+                        </div>
+                        <div className="rounded border border-slate-800 bg-[#0f1520] px-2 py-1.5">
+                          <span className="block text-[10px] text-slate-500">Recast Rate</span>
+                          <span className="text-emerald-300">
+                            {formatSimRate(liveScenario.commander_recast_rate)}
+                          </span>
+                        </div>
+                        <div className="rounded border border-slate-800 bg-[#0f1520] px-2 py-1.5">
+                          <span className="block text-[10px] text-slate-500">Post-Wipe Mana T6</span>
+                          <span className="text-slate-200">
+                            {liveScenario.post_wipe_mana_t6 !== null
+                              ? liveScenario.post_wipe_mana_t6.toFixed(2)
+                              : "Unknown"}
+                          </span>
+                        </div>
+                        <div className="rounded border border-slate-800 bg-[#0f1520] px-2 py-1.5">
+                          <span className="block text-[10px] text-slate-500">Protection Saves</span>
+                          <span className="text-amber-300">
+                            {liveScenario.protection_saves.toLocaleString()}
+                          </span>
+                        </div>
+                      </div>
+                      {liveScenario.limitations.length > 0 && (
+                        <ul className="space-y-1 text-[10px] text-slate-400">
+                          {liveScenario.limitations.map((lim) => (
+                            <li key={lim} className="flex items-start gap-1.5">
+                              <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-amber-400" />
+                              <span>{lim}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="mt-3 border-t border-slate-800/80 pt-2.5">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                        Planned Metrics ({slot.backendHook})
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {slot.plannedMetrics.map((metric) => (
+                          <span
+                            key={metric}
+                            className="inline-flex items-center gap-1 rounded border border-slate-800 bg-[#0f1520] px-2 py-0.5 text-[11px] text-slate-400"
+                          >
+                            <Layers className="h-2.5 w-2.5 text-slate-500" />
+                            {metric}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
     </div>
   );

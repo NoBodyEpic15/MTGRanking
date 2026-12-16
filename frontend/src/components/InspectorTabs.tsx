@@ -88,10 +88,10 @@ export function InspectorTabs({
       <div className="flex flex-col gap-3 border-b border-slate-800/80 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-amber-400">
-            Deep Diagnostic Inspector
+            Combos &amp; Upgrades
           </p>
           <h3 className="mt-0.5 text-base font-semibold text-white">
-            Combos, Synergy Roles &amp; Improvement Advisor
+            Combos, Key Synergy Roles &amp; Improvement Ideas
           </h3>
         </div>
 
@@ -130,7 +130,7 @@ export function InspectorTabs({
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
-            Synergy &amp; Cuts
+            Roles &amp; Cuts
             {antiSynergies.length > 0 && (
               <span className="rounded bg-rose-500/20 px-1.5 py-0.5 font-mono text-[10px] text-rose-300">
                 {antiSynergies.length} flag{antiSynergies.length === 1 ? "" : "s"}
@@ -148,7 +148,7 @@ export function InspectorTabs({
             }`}
           >
             <Wrench className="h-3.5 w-3.5" />
-            Advisor
+            Suggestions
             <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px]">
               {improvements.length}
             </span>

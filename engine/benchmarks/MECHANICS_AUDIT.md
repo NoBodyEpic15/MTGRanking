@@ -14,9 +14,9 @@ python -m pytest -q tests/test_mechanics_audit.py
 
 | Population | Records | Front text | Text strategy signal | Lab compiled effect |
 | --- | ---: | ---: | ---: | ---: |
-| Oracle | 39,414 | 36,271 | 16,833 | 487 |
-| Commander legal | 32,654 | 32,311 | 15,358 | 466 |
-| Legal with snapshot EDHREC rank 1–1,000 | 992 | 992 | 396 | 23 |
+| Oracle | 39,414 | 36,271 | 16,842 | 487 |
+| Commander legal | 32,654 | 32,311 | 15,367 | 466 |
+| Legal with snapshot EDHREC rank 1–1,000 | 992 | 992 | 397 | 23 |
 
 Rows overlap. Every input normalized. Text signals count at least one front
 signal tagged text by fresh profile extraction. Type, keyword, condition and
@@ -34,7 +34,7 @@ The two tests can succeed independently. Back signals are counted separately.
 | +1/+1 counter | 3,273 | 2,004 | 0 |
 | Creature token | 2,718 | 2,301 | 234 |
 | Gain life | 1,800 | 1,490 | 114 |
-| Sacrifice creature | 1,733 | 473 | 0 |
+| Sacrifice creature | 1,733 | 517 | 0 |
 | Return from your graveyard | 1,197 | 1,075 | 0 |
 
 Counts use one record per cue. The broad search includes reminder text,
@@ -52,13 +52,13 @@ of separate generated objects and pure multipliers are excluded. For example
 a Mutagen token can later place counters, a second step beyond its creator.
 The Wind Crystal can grant lifelink. Its multiplier alone would not qualify.
 
-- 31 selected contrasts in the script. 29 agreed. Inspiration can target
-  its controller and Deadly Dispute can sacrifice a creature.
+- 31 selected contrasts in the script. 30 agreed. Inspiration can target
+  its controller and is still missed.
 - 60 additional cases, ten per cue sorted by SHA-256 of v1, cue and Oracle ID
   joined with colons. [Labels](mechanics_labels.json) were assigned from
-  Oracle wording before comparing these cases to predictions. 51 agreed.
-  Nine missed actions include four keyword mechanics (outlast, megamorph,
-  amass, mobilize), three sacrifice patterns, one long graveyard restriction
+  Oracle wording before comparing these cases to predictions. 53 agreed.
+  Seven missed actions include four keyword mechanics (outlast, megamorph,
+  amass, mobilize), one sacrifice pattern, one long graveyard restriction
   and another target-player draw. All 60 were present in this snapshot.
   Future samples can change. Reviewed cases stay pinned by name.
 
@@ -87,3 +87,20 @@ Prioritize typed costs, alternatives, actor and target restrictions, then
 token stats, modifiers, zone changes and death listeners. Preserve unknown
 clauses and attach the original evidence to each rule. Compare against new
 unseen cards and negative cases before exposing diagnostics to users.
+
+## Sacrifice choices after the initial audit
+
+The original report in #30 had 473 provider matches on the sacrifice cue.
+The updated extractor finds 517. Three known misses now match (Deadly
+Dispute, Buzzard-Wasp Colony and Disturbing Mirth). This is a regression
+check on examples used for development. The other changes require review.
+
+The [parser](../app/card_intel/sacrifice.py) groups alternative types into
+one decision, preserving actor, cost or resolution timing, optionality and
+the original line. Candidate IDs use lowercase type sets and must come from
+the acting player's already eligible permanents. Other costs, conditions
+and mana remain the caller's responsibility. The strategy graph projects
+possible roles separately. Both edges can appear for one choice. They
+cannot establish simultaneous payment. The existing broad text heuristics
+still run for unsupported clauses. No simulator costs are paid by this change.
+Regenerate any optional profile snapshot before using the new revision.

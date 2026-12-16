@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from app.card_intel.attributes import Attributes, attributes
 from app.card_intel.knowledge import serialized_profile
 from app.card_intel.requirements import ACTIONS, REQUIREMENTS, eligible
+from app.card_intel.sacrifice import parse_sacrifice
 
 Direction = Literal["provides", "uses"]
 
@@ -338,6 +339,16 @@ def _face(data: Mapping[str, Any], commander: bool) -> Profile:
             add("extra_land", "provides", original)
         if SUPPLY_RULES["exile_cast"].search(lower) and not OTHER.search(lower):
             add("exile_cast", "provides", original)
+        # Graph edges are possible roles. The parser retains the single choice.
+        choice = parse_sacrifice(original)
+        if choice and choice.actor == "controller":
+            if "creature" in choice.kinds:
+                add("sacrifice_creature", "provides", original)
+                add("creature_token", "uses", original)
+            if "artifact" in choice.kinds:
+                add("sacrifice_artifact", "provides", original)
+                add("artifact_token", "uses", original)
+                add("artifact", "uses", original)
         for sentence in re.split(r"\.\s+|; ", lower):
             if OTHER.search(sentence) or "can't " in sentence or "instead of" in sentence:
                 continue

@@ -72,6 +72,18 @@ Every deck evaluation answers 3 distinct questions:
 
 ---
 
+## 2026-12-16 — Spell costs and resolution lab
+
+- [Protocol and Oracle replay](engine/benchmarks/SPELL_LAB.md) on top of
+  merged #35 and #36. Matches complete spell text on 31
+  distinct cards, with both countered and resolved development cases.
+- Tracks actual hand, library, stack, graveyard and exile in isolation.
+  The equipment trigger draws two even when Dispute is countered. On the
+  other branch the Treasure funds a follow-up spell, reaching six gross draws.
+- No dashboard, score or blind-review changes. Next test mana windows,
+  target legality at resolution and negative cases for conditional bodies.
+  Independent validation remains separate from the development fixtures.
+
 ## 2026-12-16 — Restricted mana lab
 
 - [Replay](engine/benchmarks/MECHANICS_LAB.md) covers 32 faces with

@@ -83,6 +83,17 @@ Every deck evaluation answers 3 distinct questions:
   review of #30 and #31. Freeze the benchmark commit before seeing labels.
   Independent outcomes pending. No runtime, scoring or API change.
 
+## 2026-12-16 — Actor attribution review follow-up
+
+- Removed broad sacrifice provider fallback. Front profiles expose grouped
+  choices, shared activation and unparsed fragments. Opponent-only and
+  ambiguous cases no longer promote the five reported controller outlets.
+- [Updated audit](engine/benchmarks/MECHANICS_AUDIT.md) distinguishes
+  same-line evidence from card-level provider hits. Creature sacrifice
+  matches went from 517 to 430, including losses on valid complex costs.
+  Rebuild optional profile snapshots. Review multiple payments and qualified
+  costs before expanding coverage. Blind draw study remains frozen.
+
 ## 2026-12-16 — First typed sacrifice choices
 
 - Follow-up to #30. [Updated audit](engine/benchmarks/MECHANICS_AUDIT.md)

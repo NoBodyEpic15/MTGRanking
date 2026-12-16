@@ -14,9 +14,9 @@ python -m pytest -q tests/test_mechanics_audit.py
 
 | Population | Records | Front text | Text strategy signal | Lab compiled effect |
 | --- | ---: | ---: | ---: | ---: |
-| Oracle | 39,414 | 36,271 | 16,842 | 487 |
-| Commander legal | 32,654 | 32,311 | 15,367 | 466 |
-| Legal with snapshot EDHREC rank 1–1,000 | 992 | 992 | 397 | 23 |
+| Oracle | 39,414 | 36,271 | 16,829 | 487 |
+| Commander legal | 32,654 | 32,311 | 15,360 | 466 |
+| Legal with snapshot EDHREC rank 1–1,000 | 992 | 992 | 398 | 23 |
 
 Rows overlap. Every input normalized. Text signals count at least one front
 signal tagged text by fresh profile extraction. Type, keyword, condition and
@@ -34,7 +34,7 @@ The two tests can succeed independently. Back signals are counted separately.
 | +1/+1 counter | 3,273 | 2,004 | 0 |
 | Creature token | 2,718 | 2,301 | 234 |
 | Gain life | 1,800 | 1,490 | 114 |
-| Sacrifice creature | 1,733 | 517 | 0 |
+| Sacrifice creature | 1,733 | 430 | 0 |
 | Return from your graveyard | 1,197 | 1,075 | 0 |
 
 Counts use one record per cue. The broad search includes reminder text,
@@ -56,9 +56,9 @@ The Wind Crystal can grant lifelink. Its multiplier alone would not qualify.
   its controller and is still missed.
 - 60 additional cases, ten per cue sorted by SHA-256 of v1, cue and Oracle ID
   joined with colons. [Labels](mechanics_labels.json) were assigned from
-  Oracle wording before comparing these cases to predictions. 53 agreed.
-  Seven missed actions include four keyword mechanics (outlast, megamorph,
-  amass, mobilize), one sacrifice pattern, one long graveyard restriction
+  Oracle wording before comparing these cases to predictions. 54 agreed.
+  Six missed actions include four keyword mechanics (outlast, megamorph,
+  amass, mobilize), one long graveyard restriction
   and another target-player draw. All 60 were present in this snapshot.
   Future samples can change. Reviewed cases stay pinned by name.
 
@@ -91,16 +91,34 @@ unseen cards and negative cases before exposing diagnostics to users.
 ## Sacrifice choices after the initial audit
 
 The original report in #30 had 473 provider matches on the sacrifice cue.
-The updated extractor finds 517. Three known misses now match (Deadly
+PR #31 found 517. Three known misses now match (Deadly
 Dispute, Buzzard-Wasp Colony and Disturbing Mirth). This is a regression
 check on examples used for development. The other changes require review.
 
 The [parser](../app/card_intel/sacrifice.py) groups alternative types into
 one decision, preserving actor, cost or resolution timing, optionality and
-the original line. Candidate IDs use lowercase type sets and must come from
+the original line. Candidate IDs use case-insensitive type sets and must come from
 the acting player's already eligible permanents. Other costs, conditions
 and mana remain the caller's responsibility. The strategy graph projects
 possible roles separately. Both edges can appear for one choice. They
-cannot establish simultaneous payment. The existing broad text heuristics
-still run for unsupported clauses. No simulator costs are paid by this change.
-Regenerate any optional profile snapshot before using the new revision.
+cannot establish simultaneous payment. The sacrifice fallback has been removed. Rebuild optional snapshots.
+
+## Follow-up to the independent review
+
+The stricter extractor finds 430 provider matches on the same broad
+creature-sacrifice cue. The drop includes valid but unsupported actions
+such as multiple-permanent costs. Do not equate fewer signals with improved
+accuracy. The actor-aware cases now include Gravelighter. Conditions are
+preserved as evidence. A possible role is not a guaranteed activation.
+
+Profiles retain grouped front-face choices and rejected fragments in
+sacrifice_choices and unparsed_sacrifices. Five ambiguous other-player
+patterns now abstain. A line with a cost and an edict can carry two
+distinct actors. Generated-object reminder text stays out of these choices.
+
+The JSON adds card_provider among cards matching each cue. It counts
+a provider anywhere on the card's front, including keywords. The earlier
+provider column still requires retained text evidence on a matching line.
+Draw has 3,314 card providers vs 3,018 same-line matches. Broad cues can
+still span unrelated words. The positive-heavy labels are diagnostic only.
+Separate face support and a balanced independent evaluation remain open.

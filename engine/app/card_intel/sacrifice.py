@@ -1,7 +1,7 @@
 """Printed single-permanent sacrifices. Preserve alternatives as one decision."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 Timing = Literal["cast", "activate", "kicker", "resolution"]
@@ -10,7 +10,15 @@ Kind = Literal["artifact", "creature", "enchantment", "land"]
 
 @dataclass(frozen=True)
 class Sacrifice:
-    actor: Literal["controller", "each_opponent", "target_opponent"]
+    actor: Literal[
+        "controller",
+        "each_opponent",
+        "target_opponent",
+        "each_player",
+        "target_player",
+        "any_player",
+        "each_other",
+    ]
     timing: Timing
     kinds: tuple[Kind, ...]
     another: bool
@@ -27,7 +35,8 @@ class Sacrifice:
         return {
             uid
             for uid, types in available.items()
-            if (not self.another or uid != source_id) and not types.isdisjoint(self.kinds)
+            if (not self.another or uid != source_id)
+            and any(t.lower() in self.kinds for t in types)
         }
 
 
@@ -44,6 +53,15 @@ PATTERNS = (
         r"Whenever this (?:creature|Vehicle) attacks, )?You may sacrifice ",
         r"\.",
     ),
+    (
+        "own",
+        r"(?:At the beginning of your upkeep, |When this creature enters, )?"
+        r"(?:You )?Sacrifice ",
+        r"\.",
+    ),
+    ("each_player", r"Each player sacrifices ", r"(?: of their choice)?\."),
+    ("target_player", r"Target player sacrifices ", r"(?: of their choice)?\."),
+    ("each_other", r"Each other player sacrifices ", r"(?: of their choice)?\."),
     ("each_opponent", r"Each opponent sacrifices ", r"(?: of their choice)?\."),
     ("target_opponent", r"Target opponent sacrifices ", r"(?: of their choice)?\."),
 )
@@ -57,10 +75,14 @@ def parse_sacrifice(line: str) -> Sacrifice | None:
     for timing, pattern in RULES:
         if match := pattern.match(line.strip()):
             kinds = tuple(k.lower() for k in match.group("first", "second") if k)
-            opponent = timing in {"each_opponent", "target_opponent"}
+            actor = timing if timing.startswith(("each_", "target_")) else "controller"
+            if timing == "activate" and "any player may activate" in line.lower():
+                actor = "any_player"
             return Sacrifice(
-                timing if opponent else "controller",
-                "resolution" if opponent else timing,
+                actor,
+                "resolution"
+                if timing.startswith(("each_", "target_")) or timing == "own"
+                else timing,
                 kinds,
                 match["article"].lower() == "another",
                 timing in {"kicker", "resolution"},
@@ -68,3 +90,44 @@ def parse_sacrifice(line: str) -> Sacrifice | None:
                 line,
             )
     return None
+
+
+@dataclass(frozen=True)
+class SacrificeReview:
+    choices: tuple[Sacrifice, ...]
+    unparsed: tuple[str, ...]
+
+
+def review_sacrifices(line: str) -> SacrificeReview:
+    """Keep distinct actors for the cost and its result. Retain rejected fragments."""
+    clean = re.sub(r'\([^()]*\)|"[^"]*"', "", line.replace("’", "'")).strip()
+    if not re.search(r"\bsacrifices?\b", clean, re.I):
+        return SacrificeReview((), ())
+    choices, unknown = [], []
+    cost, sep, body = clean.partition(": ")
+    if sep and re.search(r"\bsacrifice\b", cost, re.I):
+        choice = parse_sacrifice(clean)
+        if choice and choice.timing == "activate":
+            choices.append(replace(choice, evidence=line))
+        else:
+            unknown.append(cost)
+    for clause in re.split(r"(?<=\.)\s+", body if sep else clean):
+        if not re.search(r"\bsacrifices?\b", clause, re.I):
+            continue
+        # The trigger describes an event observed, never an additional payment.
+        tail = re.sub(
+            r"^(?:When|Whenever|At the beginning of) [^,]+, |^Otherwise, ", "", clause, flags=re.I
+        )
+        if not re.search(r"\bsacrifices?\b", tail, re.I):
+            continue
+        choice = parse_sacrifice(clause) or parse_sacrifice(tail)
+        if choice:
+            prefix = (
+                clause[: -len(tail)]
+                if tail != clause and not clause.lower().startswith(choice.prefix.lower())
+                else ""
+            )
+            choices.append(replace(choice, evidence=line, prefix=prefix + choice.prefix))
+        else:
+            unknown.append(clause)
+    return SacrificeReview(tuple(choices), tuple(unknown))

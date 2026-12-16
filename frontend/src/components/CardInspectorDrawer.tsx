@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { buildCardInspectorData } from "../lib/cardInspector";
+import { buildCardInspectorData, describeSacrificeActor } from "../lib/cardInspector";
 import { MANA_COLOR_META, getCardImageUrl, hasDoubleFacedImages } from "../lib/cards";
 import { formatArchetypeLabel, formatChannelLabel } from "../lib/intelligence";
 import type { DeckAnalyzeResponse } from "../types/api";
@@ -684,41 +684,43 @@ export function CardInspectorDrawer({
                     Parsed Sacrifice Costs &amp; Choices ({info.v3Attributes.sacrificeChoices.length})
                   </p>
                   <div className="space-y-1.5">
-                    {info.v3Attributes.sacrificeChoices.map((sac, idx) => (
-                      <div
-                        key={`sac-${idx}-${sac.actor}-${sac.timing}`}
-                        className="rounded border border-slate-800 bg-[#0b1019] p-2.5"
-                      >
-                        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
-                          <span
-                            className={`rounded border px-1.5 py-0.5 ${
-                              sac.actor === "controller"
-                                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                                : "border-amber-500/40 bg-amber-500/10 text-amber-200"
-                            }`}
-                          >
-                            actor: {sac.actor.replace(/_/g, " ")}
-                          </span>
-                          <span className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-slate-300">
-                            timing: {sac.timing}
-                          </span>
-                          <span className="rounded border border-sky-500/35 bg-sky-500/10 px-1.5 py-0.5 text-sky-300">
-                            kinds: {sac.kinds.join(" / ")}
-                          </span>
-                          {sac.optional && (
-                            <span className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-slate-300">
-                              optional
+                    {info.v3Attributes.sacrificeChoices.map((sac, idx) => {
+                      const actorDesc = describeSacrificeActor(sac.actor);
+                      return (
+                        <div
+                          key={`sac-${idx}-${sac.actor}-${sac.timing}`}
+                          className="rounded border border-slate-800 bg-[#0b1019] p-2.5"
+                        >
+                          <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                            <span
+                              className={`rounded border px-1.5 py-0.5 ${actorDesc.badgeClass}`}
+                            >
+                              {actorDesc.label}
                             </span>
-                          )}
-                          {sac.another && (
                             <span className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-slate-300">
-                              another permanent
+                              timing: {sac.timing}
                             </span>
-                          )}
+                            <span className="rounded border border-sky-500/35 bg-sky-500/10 px-1.5 py-0.5 text-sky-300">
+                              kinds: {sac.kinds.join(" / ")}
+                            </span>
+                            {sac.optional && (
+                              <span className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-slate-300">
+                                optional
+                              </span>
+                            )}
+                            {sac.another && (
+                              <span className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-slate-300">
+                                another permanent
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1.5 text-[11px] text-slate-400">
+                            {actorDesc.explanation}
+                          </p>
+                          <p className="mt-1 text-[11px] text-slate-300">{sac.evidence}</p>
                         </div>
-                        <p className="mt-1.5 text-[11px] text-slate-300">{sac.evidence}</p>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}

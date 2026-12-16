@@ -1,5 +1,16 @@
 # MTGRanking — Project Plan & Live Progress
 
+## 2026-12-16 — PR #40 Sacrifice Actor Polish, Decklist Filters, Docs Sync & CI Validation Output (`feat/frontend-pr40-polish-and-decklist-filters`)
+- **Card Inspector (`frontend/src/lib/cardInspector.ts`, `frontend/src/components/CardInspectorDrawer.tsx`):**
+  - Added [`describeSacrificeActor`](frontend/src/lib/cardInspector.ts) mapping all 8 PR #40 sacrifice actors (`controller`, `each_opponent`, `target_opponent`, `each_player`, `target_player`, `any_player`, `opponents_only`, `each_other`) to clear visual badges, actor explanations, and controller-link eligibility status.
+  - Surfaced PR #40 actor badges and explanations directly inside `CardInspectorDrawer` alongside parsed timing, kinds, `optional`, `another permanent`, and Oracle evidence.
+- **Decklist Explorer (`frontend/src/lib/cards.ts`, `frontend/src/components/DecklistExplorer.tsx`, `frontend/src/App.tsx`):**
+  - Added pure filtering helpers ([`filterDecklistCards`](frontend/src/lib/cards.ts), `isDecklistLand`, `matchesCmcBucket`) and UI quick-filter chips (`Combos`, `Game Changers`, `Unresolved`) plus Mana Value buckets (`0–1`, `2`, `3`, `4`, `5`, `6+`, `Lands`) and `Reset filters`.
+  - Rendered amber `GC` badges in both Grid thumbnails and Grouped Roles rows.
+- **Documentation & CI Visibility (`docs/ARCHITECTURE_ROADMAP.md`, `docs/BACKEND_CAPABILITY_REQUESTS.md`, `.github/workflows/ci.yml`):**
+  - Synced R1–R4 live-verified status across architecture roadmap and backend capability request docs (preserving R5 deferred boundary).
+  - Added `python -m benchmarks.validation.runner --summary --check-baseline` to the CI `engine-tests` workflow so Level A–E regression checks fail loudly on CI while non-regression suite summary remains visible.
+
 ## 2026-12-16 — Independent Review of PR #33/#35/#36 & Next-Action Backlog (`docs/validation-mechanics-engine-review`)
 
 - Executed reproducible real-Oracle probes against `main` (`e3ea727`, covering PRs #33, #35, and #36) across all 15 requested investigation areas and verified prior [`PR30_PR31_REVIEW.md`](docs/validation/PR30_PR31_REVIEW.md) fixes: confirmed PR #35 resolved the greedy sacrifice fallback, `candidates()` casing bug, and *Grave Pact* (`each_other`), while flagging active `P0` bugs (`signals.py:347` projecting `target_player`/`each_player`/`any_player` sacrifices into controller `provides`, *Consecrated Sphinx* dropped by `OTHER`, `instead` replacement doublers like *Alhammarret's Archive* emitting `draw: provides`, `\blifelink\b` keyword-mention false positives, *Shark Typhoon* self-cycling, multi-step greedy mana failures in `_pay()`, lowercase `board.identity`, and `pay_printed_mana` bypassing `unknown` guards) plus sample-deck errors (*Necropotence* downside inverted into `cedh_blue_farm`'s only 3 links).

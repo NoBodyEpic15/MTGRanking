@@ -913,6 +913,10 @@ export default function App() {
                     mainboard={analysisData.mainboard}
                     cardBreakdowns={analysisData.analysis.card_breakdowns}
                     comboCardNames={comboCardNames}
+                    gameChangerNames={analysisData.analysis.official_bracket.game_changers.map(
+                      (gc) => gc.name,
+                    )}
+                    skippedCardNames={analysisData.intelligence?.skipped ?? []}
                     onInspectCard={handleInspectCard}
                   />
                 </Suspense>

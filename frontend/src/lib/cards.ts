@@ -154,3 +154,100 @@ export function classifyDecklistGroup(
   if (roles.has("land")) return "Lands";
   return "Spells & Utilities";
 }
+
+export type DecklistFilterMode =
+  | "all"
+  | "synergy"
+  | "anti_synergy"
+  | "combos"
+  | "game_changers"
+  | "dfc"
+  | "unresolved";
+
+export type DecklistCmcFilter = "all" | "0-1" | "2" | "3" | "4" | "5" | "6+" | "lands";
+
+export function isDecklistLand(card: ResolvedDeckCard, breakdown?: CardScoreBreakdown): boolean {
+  const roles = new Set(breakdown?.roles ?? []);
+  const typeLower = card.type_line.toLowerCase();
+  const isLand = roles.has("land") || (typeLower.includes("land") && !typeLower.includes("//"));
+  return (
+    (isLand &&
+      !card.card_faces[0]?.type_line?.toLowerCase().includes("instant") &&
+      !card.card_faces[0]?.type_line?.toLowerCase().includes("sorcery") &&
+      !card.card_faces[0]?.type_line?.toLowerCase().includes("creature")) ||
+    roles.has("land")
+  );
+}
+
+export function matchesCmcBucket(
+  card: ResolvedDeckCard,
+  bucket: DecklistCmcFilter,
+  breakdown?: CardScoreBreakdown,
+): boolean {
+  if (bucket === "all") return true;
+  const isLand = isDecklistLand(card, breakdown);
+  if (bucket === "lands") return isLand;
+  if (isLand) return false;
+  const cmc = breakdown?.raw_cmc ?? card.cmc;
+  switch (bucket) {
+    case "0-1":
+      return cmc <= 1;
+    case "2":
+      return cmc >= 2 && cmc < 3;
+    case "3":
+      return cmc >= 3 && cmc < 4;
+    case "4":
+      return cmc >= 4 && cmc < 5;
+    case "5":
+      return cmc >= 5 && cmc < 6;
+    case "6+":
+      return cmc >= 6;
+  }
+}
+
+export function filterDecklistCards(
+  cards: ResolvedDeckCard[],
+  options: {
+    filterMode: DecklistFilterMode;
+    cmcFilter: DecklistCmcFilter;
+    searchQuery: string;
+    getBreakdown: (card: ResolvedDeckCard) => CardScoreBreakdown | undefined;
+    isComboCard: (card: ResolvedDeckCard) => boolean;
+    isGameChanger: (card: ResolvedDeckCard) => boolean;
+    isUnresolvedCard: (card: ResolvedDeckCard) => boolean;
+  },
+): ResolvedDeckCard[] {
+  const qLower = options.searchQuery.trim().toLowerCase();
+  return cards.filter((card) => {
+    const bd = options.getBreakdown(card);
+    if (options.filterMode === "anti_synergy" && bd?.lens_role !== "anti_synergy") {
+      return false;
+    }
+    if (
+      options.filterMode === "synergy" &&
+      !(bd && ["enabler", "payoff", "multiplier"].includes(bd.lens_role))
+    ) {
+      return false;
+    }
+    if (options.filterMode === "combos" && !options.isComboCard(card)) {
+      return false;
+    }
+    if (options.filterMode === "game_changers" && !options.isGameChanger(card)) {
+      return false;
+    }
+    if (options.filterMode === "dfc" && !hasDoubleFacedImages(card)) {
+      return false;
+    }
+    if (options.filterMode === "unresolved" && !options.isUnresolvedCard(card)) {
+      return false;
+    }
+    if (!matchesCmcBucket(card, options.cmcFilter, bd)) {
+      return false;
+    }
+    if (!qLower) return true;
+    const displayName = (card.name ?? card.input_name).toLowerCase();
+    const typeLine = card.type_line.toLowerCase();
+    const tags = card.oracle_tags.join(" ").toLowerCase();
+    return displayName.includes(qLower) || typeLine.includes(qLower) || tags.includes(qLower);
+  });
+}

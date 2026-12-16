@@ -8,13 +8,13 @@ Every request below preserves backward compatibility with the current `POST /api
 
 ## Priority Overview
 
-| ID | Priority | Capability | Existing Backend Foundation | Frontend Consumer |
-|---|---|---|---|---|
-| **R1** | **P0** | `EventCurve` Fixed-Horizon Rates, `waiting_turns`, & 95% Wilson CIs | `engine/app/simulator/events.py` | `SimulationExplorer.tsx`, `DeckComparisonView.tsx` |
-| **R2** | **P0** | Explicit `combos_status` Enum + `engine_version` & `formula_version` on `/analyze` | `engine/app/api/analyze.py`, `health.py` | `DeckHistoryView.tsx`, `DeckComparisonView.tsx`, `AnalysisExplainabilityPanel.tsx` |
-| **R3** | **P1** | Card-Scoped / Paginated Synergy Link Query (`POST /api/v1/intelligence/links`) | `engine/app/card_intel/strategy.py` | `SynergyExplorer.tsx` (Ego-Graph & 2-hop chains) |
-| **R4** | **P1** | Card Intelligence V3+ Enriched Card Attributes & Restrictions | `engine/app/card_intel/signals.py`, `requirements.py` | `CardInspectorDrawer.tsx` (`futureV3Metadata` slot) |
-| **R5** | **P2** | Opt-In `SequencedSimulator` Stress-Test & 4-Seat Multiplayer Diagnostic Endpoints | `engine/app/simulator/sequenced.py`, `table.py` | `SimulationExplorer.tsx` (`FUTURE_SIMULATION_SCENARIOS` slots) |
+| ID | Priority | Status on `main` | Capability | Existing Backend Foundation | Frontend Consumer |
+|---|---|---|---|---|---|
+| **R1** | **P0** | Implemented & Live-Verified | `EventCurve` Fixed-Horizon Rates, `waiting_turns`, & 95% Wilson CIs | `engine/app/simulator/events.py`, `api/analyze.py` | `SimulationExplorer.tsx`, `DeckComparisonView.tsx` |
+| **R2** | **P0** | Implemented & Live-Verified | Explicit `combos_status` Enum + `engine_version` & `formula_version` on `/analyze` | `engine/app/api/analyze.py`, `health.py` | `DeckHistoryView.tsx`, `DeckComparisonView.tsx`, `AnalysisExplainabilityPanel.tsx` |
+| **R3** | **P1** | Implemented & Live-Verified | Card-Scoped / Paginated Synergy Link Query (`POST /api/v1/intelligence/links`) | `engine/app/api/intelligence.py`, `card_intel/strategy.py` | `SynergyExplorer.tsx` (Live Pagination, Filters & 2-Hop Chains) |
+| **R4** | **P1** | Implemented & Live-Verified | Card Intelligence V3+ Enriched Card Attributes & Sacrifice Choices | `engine/app/card_intel/signals.py`, `sacrifice.py`, `attributes.py` | `CardInspectorDrawer.tsx` |
+| **R5** | **P2** | **Deferred** (Gated on [`CODEX_NEXT_ACTIONS.md`](./validation/CODEX_NEXT_ACTIONS.md) & [`validation/`](../engine/benchmarks/validation/README.md)) | Opt-In `SequencedSimulator` Stress-Test & 4-Seat Multiplayer Diagnostic Endpoints | `engine/app/simulator/sequenced.py`, `table.py` | `SimulationExplorer.tsx` (`FUTURE_SIMULATION_SCENARIOS` slots) |
 
 ---
 

@@ -2337,6 +2337,1085 @@
       "support_status": "unsupported_mechanic",
       "title": "Multi-face Depose // Deploy front face casts in spell_lab without dropping Deploy text (unsupported multi-face)",
       "tracking_note": ""
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "draws": 2,
+        "events_contain": [
+          "illegal_target"
+        ],
+        "graveyard_len": 3,
+        "hand_len": 2
+      },
+      "id": "LD-031",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "CR 608.2b: If a spell's sole target is illegal on resolution, the entire spell fizzles and later draw instructions do not occur.",
+      "setup": {
+        "hand": [
+          "Afflict",
+          "Impulse Sac"
+        ],
+        "initial_objects": [
+          {
+            "card": "Runeclaw Bear",
+            "toughness": 2,
+            "uid": "b"
+          }
+        ],
+        "library": [
+          "Island Probe",
+          "Island Probe",
+          "Island Probe",
+          "Island Probe",
+          "Island Probe"
+        ],
+        "pool": "CCBB",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "target": "b"
+          },
+          {
+            "index": 0,
+            "op": "cast",
+            "sacrifices": [
+              "b"
+            ]
+          },
+          {
+            "op": "resolve"
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "color_identity": [
+            "B"
+          ],
+          "colors": [
+            "B"
+          ],
+          "edhrec_rank": 19952,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/2/0/20f18447-2853-469b-b3b3-20d6bcafa6e7.jpg?1783943043",
+            "normal": "https://cards.scryfall.io/normal/front/2/0/20f18447-2853-469b-b3b3-20d6bcafa6e7.jpg?1783943043",
+            "small": "https://cards.scryfall.io/small/front/2/0/20f18447-2853-469b-b3b3-20d6bcafa6e7.jpg?1783943043"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "not_legal",
+            "commander": "legal",
+            "competitivebrawl": "not_legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "not_legal",
+            "historic": "not_legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "not_legal",
+            "predh": "legal",
+            "premodern": "legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "not_legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{2}{B}",
+          "name": "Afflict",
+          "name_normalized": "afflict",
+          "oracle_id": "471f6ad3-cf01-42dd-a519-ea8e13039fea",
+          "oracle_tags": [],
+          "oracle_text": "Target creature gets -1/-1 until end of turn.\nDraw a card.",
+          "prices": {
+            "eur": "0.05",
+            "eur_foil": "0.36",
+            "tix": "0.04",
+            "usd": "0.32",
+            "usd_etched": null,
+            "usd_foil": "0.50"
+          },
+          "type_line": "Instant"
+        },
+        {
+          "cmc": 1.0,
+          "mana_cost": "{B}",
+          "name": "Impulse Sac",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice a creature.\nDraw two cards.",
+          "type_line": "Instant"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{1}{G}",
+          "name": "Runeclaw Bear",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Bear"
+        },
+        {
+          "cmc": 0.0,
+          "name": "Island Probe",
+          "oracle_text": "",
+          "type_line": "Basic Land \u2014 Island"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Instant sacrifice in response fizzles Afflict and suppresses its cantrip draw"
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "events_contain": [
+          "illegal_target"
+        ],
+        "hand_len": 0,
+        "present_uids": [
+          "b"
+        ]
+      },
+      "id": "LD-032",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "CR 400.7: An object that leaves and re-enters is a new object with no relation to earlier targeting.",
+      "setup": {
+        "hand": [
+          "Boomerang"
+        ],
+        "initial_objects": [
+          {
+            "card": "Runeclaw Bear",
+            "toughness": 2,
+            "uid": "b"
+          }
+        ],
+        "pool": "UU",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "target": "b"
+          },
+          {
+            "card": "Runeclaw Bear",
+            "op": "replace_slot",
+            "toughness": 2,
+            "uid": "b"
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "U"
+          ],
+          "colors": [
+            "U"
+          ],
+          "edhrec_rank": 9702,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/e/9/e9c163b0-fb4b-488b-a955-987c79f7bdf8.jpg?1783942237",
+            "normal": "https://cards.scryfall.io/normal/front/e/9/e9c163b0-fb4b-488b-a955-987c79f7bdf8.jpg?1783942237",
+            "small": "https://cards.scryfall.io/small/front/e/9/e9c163b0-fb4b-488b-a955-987c79f7bdf8.jpg?1783942237"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "not_legal",
+            "commander": "legal",
+            "competitivebrawl": "not_legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "not_legal",
+            "historic": "not_legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "not_legal",
+            "predh": "legal",
+            "premodern": "legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "not_legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{U}{U}",
+          "name": "Boomerang",
+          "name_normalized": "boomerang",
+          "oracle_id": "dc4a4996-108a-4aac-850f-2d9f76403446",
+          "oracle_tags": [],
+          "oracle_text": "Return target permanent to its owner's hand.",
+          "prices": {
+            "eur": null,
+            "eur_foil": null,
+            "tix": "0.04",
+            "usd": null,
+            "usd_etched": null,
+            "usd_foil": null
+          },
+          "type_line": "Instant"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{1}{G}",
+          "name": "Runeclaw Bear",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Bear"
+        }
+      ],
+      "support_status": "supported",
+      "title": "CR 400.7 fresh incarnation in same UID slot makes Boomerang fizzle cleanly"
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "absent_uids": [
+          "b"
+        ],
+        "events_contain": [
+          "pay_mana",
+          "sacrifice",
+          "dies",
+          "illegal_target"
+        ],
+        "graveyard_len": 2,
+        "pool": ""
+      },
+      "id": "LD-033",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "CR 601.2c / 601.2h: Targets are chosen before costs are paid; sacrificing the target puts it in graveyard and makes the spell fizzle without refunding mana.",
+      "setup": {
+        "hand": [
+          "Bone Splinters"
+        ],
+        "initial_objects": [
+          {
+            "card": "Runeclaw Bear",
+            "toughness": 2,
+            "uid": "b"
+          }
+        ],
+        "pool": "B",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "sacrifices": [
+              "b"
+            ],
+            "sorcery_window": true,
+            "target": "b"
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "color_identity": [
+            "B"
+          ],
+          "colors": [
+            "B"
+          ],
+          "edhrec_rank": 6129,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/1/0/106b5c96-d1bd-433d-955e-ace0b60d3bc3.jpg?1783921336",
+            "normal": "https://cards.scryfall.io/normal/front/1/0/106b5c96-d1bd-433d-955e-ace0b60d3bc3.jpg?1783921336",
+            "small": "https://cards.scryfall.io/small/front/1/0/106b5c96-d1bd-433d-955e-ace0b60d3bc3.jpg?1783921336"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "legal",
+            "predh": "legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{B}",
+          "name": "Bone Splinters",
+          "name_normalized": "bone splinters",
+          "oracle_id": "0c936582-d4c0-4da8-bc7e-49da5a433939",
+          "oracle_tags": [],
+          "oracle_text": "As an additional cost to cast this spell, sacrifice a creature.\nDestroy target creature.",
+          "prices": {
+            "eur": "0.08",
+            "eur_foil": "0.11",
+            "tix": "0.03",
+            "usd": "0.19",
+            "usd_etched": null,
+            "usd_foil": "0.19"
+          },
+          "type_line": "Sorcery"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{1}{G}",
+          "name": "Runeclaw Bear",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Bear"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Bone Splinters can target creature and sacrifice the same creature to pay additional cost"
+    },
+    {
+      "category": "counters_and_stat_mods",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "draws": 1,
+        "events_contain": [
+          "cleanup"
+        ],
+        "present_uids": [
+          "b"
+        ],
+        "temporary": {
+          "b": [
+            0,
+            0
+          ]
+        }
+      },
+      "id": "LD-034",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Temporary power/toughness changes combine cumulatively until cleanup expires them simultaneously.",
+      "setup": {
+        "hand": [
+          "Defiant Strike",
+          "Disfigure"
+        ],
+        "initial_objects": [
+          {
+            "card": "Runeclaw Bear",
+            "toughness": 3,
+            "uid": "b"
+          }
+        ],
+        "library": [
+          "Island Probe"
+        ],
+        "pool": "WB",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "target": "b"
+          },
+          {
+            "index": 0,
+            "op": "cast",
+            "target": "b"
+          },
+          {
+            "op": "resolve"
+          },
+          {
+            "op": "resolve"
+          },
+          {
+            "op": "cleanup"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "color_identity": [
+            "W"
+          ],
+          "colors": [
+            "W"
+          ],
+          "edhrec_rank": 5843,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/9/4/9473c9bc-458e-4879-8abb-9b43be85e4be.jpg?1783908812",
+            "normal": "https://cards.scryfall.io/normal/front/9/4/9473c9bc-458e-4879-8abb-9b43be85e4be.jpg?1783908812",
+            "small": "https://cards.scryfall.io/small/front/9/4/9473c9bc-458e-4879-8abb-9b43be85e4be.jpg?1783908812"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "legal",
+            "predh": "not_legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{W}",
+          "name": "Defiant Strike",
+          "name_normalized": "defiant strike",
+          "oracle_id": "f8c2d9c5-6fe6-4698-9972-83cdd625d94b",
+          "oracle_tags": [],
+          "oracle_text": "Target creature gets +1/+0 until end of turn.\nDraw a card.",
+          "prices": {
+            "eur": "0.21",
+            "eur_foil": null,
+            "tix": null,
+            "usd": "0.27",
+            "usd_etched": null,
+            "usd_foil": null
+          },
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "color_identity": [
+            "B"
+          ],
+          "colors": [
+            "B"
+          ],
+          "edhrec_rank": 16659,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/f/e/fea6aa2b-d466-4844-b174-796adab9cce3.jpg?1783908733",
+            "normal": "https://cards.scryfall.io/normal/front/f/e/fea6aa2b-d466-4844-b174-796adab9cce3.jpg?1783908733",
+            "small": "https://cards.scryfall.io/small/front/f/e/fea6aa2b-d466-4844-b174-796adab9cce3.jpg?1783908733"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "legal",
+            "predh": "legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{B}",
+          "name": "Disfigure",
+          "name_normalized": "disfigure",
+          "oracle_id": "77eafe49-b9c5-461d-89c5-cec217dd2974",
+          "oracle_tags": [],
+          "oracle_text": "Target creature gets -2/-2 until end of turn.",
+          "prices": {
+            "eur": "0.08",
+            "eur_foil": null,
+            "tix": null,
+            "usd": "0.29",
+            "usd_etched": null,
+            "usd_foil": null
+          },
+          "type_line": "Instant"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{1}{G}",
+          "name": "Runeclaw Bear",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Bear"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{2}",
+          "name": "Artifact Relic",
+          "oracle_text": "",
+          "type_line": "Artifact"
+        },
+        {
+          "cmc": 0.0,
+          "name": "Island Probe",
+          "oracle_text": "",
+          "type_line": "Basic Land \u2014 Island"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Defiant Strike (+1/+0) stacks with Disfigure (-2/-2) on 2-toughness Bear, then cleanup resets modifiers"
+    },
+    {
+      "category": "equipment_and_auras",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "absent_uids": [
+          "b"
+        ],
+        "attached_to": {
+          "clamp": null
+        },
+        "draws": 2,
+        "events_contain": [
+          "cleanup",
+          "zero_toughness",
+          "dies",
+          "trigger",
+          "resolve_trigger"
+        ]
+      },
+      "id": "LD-035",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "CR 514.2 + 704.5f: Expiring until-end-of-turn toughness buffs triggers zero-toughness SBAs during cleanup, creating a trigger window.",
+      "setup": {
+        "hand": [
+          "Temp Buff"
+        ],
+        "initial_objects": [
+          {
+            "card": "Skullclamp",
+            "uid": "clamp"
+          },
+          {
+            "card": "Runeclaw Bear",
+            "toughness": 1,
+            "uid": "b"
+          }
+        ],
+        "library": [
+          "Island Probe",
+          "Island Probe",
+          "Island Probe"
+        ],
+        "pool": "GC",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "target": "b"
+          },
+          {
+            "op": "resolve"
+          },
+          {
+            "index": 2,
+            "op": "use_permanent",
+            "sorcery_window": true,
+            "target": "b",
+            "uid": "clamp"
+          },
+          {
+            "op": "cleanup"
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "color_identity": [],
+          "colors": [],
+          "edhrec_rank": 39,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/e/1/e1da8b79-249b-439a-a0ad-c8784bd716df.jpg?1793021175",
+            "normal": "https://cards.scryfall.io/normal/front/e/1/e1da8b79-249b-439a-a0ad-c8784bd716df.jpg?1793021175",
+            "small": "https://cards.scryfall.io/small/front/e/1/e1da8b79-249b-439a-a0ad-c8784bd716df.jpg?1793021175"
+          },
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "not_legal",
+            "commander": "legal",
+            "competitivebrawl": "not_legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "not_legal",
+            "historic": "not_legal",
+            "legacy": "banned",
+            "modern": "banned",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "not_legal",
+            "paupercommander": "not_legal",
+            "penny": "not_legal",
+            "pioneer": "not_legal",
+            "predh": "legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "not_legal",
+            "tlr": "banned",
+            "vintage": "legal"
+          },
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "name_normalized": "skullclamp",
+          "oracle_id": "65986c1b-8e51-4604-b685-d82fa7d1263a",
+          "oracle_tags": [],
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "prices": {
+            "eur": "4.71",
+            "eur_foil": "7.20",
+            "tix": "0.49",
+            "usd": "4.44",
+            "usd_etched": null,
+            "usd_foil": null
+          },
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{1}{G}",
+          "name": "Runeclaw Bear",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Bear"
+        },
+        {
+          "cmc": 1.0,
+          "mana_cost": "{G}",
+          "name": "Temp Buff",
+          "oracle_text": "Target creature gets +1/+1 until end of turn.",
+          "type_line": "Instant"
+        },
+        {
+          "cmc": 0.0,
+          "name": "Island Probe",
+          "oracle_text": "",
+          "type_line": "Basic Land \u2014 Island"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Cleanup expires +1/+1 buff under Skullclamp (-1 toughness), firing SBA dies and drawing 2"
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "events_contain": [
+          "hand"
+        ],
+        "events_exclude": [
+          "exile",
+          "dies"
+        ],
+        "exile_len": 0,
+        "hand_len": 1
+      },
+      "id": "LD-036",
+      "level": "D_effect_resolution",
+      "polarity": "negative",
+      "rules_rationale": "Rest in Peace / Leyline replacement applies to cards entering graveyard, not bouncing permanents to hand.",
+      "setup": {
+        "exile_instead": true,
+        "hand": [
+          "Boomerang"
+        ],
+        "initial_objects": [
+          {
+            "card": "Runeclaw Bear",
+            "toughness": 2,
+            "uid": "b"
+          }
+        ],
+        "pool": "UU",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "target": "b"
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "U"
+          ],
+          "colors": [
+            "U"
+          ],
+          "edhrec_rank": 9702,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/e/9/e9c163b0-fb4b-488b-a955-987c79f7bdf8.jpg?1783942237",
+            "normal": "https://cards.scryfall.io/normal/front/e/9/e9c163b0-fb4b-488b-a955-987c79f7bdf8.jpg?1783942237",
+            "small": "https://cards.scryfall.io/small/front/e/9/e9c163b0-fb4b-488b-a955-987c79f7bdf8.jpg?1783942237"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "not_legal",
+            "commander": "legal",
+            "competitivebrawl": "not_legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "not_legal",
+            "historic": "not_legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "not_legal",
+            "predh": "legal",
+            "premodern": "legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "not_legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{U}{U}",
+          "name": "Boomerang",
+          "name_normalized": "boomerang",
+          "oracle_id": "dc4a4996-108a-4aac-850f-2d9f76403446",
+          "oracle_tags": [],
+          "oracle_text": "Return target permanent to its owner's hand.",
+          "prices": {
+            "eur": null,
+            "eur_foil": null,
+            "tix": "0.04",
+            "usd": null,
+            "usd_etched": null,
+            "usd_foil": null
+          },
+          "type_line": "Instant"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{1}{G}",
+          "name": "Runeclaw Bear",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Bear"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Under exile_instead, Boomerang still bounces creature to hand without exiling"
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "absent_uids": [
+          "a"
+        ],
+        "events_contain": [
+          "exile"
+        ],
+        "events_exclude": [
+          "dies"
+        ],
+        "exile_len": 1,
+        "graveyard_len": 1
+      },
+      "id": "LD-037",
+      "level": "D_effect_resolution",
+      "polarity": "negative",
+      "rules_rationale": "Exile replacement redirects destroyed battlefield permanents to exile while keeping the cast Disenchant in graveyard.",
+      "setup": {
+        "exile_instead": true,
+        "hand": [
+          "Disenchant"
+        ],
+        "initial_objects": [
+          {
+            "card": "Artifact Relic",
+            "uid": "a"
+          }
+        ],
+        "pool": "CW",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "target": "a"
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "W"
+          ],
+          "colors": [
+            "W"
+          ],
+          "edhrec_rank": 1135,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/7/a/7ac43e16-8b14-46f2-877a-600ea918766b.jpg?1783908940",
+            "normal": "https://cards.scryfall.io/normal/front/7/a/7ac43e16-8b14-46f2-877a-600ea918766b.jpg?1783908940",
+            "small": "https://cards.scryfall.io/small/front/7/a/7ac43e16-8b14-46f2-877a-600ea918766b.jpg?1783908940"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "legal",
+            "predh": "legal",
+            "premodern": "legal",
+            "standard": "legal",
+            "standardbrawl": "legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{1}{W}",
+          "name": "Disenchant",
+          "name_normalized": "disenchant",
+          "oracle_id": "a7e97fa9-4b72-4548-b854-5be5f18a6f1a",
+          "oracle_tags": [],
+          "oracle_text": "Destroy target artifact or enchantment.",
+          "prices": {
+            "eur": "0.07",
+            "eur_foil": null,
+            "tix": "0.03",
+            "usd": "0.63",
+            "usd_etched": null,
+            "usd_foil": null
+          },
+          "type_line": "Instant"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{2}",
+          "name": "Artifact Relic",
+          "oracle_text": "",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Under exile_instead, Disenchant sends destroyed Artifact Relic to exile without dying trigger"
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "draws": 0,
+        "stack_len": 1
+      },
+      "id": "LD-038",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "CR 603.3: Even when sacrificing for a mana ability, Skullclamp's triggered ability uses the stack rather than drawing immediately before resolving.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Runeclaw Bear",
+            "toughness": 2,
+            "uid": "b"
+          },
+          {
+            "attached_to": "b",
+            "card": "Skullclamp",
+            "uid": "clamp"
+          },
+          {
+            "card": "Clamp Altar",
+            "uid": "altar"
+          }
+        ],
+        "library": [
+          "Island Probe",
+          "Island Probe",
+          "Island Probe"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "use_permanent",
+            "sacrifice": "b",
+            "uid": "altar"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "color_identity": [],
+          "colors": [],
+          "edhrec_rank": 39,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/e/1/e1da8b79-249b-439a-a0ad-c8784bd716df.jpg?1793021175",
+            "normal": "https://cards.scryfall.io/normal/front/e/1/e1da8b79-249b-439a-a0ad-c8784bd716df.jpg?1793021175",
+            "small": "https://cards.scryfall.io/small/front/e/1/e1da8b79-249b-439a-a0ad-c8784bd716df.jpg?1793021175"
+          },
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "not_legal",
+            "commander": "legal",
+            "competitivebrawl": "not_legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "not_legal",
+            "historic": "not_legal",
+            "legacy": "banned",
+            "modern": "banned",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "not_legal",
+            "paupercommander": "not_legal",
+            "penny": "not_legal",
+            "pioneer": "not_legal",
+            "predh": "legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "not_legal",
+            "tlr": "banned",
+            "vintage": "legal"
+          },
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "name_normalized": "skullclamp",
+          "oracle_id": "65986c1b-8e51-4604-b685-d82fa7d1263a",
+          "oracle_tags": [],
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "prices": {
+            "eur": "4.71",
+            "eur_foil": "7.20",
+            "tix": "0.49",
+            "usd": "4.44",
+            "usd_etched": null,
+            "usd_foil": null
+          },
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{1}{G}",
+          "name": "Runeclaw Bear",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Bear"
+        },
+        {
+          "cmc": 3.0,
+          "mana_cost": "{3}",
+          "name": "Clamp Altar",
+          "oracle_text": "Sacrifice a creature: Add {C}{C}.",
+          "type_line": "Artifact"
+        },
+        {
+          "cmc": 0.0,
+          "name": "Island Probe",
+          "oracle_text": "",
+          "type_line": "Basic Land \u2014 Island"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "use_permanent sacrificing Skullclamp-equipped Bear should queue Draw trigger on stack before resolving",
+      "tracking_note": "Known PR #39 limitation: use_permanent() runs atomic mechanics_lab.activate() which draws immediately instead of pushing Draw(2) onto state.stack."
     }
   ]
 }

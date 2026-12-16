@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +20,7 @@ from app.simulator.mechanics_lab import (
     next_turn,
     pay_printed_mana,
 )
-from app.simulator.spell_lab import State, cast, counter, resolve, use_permanent
+from app.simulator.spell_lab import State, cast, cleanup, counter, resolve, use_permanent
 from benchmarks.validation.metrics import aggregate_report
 from benchmarks.validation.schema import (
     CaseResult,
@@ -293,6 +293,15 @@ def _eval_b_spell_compile(case: ValidationCase) -> tuple[bool, bool, bool, str, 
             "discard_option": spell.discard_option,
             "sacrifice_kinds": list(spell.sacrifice.kinds) if spell.sacrifice else None,
             "effects": [type(e).__name__ for e in spell.effects],
+            "target": (
+                {
+                    "kinds": list(spell.target.kinds),
+                    "excluded": spell.target.excluded,
+                    "own_only": spell.target.own_only,
+                }
+                if spell.target
+                else None
+            ),
         }
         if spell
         else {"compiled": False}
@@ -309,6 +318,17 @@ def _eval_b_spell_compile(case: ValidationCase) -> tuple[bool, bool, bool, str, 
         ok = spell.quantity == exp["quantity"]
     if ok and "discard_option" in exp:
         ok = spell.discard_option == exp["discard_option"]
+    if ok and "sacrifice_kinds" in exp:
+        actual_sac = list(spell.sacrifice.kinds) if spell.sacrifice else None
+        ok = actual_sac == exp["sacrifice_kinds"]
+    if ok and "expect_target" in exp:
+        ok = (spell.target is not None) == bool(exp["expect_target"])
+    if ok and "target_kinds" in exp:
+        ok = spell.target is not None and list(spell.target.kinds) == list(exp["target_kinds"])
+    if ok and "target_excluded" in exp:
+        ok = spell.target is not None and spell.target.excluded == exp["target_excluded"]
+    if ok and "target_own_only" in exp:
+        ok = spell.target is not None and spell.target.own_only == bool(exp["target_own_only"])
     abstained = spell is None
     return ok, abstained, False, f"expected compiled spell {exp}", obs
 
@@ -514,6 +534,7 @@ def _run_spell_sequence(case: ValidationCase) -> tuple[State, list[str], str | N
                     sacrifices=tuple(step.get("sacrifices", [])),
                     discard=step.get("discard"),
                     sorcery_window=bool(step.get("sorcery_window", False)),
+                    target=step.get("target"),
                 )
                 events.extend(ev)
             elif op == "counter":
@@ -522,6 +543,35 @@ def _run_spell_sequence(case: ValidationCase) -> tuple[State, list[str], str | N
             elif op == "resolve":
                 state, ev = resolve(state)
                 events.extend(ev)
+            elif op == "cleanup":
+                state, ev = cleanup(state)
+                events.extend(ev)
+            elif op == "next_turn":
+                updated_board = next_turn(state.board)
+                state = replace(state, board=updated_board)
+                events.append("next_turn")
+            elif op == "enter":
+                card = cards_by_name[step["card"]]
+                face = describe(card)[int(step.get("face_index", 0))]
+                updated_board = enter(
+                    state.board, step["uid"], face, toughness=step.get("toughness")
+                )
+                state = replace(state, board=updated_board)
+                events.append(f"enter:{step['uid']}")
+            elif op == "replace_slot":
+                card = cards_by_name[step["card"]]
+                face = describe(card)[int(step.get("face_index", 0))]
+                perm = Permanent(
+                    face=face,
+                    toughness=step.get("toughness"),
+                    tapped=bool(step.get("tapped", False)),
+                    sick=bool(step.get("sick", False)),
+                    attached_to=step.get("attached_to"),
+                    sacrificable=bool(step.get("sacrificable", True)),
+                )
+                updated_objects = {**state.board.objects, step["uid"]: perm}
+                state = replace(state, board=replace(state.board, objects=updated_objects))
+                events.append(f"replace_slot:{step['uid']}")
             elif op == "use_permanent":
                 state, ev = use_permanent(
                     state,
@@ -545,33 +595,74 @@ def _eval_spell_lab(case: ValidationCase) -> tuple[bool, bool, bool, str, Any]:
     obs = {
         "events": events,
         "draws": state.board.draws,
+        "pool": state.board.pool,
         "hand_len": len(state.hand),
         "graveyard_len": len(state.graveyard),
         "exile_len": len(state.exile),
+        "stack_len": len(state.stack),
         "lost": state.lost,
         "objects": sorted(state.board.objects),
+        "temporary": {
+            uid: [p.temporary.power, p.temporary.toughness]
+            for uid, p in state.board.objects.items()
+        },
         "error": err,
     }
+    exp = case.expected
     if case.level == "C_legal_action" and case.polarity == "negative":
         if err is None:
             return False, False, True, "expected illegal spell action to fail", obs
+        expected_sub = exp.get("error_substring")
+        if expected_sub and expected_sub.lower() not in err.lower():
+            if "unmodeled" in err.lower() or "unsupported spell" in err.lower():
+                return False, True, False, f"abstained before testing '{expected_sub}'", obs
+            return (
+                False,
+                False,
+                False,
+                f"wrong error message '{err}', expected '{expected_sub}'",
+                obs,
+            )
         return True, False, False, f"rejected cleanly with '{err}'", obs
     if err is not None:
         abstained = "Unmodeled" in err or "Unsupported spell" in err
         return False, abstained, False, f"unexpected spell_lab error: {err}", obs
-    exp = case.expected
     checks = []
     if "draws" in exp:
         checks.append(state.board.draws == int(exp["draws"]))
+    if "pool" in exp:
+        checks.append(state.board.pool == exp["pool"])
     if "lost" in exp:
         checks.append(state.lost == bool(exp["lost"]))
+    if "hand_len" in exp:
+        checks.append(len(state.hand) == int(exp["hand_len"]))
     if "graveyard_len" in exp:
         checks.append(len(state.graveyard) == int(exp["graveyard_len"]))
     if "exile_len" in exp:
         checks.append(len(state.exile) == int(exp["exile_len"]))
-    if "present_uids" in exp:
-        for uid in exp["present_uids"]:
-            checks.append(uid in state.board.objects)
+    if "stack_len" in exp:
+        checks.append(len(state.stack) == int(exp["stack_len"]))
+    for uid in exp.get("present_uids", []):
+        checks.append(uid in state.board.objects)
+    for uid in exp.get("absent_uids", []):
+        checks.append(uid not in state.board.objects)
+    for uid, tgt in exp.get("attached_to", {}).items():
+        checks.append(uid in state.board.objects and state.board.objects[uid].attached_to == tgt)
+    for uid, mod in exp.get("temporary", {}).items():
+        checks.append(
+            uid in state.board.objects
+            and [
+                state.board.objects[uid].temporary.power,
+                state.board.objects[uid].temporary.toughness,
+            ]
+            == list(mod)
+        )
+    for ev in exp.get("events_contain", []):
+        checks.append(ev in events)
+    for ev in exp.get("events_exclude", []):
+        checks.append(ev not in events)
+    if "events_exact" in exp:
+        checks.append(events == list(exp["events_exact"]))
     ok = all(checks)
     return ok, False, (case.polarity == "negative" and not ok), f"expected {exp}", obs
 

@@ -76,8 +76,6 @@ def _eval_a_signal(case: ValidationCase) -> tuple[bool, bool, bool, str, Any]:
         bf_target = (exp["back_face_channel"], exp.get("back_face_direction", "provides"))
         if case.polarity == "positive":
             found = bf_target in bf_pairs
-        else:
-            found = bf_target in bf_pairs
 
     if case.polarity == "positive":
         ok = found
@@ -98,6 +96,11 @@ def _eval_a_signal(case: ValidationCase) -> tuple[bool, bool, bool, str, Any]:
     if channel:
         forbidden.append(target_pair)
     hit = [p for p in forbidden if p in pairs]
+    if "back_face_channel" in exp:
+        bf_pairs = {(s.channel, s.direction) for s in prof.back_face_signals}
+        bf_target = (exp["back_face_channel"], exp.get("back_face_direction", "provides"))
+        if bf_target in bf_pairs:
+            hit.append(("back_face:" + bf_target[0], bf_target[1]))
     return not hit, False, bool(hit), f"forbade {forbidden}; hits={hit}", sorted(pairs)
 
 

@@ -45,36 +45,6 @@
       "outcome": "FN",
       "support_status": "known_limitation"
     },
-    "LA-015": {
-      "note": "OTHER suppresses sentence before controller reward clause",
-      "outcome": "FN",
-      "support_status": "known_bug"
-    },
-    "LA-018": {
-      "note": "OR-disjunct after 'they pay' bypasses OTHER",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
-    "LA-019": {
-      "note": "signals.py only skips 'instead of', not trailing 'instead'",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
-    "LA-020": {
-      "note": "False positive draw: provides from missing 'instead' guard",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
-    "LA-021": {
-      "note": "False positive draw: provides",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
-    "LA-022": {
-      "note": "False positive life_gain: provides",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
     "LA-026": {
       "note": "Both signals.py and sacrifice.py miss 'this enchantment'",
       "outcome": "ABSTAIN",
@@ -85,25 +55,10 @@
       "outcome": "FN",
       "support_status": "known_limitation"
     },
-    "LA-036": {
-      "note": "Bare \\blifelink\\b matches keyword mention",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
-    "LA-037": {
-      "note": "Bare \\blifelink\\b matches mention",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
     "LA-039": {
       "note": "Proliferate keyword missing",
       "outcome": "FN",
       "support_status": "known_limitation"
-    },
-    "LA-040": {
-      "note": "OR-disjunct bypasses OTHER",
-      "outcome": "FP",
-      "support_status": "known_bug"
     },
     "LA-041": {
       "note": "Requires 'return ... from your graveyard'",
@@ -125,30 +80,15 @@
       "outcome": "FP",
       "support_status": "known_bug"
     },
-    "LA-051": {
-      "note": "signals.py:215 skips split layout",
+    "LA-064": {
+      "note": "DEMAND['artifact'] matches singular 'an/another artifact you control enters' only",
       "outcome": "FN",
-      "support_status": "known_bug"
+      "support_status": "known_limitation"
     },
-    "LA-052": {
-      "note": "signals.py:215 skips adventure layout",
+    "LA-065": {
+      "note": "DEMAND['artifact'] misses 'for each artifact and/or enchantment you control'",
       "outcome": "FN",
-      "support_status": "known_bug"
-    },
-    "LA-053": {
-      "note": "Aftermath layout omitted by signals.py:215",
-      "outcome": "FN",
-      "support_status": "known_bug"
-    },
-    "LA-057": {
-      "note": "Known bug in PR #40: sacrifice.opponents_only requires literal word 'only', missing 'Any opponent may activate'.",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
-    "LA-061": {
-      "note": "Known gap: sacrifice.py requires shared leading article, dropping 'or another <kind>' into unparsed_sacrifices.",
-      "outcome": "ABSTAIN",
-      "support_status": "known_bug"
+      "support_status": "known_limitation"
     },
     "LB-003": {
       "note": "SPENDING only maps singular 'cast an artifact spell'",
@@ -160,28 +100,13 @@
       "outcome": "ABSTAIN",
       "support_status": "known_limitation"
     },
-    "LB-005": {
-      "note": "mechanics.py does not unwrap land reminder text unlike attributes.py",
-      "outcome": "ABSTAIN",
-      "support_status": "known_limitation"
-    },
     "LB-011": {
       "note": "Add three mana of any one color not yet modeled in Mana grammar.",
       "outcome": "ABSTAIN",
       "support_status": "unsupported_mechanic"
     },
-    "LB-013": {
-      "note": "mechanics.py:143 fails when Equip includes Scryfall reminder text",
-      "outcome": "ABSTAIN",
-      "support_status": "known_bug"
-    },
     "LB-014": {
       "note": "Reconfigure attaches/unattaches equipment creature at sorcery speed.",
-      "outcome": "ABSTAIN",
-      "support_status": "unsupported_mechanic"
-    },
-    "LB-015": {
-      "note": "Hexproof/haste equipment with reminder-text Equip {1}.",
       "outcome": "ABSTAIN",
       "support_status": "unsupported_mechanic"
     },
@@ -189,11 +114,6 @@
       "note": "Omits enchantment",
       "outcome": "ABSTAIN",
       "support_status": "known_limitation"
-    },
-    "LB-025": {
-      "note": "sacrifice.py:44 misses second-noun 'another'",
-      "outcome": "ABSTAIN",
-      "support_status": "known_bug"
     },
     "LB-032": {
       "note": "Permanent-level triggered abilities beyond equipped_dies are unmodeled.",
@@ -210,75 +130,25 @@
       "outcome": "ABSTAIN",
       "support_status": "unsupported_mechanic"
     },
-    "LB-048": {
-      "note": "Known bug in PR #40 sacrifice.opponents_only regex.",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
     "LC-006": {
-      "note": "Greedy FIFO _pay burns G first and crashes on Elves",
+      "note": "Sequential pay_printed_mana calls without PR #46 explicit reserve_for lookahead cannot predict subsequent plays; passes when reserve_for is supplied.",
       "outcome": "FN",
-      "support_status": "known_bug"
-    },
-    "LC-007": {
-      "note": "Greedy restricted-first heuristic burns restricted U on Clockwork Spy",
-      "outcome": "FN",
-      "support_status": "known_bug"
-    },
-    "LC-008": {
-      "note": "pay_printed_mana bypasses board.objects unknown lock",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
-    "LC-009": {
-      "note": "mechanics_lab.generated doesn't normalize identity.upper()",
-      "outcome": "FN",
-      "support_status": "known_bug"
-    },
-    "LC-017": {
-      "note": "Board-wide unknown lockout blocks benign combat keywords",
-      "outcome": "ABSTAIN",
       "support_status": "known_limitation"
     },
-    "LC-028": {
-      "note": "CR 110.4a: Planeswalkers are valid permanents on the battlefield.",
-      "outcome": "UNSUPPORTED",
-      "support_status": "unsupported_mechanic"
+    "LC-007": {
+      "note": "Sequential pay_printed_mana calls without PR #46 explicit reserve_for lookahead cannot predict subsequent plays; passes when reserve_for is supplied.",
+      "outcome": "FN",
+      "support_status": "known_limitation"
     },
     "LC-029": {
       "note": "0/0 permanents can enter with +1/+1 counters setting effective toughness >= 1.",
       "outcome": "UNSUPPORTED",
       "support_status": "unsupported_mechanic"
     },
-    "LC-031": {
-      "note": "Shuko Equip {0} fails due to Scryfall reminder text",
-      "outcome": "ABSTAIN",
-      "support_status": "known_bug"
-    },
-    "LC-032": {
-      "note": "1 restricted unit can pay for only one {1} activation cost.",
-      "outcome": "FP",
-      "support_status": "supported"
-    },
     "LC-033": {
       "note": "Jegantha's mana cannot pay generic mana costs.",
       "outcome": "ABSTAIN",
       "support_status": "unsupported_mechanic"
-    },
-    "LC-040": {
-      "note": "Bug in PR #39: mechanics_lab.enter() omitted 'planeswalker' while targeting.py added it to PERMANENTS.",
-      "outcome": "FN",
-      "support_status": "known_bug"
-    },
-    "LC-041": {
-      "note": "Bug in PR #39: mechanics_lab.enter() omitted 'battle' while targeting.py added it to PERMANENTS.",
-      "outcome": "FN",
-      "support_status": "known_bug"
-    },
-    "LC-044": {
-      "note": "Shared _pay() FIFO generic consumption burns B/R before C, causing Dreadbore cast to fail.",
-      "outcome": "FN",
-      "support_status": "known_bug"
     },
     "LD-011": {
       "note": "mechanics_lab.py:170 overwrites objects[source] using stale obj without tapped=True",
@@ -289,11 +159,6 @@
       "note": "Leyline only affects opponents' cards; controller permanents still go to graveyard.",
       "outcome": "ABSTAIN",
       "support_status": "unsupported_mechanic"
-    },
-    "LD-015": {
-      "note": "FIFO _pay burns B on Raise/Clamp generic costs instead of C",
-      "outcome": "FN",
-      "support_status": "known_bug"
     },
     "LD-026": {
       "note": "Seal of Cleansing unparsed in mechanics.py",
@@ -314,11 +179,6 @@
       "note": "Casting Depose taps creature and draws 1 card.",
       "outcome": "ABSTAIN",
       "support_status": "unsupported_mechanic"
-    },
-    "LD-038": {
-      "note": "Known PR #39 limitation: use_permanent() runs atomic mechanics_lab.activate() which draws immediately instead of pushing Draw(2) onto state.stack.",
-      "outcome": "FN",
-      "support_status": "known_limitation"
     },
     "LE-002": {
       "note": "No Equipment-to-1-toughness-token synergy channel",
@@ -386,49 +246,14 @@
       "support_status": "known_limitation"
     },
     "LE-016": {
-      "note": "Split face dropped by signals.py and back_face_signals ignored by strategy.py",
+      "note": "PR #50 extracts Deploy back_face_signals cleanly, while intentionally keeping alternate faces separate from automatic strategy.graph() edges.",
       "outcome": "FN",
-      "support_status": "known_bug"
+      "support_status": "known_limitation"
     },
     "LE-017": {
       "note": "Escape / graveyard cast engines currently unlinked in strategy.py",
       "outcome": "UNSUPPORTED",
       "support_status": "unsupported_mechanic"
-    },
-    "LE-021": {
-      "note": "False historic link on artifact land",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
-    "LE-022": {
-      "note": "False artifact cast link on Seat of the Synod",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
-    "LE-023": {
-      "note": "DEMAND['cycling'] '\\byou cycle\\b' hits self-cycling",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
-    "LE-024": {
-      "note": "Any creature ETB matches blink: uses",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
-    "LE-026": {
-      "note": "Real sample bug in cedh_blue_farm",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
-    "LE-027": {
-      "note": "Replacement missing 'instead' guard",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
-    "LE-028": {
-      "note": "Bare \\blifelink\\b false positive",
-      "outcome": "FP",
-      "support_status": "known_bug"
     },
     "LE-035": {
       "note": "card_intel currently has no conflict / anti-synergy edge representation",
@@ -500,30 +325,51 @@
       "outcome": "UNSUPPORTED",
       "support_status": "unsupported_mechanic"
     },
-    "LE-050": {
-      "note": "Known bug in PR #40: sacrifice.opponents_only only catches 'Only ... opponent(s)', leaving 'Any opponent may activate' on controller links.",
+    "LE-053": {
+      "note": "EVENT_SCOPE_CHANNELS in requirements.py omits 'noncreature'",
       "outcome": "FP",
       "support_status": "known_bug"
+    },
+    "LE-054": {
+      "note": "EVENT_SCOPE_CHANNELS in requirements.py omits 'enchantment'",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LE-055": {
+      "note": "_LIBRARY_EXILE in specificity.py only checks library exile, missing lose-the-game / skip-turn ETB downsides",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LE-056": {
+      "note": "Compound 'for each artifact and/or enchantment you control' missed by DEMAND['artifact']",
+      "outcome": "FN",
+      "support_status": "known_limitation"
     }
   },
-  "baseline_commit": "38caacd",
-  "case_count": 244,
+  "baseline_commit": "8c667a0",
+  "case_count": 258,
   "max_fp_by_level": {
-    "A_oracle_interpretation": 10,
-    "B_structured_representation": 1,
-    "C_legal_action": 2,
+    "A_oracle_interpretation": 1,
+    "B_structured_representation": 0,
+    "C_legal_action": 0,
     "D_effect_resolution": 0,
-    "E_contextual_interaction": 8
+    "E_contextual_interaction": 3
   },
-  "max_fp_total": 21,
+  "max_fp_total": 4,
   "must_pass_ids": [
     "LA-004",
     "LA-005",
     "LA-009",
     "LA-010",
     "LA-011",
+    "LA-015",
     "LA-016",
     "LA-017",
+    "LA-018",
+    "LA-019",
+    "LA-020",
+    "LA-021",
+    "LA-022",
     "LA-023",
     "LA-024",
     "LA-025",
@@ -535,27 +381,40 @@
     "LA-032",
     "LA-034",
     "LA-035",
+    "LA-036",
+    "LA-037",
     "LA-038",
+    "LA-040",
     "LA-043",
     "LA-046",
     "LA-047",
     "LA-048",
     "LA-049",
     "LA-050",
+    "LA-051",
+    "LA-052",
+    "LA-053",
     "LA-054",
     "LA-055",
     "LA-056",
+    "LA-057",
     "LA-058",
     "LA-059",
     "LA-060",
+    "LA-061",
+    "LA-062",
+    "LA-063",
     "LB-001",
     "LB-002",
+    "LB-005",
     "LB-006",
     "LB-007",
     "LB-008",
     "LB-009",
     "LB-010",
     "LB-012",
+    "LB-013",
+    "LB-015",
     "LB-016",
     "LB-017",
     "LB-018",
@@ -564,6 +423,7 @@
     "LB-021",
     "LB-022",
     "LB-023",
+    "LB-025",
     "LB-026",
     "LB-027",
     "LB-028",
@@ -583,12 +443,15 @@
     "LB-045",
     "LB-046",
     "LB-047",
+    "LB-048",
     "LB-049",
     "LC-001",
     "LC-002",
     "LC-003",
     "LC-004",
     "LC-005",
+    "LC-008",
+    "LC-009",
     "LC-010",
     "LC-011",
     "LC-012",
@@ -596,6 +459,7 @@
     "LC-014",
     "LC-015",
     "LC-016",
+    "LC-017",
     "LC-018",
     "LC-019",
     "LC-020",
@@ -606,17 +470,24 @@
     "LC-025",
     "LC-026",
     "LC-027",
+    "LC-028",
     "LC-030",
+    "LC-031",
+    "LC-032",
     "LC-034",
     "LC-035",
     "LC-036",
     "LC-037",
     "LC-038",
     "LC-039",
+    "LC-040",
+    "LC-041",
     "LC-042",
     "LC-043",
+    "LC-044",
     "LC-045",
     "LC-046",
+    "LC-047",
     "LD-001",
     "LD-002",
     "LD-003",
@@ -629,6 +500,7 @@
     "LD-010",
     "LD-013",
     "LD-014",
+    "LD-015",
     "LD-016",
     "LD-017",
     "LD-018",
@@ -647,18 +519,32 @@
     "LD-035",
     "LD-036",
     "LD-037",
+    "LD-038",
+    "LD-039",
+    "LD-040",
+    "LD-041",
     "LE-001",
     "LE-012",
     "LE-018",
     "LE-019",
     "LE-020",
+    "LE-021",
+    "LE-022",
+    "LE-023",
+    "LE-024",
     "LE-025",
+    "LE-026",
+    "LE-027",
+    "LE-028",
     "LE-029",
     "LE-030",
     "LE-031",
     "LE-032",
     "LE-033",
     "LE-034",
-    "LE-049"
+    "LE-049",
+    "LE-050",
+    "LE-051",
+    "LE-052"
   ]
 }

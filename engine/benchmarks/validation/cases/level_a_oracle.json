@@ -1633,14 +1633,15 @@
       "evaluator_kind": "A_signal",
       "expected": {
         "channel": "creature_token",
-        "direction": "provides",
-        "include_back_face_signals": true
+        "direction": "provides"
       },
       "id": "LA-051",
       "level": "A_oracle_interpretation",
       "polarity": "positive",
       "rules_rationale": "Deploy (right split face) creates two 1/1 Thopter artifact creature tokens.",
-      "setup": {},
+      "setup": {
+        "include_back_face_signals": true
+      },
       "source_cards": [
         {
           "card_faces": [
@@ -1672,9 +1673,9 @@
           "type_line": "Instant // Instant"
         }
       ],
-      "support_status": "known_bug",
+      "support_status": "supported",
       "title": "Depose // Deploy retains second split face creature_token signal",
-      "tracking_note": "signals.py:215 skips split layout"
+      "tracking_note": "Fixture bug fixed: moved include_back_face_signals from expected to setup; PR #50 extracts split alternate-face signals."
     },
     {
       "category": "multi_face_cards",
@@ -2185,6 +2186,179 @@
       "support_status": "known_bug",
       "title": "Asymmetric 'Sacrifice an artifact or another creature' parses controller sacrifice choice",
       "tracking_note": "Known gap: sacrifice.py requires shared leading article, dropping 'or another <kind>' into unparsed_sacrifices."
+    },
+    {
+      "category": "multi_face_cards",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "forbidden_pairs": [
+          [
+            "creature_token",
+            "provides"
+          ],
+          [
+            "artifact_creature",
+            "provides"
+          ],
+          [
+            "life_gain",
+            "provides"
+          ]
+        ]
+      },
+      "id": "LA-062",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Deploy back face must remain isolated in back_face_signals and never pollute front Depose signals.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [
+            {
+              "colors": [],
+              "mana_cost": "{1}{W/U}",
+              "name": "Depose",
+              "oracle_text": "Tap target creature.\nDraw a card.",
+              "type_line": "Instant"
+            },
+            {
+              "colors": [],
+              "mana_cost": "{2}{W}{U}",
+              "name": "Deploy",
+              "oracle_text": "Create two 1/1 colorless Thopter artifact creature tokens with flying, then you gain 1 life for each creature you control.",
+              "type_line": "Instant"
+            }
+          ],
+          "cmc": 6.0,
+          "colors": [
+            "U",
+            "W"
+          ],
+          "keywords": [],
+          "layout": "split",
+          "mana_cost": "{1}{W/U} // {2}{W}{U}",
+          "name": "Depose // Deploy",
+          "oracle_text": "Tap target creature.\nDraw a card.\n//\nCreate two 1/1 colorless Thopter artifact creature tokens with flying, then you gain 1 life for each creature you control.",
+          "type_line": "Instant // Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Depose // Deploy front face isolates Deploy token and lifegain signals",
+      "tracking_note": ""
+    },
+    {
+      "category": "multi_face_cards",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "forbidden_pairs": [
+          [
+            "draw",
+            "provides"
+          ]
+        ]
+      },
+      "id": "LA-063",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Front face Commit only tucks a spell/permanent; Memory wheel draw stays isolated on back_face_signals.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [
+            {
+              "colors": [],
+              "mana_cost": "{3}{U}",
+              "name": "Commit",
+              "oracle_text": "Put target spell or nonland permanent into its owner's library second from the top.",
+              "type_line": "Instant"
+            },
+            {
+              "colors": [],
+              "mana_cost": "{4}{U}{U}",
+              "name": "Memory",
+              "oracle_text": "Aftermath (Cast this spell only from your graveyard. Then exile it.)\nEach player shuffles their hand and graveyard into their library, then draws seven cards.",
+              "type_line": "Sorcery"
+            }
+          ],
+          "cmc": 10.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Aftermath"
+          ],
+          "layout": "split",
+          "mana_cost": "{3}{U} // {4}{U}{U}",
+          "name": "Commit // Memory",
+          "oracle_text": "Put target spell or nonland permanent into its owner's library second from the top.\n//\nAftermath (Cast this spell only from your graveyard. Then exile it.)\nEach player shuffles their hand and graveyard into their library, then draws seven cards.",
+          "type_line": "Instant // Sorcery"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Commit // Memory front face isolates Memory graveyard-only wheel draw",
+      "tracking_note": ""
+    },
+    {
+      "category": "tokens_and_creature_types",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "artifact",
+        "direction": "uses"
+      },
+      "id": "LA-064",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Ingenious Artillerist triggers on 'one or more artifacts you control enter' (including artifact lands and Treasures).",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "R"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{R}",
+          "name": "Ingenious Artillerist",
+          "oracle_text": "Whenever one or more artifacts you control enter, this creature deals that much damage to each opponent.",
+          "type_line": "Creature \u2014 Human Artificer"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Ingenious Artillerist plural artifact ETB emits artifact: uses",
+      "tracking_note": "DEMAND['artifact'] matches singular 'an/another artifact you control enters' only"
+    },
+    {
+      "category": "equipment_and_auras",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "artifact",
+        "direction": "uses"
+      },
+      "id": "LA-065",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "All That Glitters counts every controlled artifact on the battlefield, including artifact lands.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "All That Glitters",
+          "oracle_text": "Enchant target creature\nEnchanted creature gets +1/+1 for each artifact and/or enchantment you control.",
+          "type_line": "Enchantment \u2014 Aura"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "All That Glitters compound artifact/enchantment count emits artifact: uses",
+      "tracking_note": "DEMAND['artifact'] misses 'for each artifact and/or enchantment you control'"
     }
   ]
 }

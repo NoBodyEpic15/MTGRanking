@@ -44,16 +44,16 @@ Success at one level never assumes success at another. False positives emitted o
 
 ---
 
-## Baseline Benchmark Summary (`a075093`, Public Dev Corpus `N = 244`)
+## Baseline Benchmark Summary (`8c667a0`, Public Dev Corpus `N = 258`)
 
-- **Overall:** `TP=71`, `FP=21`, `TN=72`, `FN=36`, `ABSTAIN=23 (+20/-3)`, `UNSUPPORTED=21` | **Precision:** `77.2%` | **Strict Recall:** `55.9%` | **Supported Recall:** `66.4%` | **Attempted Coverage:** `82.0%` | **Attempted Accuracy:** `71.5%`
-- **PR #40 Delta on Prior `N = 204` Baseline (`38caacd` → `a075093`):** Precision `+5.6pp` (`70.4% → 76.0%`), Attempted Accuracy `+3.7pp` (`65.2% → 68.9%`), zero regressions — all `6` tracked sacrifice-attribution FPs (`LA-028`, `LA-029`, `LA-030`, `LA-031`, `LB-026`, `LE-025`) flipped directly to `TN`.
-- **By Level (`N = 244`):**
-  - `A_oracle_interpretation` (`N=61`): `TP=15, FP=10, TN=16, FN=18, ABSTAIN=2` (`Prec=60.0%`, `Cov=96.7%`, `Acc=52.5%`)
-  - `B_structured_representation` (`N=49`): `TP=19, FP=1, TN=17, FN=0, ABSTAIN=12` (`Prec=95.0%`, `Cov=75.5%`, `Acc=97.3%`)
-  - `C_legal_action` (`N=46`): `TP=9, FP=2, TN=24, FN=6, ABSTAIN=3, UNSUP=2` (`Prec=81.8%`, `Cov=89.1%`, `Acc=80.5%`)
-  - `D_effect_resolution` (`N=38`): `TP=26, FP=0, TN=4, FN=2, ABSTAIN=6` (`Prec=100.0%`, `Cov=84.2%`, `Acc=93.8%`)
-  - `E_contextual_interaction` (`N=50`): `TP=2, FP=8, TN=11, FN=10, UNSUP=19` (`Prec=20.0%`, `Cov=62.0%`, `Acc=41.9%`)
+- **Untouched `N = 244` Suite Progression (`a075093` → `8c667a0`, PRs #45–#51):** `TP: 71 → 88`, `FP: 21 → 2`, `TN: 72 → 91`, `FN: 36 → 27`, `ABSTAIN: 23 → 16`, `UNSUPPORTED: 21 → 20` (**Precision:** `77.2% → 97.8%`, **Strict Recall:** `55.9% → 68.8%`, **Attempted Accuracy:** `71.5% → 86.1%`, `0` regressions — `36` previously failing/abstained cases promoted to `TP`/`TN`).
+- **Expanded `N = 258` Overall (`8c667a0`, incl. `LA-051` + `LC-032` fixture fixes & `14` new PR #48/#50/#51 cases):** `TP=94`, `FP=4`, `TN=95`, `FN=29`, `ABSTAIN=16 (+13/-3)`, `UNSUPPORTED=20` | **Precision:** `95.9%` | **Strict Recall:** `69.1%` | **Supported Recall:** `76.4%` | **Attempted Coverage:** `86.1%` | **Attempted Accuracy:** `85.1%`
+- **By Level (`N = 258`):**
+  - `A_oracle_interpretation` (`N=65`): `TP=20, FP=1, TN=27, FN=16, ABSTAIN=1` (`Prec=95.2%`, `Cov=98.5%`, `Acc=73.4%`)
+  - `B_structured_representation` (`N=49`): `TP=23, FP=0, TN=18, FN=0, ABSTAIN=8` (`Prec=100.0%`, `Cov=83.7%`, `Acc=100.0%`)
+  - `C_legal_action` (`N=47`): `TP=17, FP=0, TN=26, FN=2, ABSTAIN=1, UNSUP=1` (`Prec=100.0%`, `Cov=95.7%`, `Acc=95.6%`)
+  - `D_effect_resolution` (`N=41`): `TP=30, FP=0, TN=5, FN=0, ABSTAIN=6` (`Prec=100.0%`, `Cov=85.4%`, `Acc=100.0%`)
+  - `E_contextual_interaction` (`N=56`): `TP=4, FP=3, TN=19, FN=11, UNSUP=19` (`Prec=57.1%`, `Cov=66.1%`, `Acc=62.2%`)
 
 ---
 

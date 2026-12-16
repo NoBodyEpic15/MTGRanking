@@ -14,9 +14,9 @@ python -m pytest -q tests/test_mechanics_audit.py
 
 | Population | Records | Front text | Text strategy signal | Lab compiled effect |
 | --- | ---: | ---: | ---: | ---: |
-| Oracle | 39,414 | 36,271 | 16,160 | 487 |
-| Commander legal | 32,654 | 32,311 | 14,769 | 466 |
-| Legal with snapshot EDHREC rank 1–1,000 | 992 | 992 | 390 | 23 |
+| Oracle | 39,414 | 36,271 | 16,329 | 487 |
+| Commander legal | 32,654 | 32,311 | 14,933 | 466 |
+| Legal with snapshot EDHREC rank 1–1,000 | 992 | 992 | 391 | 23 |
 
 Rows overlap. Every input normalized. Text signals count at least one front
 signal tagged text by fresh profile extraction. Type, keyword, condition and
@@ -155,3 +155,20 @@ alternate evidence separately. The front profile still supplies strategy
 links and only uses its own mana cost for a split card. The extractor does
 not infer when a graveyard spell can be cast, a door can be unlocked, or a
 different face is active.
+
+## Discard costs and linked payoffs
+
+Counting unique Commander-legal names with a front `discard` signal in
+`extract_profile` on this Oracle snapshot, supply goes from 1,010
+(`8c667a0`) to 1,274, with 278 additions and 14 removals. Most additions
+come from recognizing activation costs. The removed lines are ward or an
+opponent-only choice. Demand goes from 50 to 42. The removed demands
+include Necropotence and reflexive triggers that require a specific
+discard instruction. These are counts of emitted evidence, with no claim
+of accuracy on the general population.
+
+Bag of Holding keeps the linked return as evidence. Necropotence's
+separate exile-from-library ability provides no access to the cards
+exiled by its discard trigger. The public gate reports zero regressions.
+Focused tests cover the source and payoff separately so the absence of an
+incorrect link cannot pass solely because its discard source was missing.

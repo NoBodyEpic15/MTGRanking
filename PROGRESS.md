@@ -1,5 +1,13 @@
 # MTGRanking — Project Plan & Live Progress
 
+## 2026-12-16 — Discard costs and linked payoffs
+
+- Restore controller discard from supported activation, cast and equip costs. Ward and the tested opponent-only or shared instructions stay out of automatic controller supply.
+- Only use the supported discard-exile triggers as positive graph evidence when their own text or a linked ability on the same face provides a payoff. Bag of Holding, Containment Construct and Toluz retain their links. Necropotence's exile trigger no longer projects as a positive discard link.
+- The December 14 Oracle snapshot shows 1,274 legal card names with front discard supply versus 1,010 at `8c667a0` (278 added, 14 removed). These are extraction counts. Regression tests require Lion's Eye Diamond to supply discard while linking to Rielle and Bag but not Necropotence. Payoff evidence retains the linked Oracle line.
+- The public 244-case gate passes with no changed outcome and no regression. Offline pytest passed with 374 tests and three skips. Ruff, calibration, frontend verification and the Oracle mechanics audit passed.
+- Next add typed discard predicates for card type, random discard and the relation between reflexive triggers and their originating effect. Preserve unknown or ambiguous exile links for later modeling.
+
 ## 2026-12-16 — UI/UX Overhaul & Plain-English Magic Copy (`feat/ui-ux-overhaul-and-clear-copy`)
 
 - Reorganized [`App.tsx`](frontend/src/App.tsx) into a 5-tab workspace (**Summary**, **Decklist**, **Mana & Goldfish**, **Combos & Synergy**, **Compare & History**) with collapsible [`ImportPanel`](frontend/src/components/ImportPanel.tsx) (auto-collapses after analysis into a compact Active Deck bar), collapsible `AnalysisCoverageAccordion` in [`AnalysisExplainabilityPanel.tsx`](frontend/src/components/AnalysisExplainabilityPanel.tsx) (auto-expands on degraded coverage), and collapsible Goldfish assumptions/scenarios in [`SimulationExplorer.tsx`](frontend/src/components/SimulationExplorer.tsx).

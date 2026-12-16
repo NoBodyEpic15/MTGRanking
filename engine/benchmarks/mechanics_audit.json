@@ -730,7 +730,7 @@
       "back_signal": 865,
       "compiled_effect": 487,
       "front_text": 36271,
-      "front_text_signal": 16160,
+      "front_text_signal": 16329,
       "multiple_faces": 3387,
       "records": 39414
     },
@@ -741,7 +741,7 @@
       "back_signal": 819,
       "compiled_effect": 466,
       "front_text": 32311,
-      "front_text_signal": 14769,
+      "front_text_signal": 14933,
       "multiple_faces": 846,
       "records": 32654
     },
@@ -749,7 +749,7 @@
       "back_signal": 25,
       "compiled_effect": 23,
       "front_text": 992,
-      "front_text_signal": 390,
+      "front_text_signal": 391,
       "multiple_faces": 25,
       "records": 992
     }

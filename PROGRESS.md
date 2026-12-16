@@ -67,6 +67,18 @@ Every deck evaluation answers 3 distinct questions:
 
 ---
 
+## 2026-12-16 — Executable permanent abilities v1
+
+- Based on main after #30 and #31. Independent of the frozen #32 draw
+  review. [Scope and replay](engine/benchmarks/MECHANICS_LAB.md).
+- Printed costs, alternative sacrifices, explicit mana choices, entry,
+  equipment modifiers and death triggers share a face representation.
+  Six equipment probes matched the prior reference and a four-activation
+  mana sequence passed. 317 of 1,398 mana faces with a recognized ability
+  had no unknown lines in this narrow parser.
+- Offline only. Keep #32 review labels private. Next tackle restricted
+  mana, safe partial interpretation and multi-effect spells before R5.
+
 ## 2026-12-16 — First typed sacrifice choices
 
 - Follow-up to #30. [Updated audit](engine/benchmarks/MECHANICS_AUDIT.md)

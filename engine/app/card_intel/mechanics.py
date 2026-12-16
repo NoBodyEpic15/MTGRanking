@@ -1,0 +1,141 @@
+"""Experimental, face-local rules with exact evidence. No game state or predictions."""
+
+import re
+from dataclasses import dataclass
+from typing import Literal
+
+from .sacrifice import Sacrifice, parse_sacrifice
+
+COLORS = "WUBRG"
+MANA = r"(?:\{(?:[WUBRGC]|\d{1,2})\})+"
+AMOUNTS = {"a card": 1, "two cards": 2, "three cards": 3}
+
+
+@dataclass(frozen=True)
+class Cost:
+    mana: str = ""
+    tap: bool = False
+    sacrifice_self: bool = False
+    choice: Sacrifice | None = None
+
+
+@dataclass(frozen=True)
+class Mana:
+    symbols: str
+    restriction: Literal["fixed", "any_color", "identity", "choose_one"] = "fixed"
+
+
+@dataclass(frozen=True)
+class EntersTapped:
+    pass
+
+
+@dataclass(frozen=True)
+class Draw:
+    count: int
+
+
+@dataclass(frozen=True)
+class Modifier:
+    power: int
+    toughness: int
+
+
+@dataclass(frozen=True)
+class Attach:
+    target: Literal["controlled_creature"] = "controlled_creature"
+
+
+@dataclass(frozen=True)
+class Ability:
+    kind: Literal["activate", "equipped_dies", "continuous", "equip", "entry"]
+    cost: Cost
+    effect: Mana | Draw | Modifier | Attach | EntersTapped
+    evidence: str
+
+
+@dataclass(frozen=True)
+class Face:
+    name: str
+    type_line: str
+    mana_cost: str | None
+    abilities: tuple[Ability, ...]
+    unknown: tuple[str, ...]
+
+
+def effect_of(action: str):
+    fixed = re.fullmatch(r"Add ((?:\{[WUBRGC]\})+)\.", action)
+    if fixed:
+        return Mana("".join(re.findall(r"[WUBRGC]", fixed[1])))
+    if re.fullmatch(r"Add \{[WUBRGC]\}(?:, \{[WUBRGC]\})*,? or \{[WUBRGC]\}\.", action):
+        return Mana("".join(re.findall(r"[WUBRGC]", action)), "choose_one")
+    if action == "Add one mana of any color.":
+        return Mana("", "any_color")
+    if action == "Add one mana of any color in your commander's color identity.":
+        return Mana("", "identity")
+    if action.startswith("Draw ") and action.endswith(".") and action[5:-1] in AMOUNTS:
+        return Draw(AMOUNTS[action[5:-1]])
+    return None
+
+
+def activation_cost(line: str, prefix: str) -> Cost | None:
+    parts = prefix.split(", ")
+    mana = parts.pop(0) if re.fullmatch(MANA, parts[0]) else ""
+    tap = bool(parts and parts[0] == "{T}")
+    if tap:
+        parts.pop(0)
+    if not parts:
+        return Cost(mana, tap) if mana or tap else None
+    if len(parts) != 1:
+        return None
+    if re.fullmatch(r"Sacrifice this (?:artifact|creature|permanent|land)", parts[0]):
+        return Cost(mana, tap, sacrifice_self=True)
+    choice = parse_sacrifice(line)
+    if choice and choice.timing == "activate":
+        return Cost(mana, tap, choice=choice)
+    return None
+
+
+def parse_line(line: str) -> Ability | None:
+    if line in {"This land enters tapped.", "This artifact enters tapped."}:
+        return Ability("entry", Cost(), EntersTapped(), line)
+    prefix, sep, action = line.partition(": ")
+    if sep:
+        cost = activation_cost(line, prefix)
+        effect = effect_of(action)
+        if cost and effect:
+            return Ability("activate", cost, effect, line)
+        return None
+    if m := re.fullmatch(r"Equipped creature gets ([+-]\d+)/([+-]\d+)\.", line):
+        return Ability("continuous", Cost(), Modifier(int(m[1]), int(m[2])), line)
+    if m := re.fullmatch(rf"Equip ({MANA})", line):
+        return Ability("equip", Cost(m[1]), Attach(), line)
+    if m := re.fullmatch(
+        r"Whenever equipped creature dies, draw (a card|two cards|three cards)\.", line
+    ):
+        return Ability("equipped_dies", Cost(), Draw(AMOUNTS[m[1]]), line)
+    return None
+
+
+def describe(card: dict) -> tuple[Face, ...]:
+    result = []
+    for face in card.get("card_faces") or [card]:
+        abilities, unknown = [], []
+        for raw in (face.get("oracle_text") or "").splitlines():
+            line = raw.strip()
+            if not line:
+                continue
+            if ability := parse_line(line):
+                abilities.append(ability)
+            else:
+                unknown.append(line)
+        result.append(
+            Face(
+                face["name"],
+                face["type_line"],
+                face.get("mana_cost"),
+                tuple(abilities),
+                tuple(unknown),
+            )
+        )
+    return tuple(result)

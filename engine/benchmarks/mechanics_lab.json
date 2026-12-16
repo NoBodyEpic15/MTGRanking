@@ -1,0 +1,100 @@
+{
+  "counts": {
+    "all_lines_matched": 349,
+    "faces": 33500,
+    "legal_records": 32654,
+    "mana_faces": 1398,
+    "mana_faces_without_unparsed_lines": 317,
+    "parsed_lines": 2616,
+    "partial": 1688,
+    "unparsed_lines": 59534
+  },
+  "probes": {
+    "anthem": {
+      "draws": 0,
+      "events": [
+        "equip"
+      ],
+      "pool": ""
+    },
+    "elf": {
+      "draws": 1,
+      "events": [
+        "tap",
+        "add:G"
+      ],
+      "pool": "CG"
+    },
+    "exile_replacement": {
+      "draws": 0,
+      "events": [
+        "equip",
+        "zero_toughness",
+        "exile"
+      ],
+      "pool": ""
+    },
+    "no_mana": {
+      "draws": 0,
+      "events": [
+        "unaffordable"
+      ],
+      "pool": ""
+    },
+    "one_toughness": {
+      "draws": 2,
+      "events": [
+        "equip",
+        "zero_toughness",
+        "dies",
+        "draw"
+      ],
+      "pool": ""
+    },
+    "outlet_after_anthem": {
+      "draws": 2,
+      "events": [
+        "equip",
+        "sacrifice",
+        "dies",
+        "add:CC",
+        "draw"
+      ],
+      "pool": "CC"
+    },
+    "ring": {
+      "draws": 0,
+      "events": [
+        "tap",
+        "add:CC"
+      ],
+      "pool": "CC"
+    },
+    "signet": {
+      "draws": 1,
+      "events": [
+        "tap",
+        "add:U"
+      ],
+      "pool": "CGU"
+    },
+    "stone": {
+      "draws": 1,
+      "events": [
+        "tap",
+        "sacrifice",
+        "graveyard",
+        "draw"
+      ],
+      "pool": "C"
+    },
+    "two_toughness": {
+      "draws": 0,
+      "events": [
+        "equip"
+      ],
+      "pool": ""
+    }
+  },
+  "sha256": "181fcaf0969f9d4c8035e4c0b02a5715e567b0f37484d0d9d587c76833a1420f"
+}

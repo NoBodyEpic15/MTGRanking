@@ -1,5 +1,10 @@
 # MTGRanking — Project Plan & Live Progress
 
+## 2026-12-16 — Independent Validation of PR #30/#31 & Blind Draw Review Setup (`docs/validation-pr30-pr31-and-blind-draw`)
+
+- Audited PR #30 (`8de3bd06` / merged `0405bac5`) and PR #31 (`43903978` / merged `ca2e2b69`) on [`main` (`ca2e2b69`)](docs/validation/PR30_PR31_REVIEW.md) via live reproducible Python test cases (`parse_sacrifice`, `profile`, `extract_profile`, `observe`, `parse_equipment`): confirmed `Sacrifice.candidates` handles lowercase alternative-type deduplication cleanly, while documenting critical silent regex fallback leaks (`signals.py` undoing `sacrifice.py` safety rejections on `"pay {4} or sacrifice"`, `"artifact and creature"`, and `"with flying"`), 5 opponent-attribution bypasses in `OTHER`, unflagged `"Any player may activate"` costs, discarded `Sacrifice` choice graphs / `enchantment`+`land` drops, `observe()` keyword/first-evidence bugs, `split`-layout second-face drops, and `57:3` label skew + boundary inconsistencies in `mechanics_labels.json`.
+- Completed Reviewer 1's 100% blind labeling pass on PR #32's frozen `feat/card-understanding-benchmark` manifest (`ecb1ec62`, `N = 100` cards in `draw_review.csv`), verifying `100/100` Scryfall `oracle_id` + `front_sha256` parity without viewing any predictions or model files ([`BLIND_DRAW_REVIEW_STATUS.md`](docs/validation/BLIND_DRAW_REVIEW_STATUS.md)): `87 true`, `10 false`, `3` ambiguous left blank; raw labels kept private outside Git (`SHA-256: 844af661...`) awaiting Reviewer 2's independent pass and joint adjudication before scoring.
+
 ## 2026-12-15 — Codex handoff for Antigravity
 
 Review the [six changes, dependencies and UI checklist](docs/CODEX_HANDOFF_2026-12-15.md).

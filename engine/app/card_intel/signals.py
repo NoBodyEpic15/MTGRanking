@@ -7,6 +7,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 from app.card_intel.attributes import Attributes, attributes
+from app.card_intel.discard import discard_cost, discard_effect, discard_payoff
 from app.card_intel.knowledge import serialized_profile
 from app.card_intel.requirements import (
     ACTIONS,
@@ -46,7 +47,6 @@ SUPPLY = {
     "exile_cast": r"exile the top [^.;]{0,60}of your library[.,] [^.;]{0,55}you may (?:play|cast)",
     "mutate": r"^mutate ",
     "cycling": r"^(?:basic land|[a-z]+)?cycling (?:\{|—)",
-    "discard": r"\bdiscard (?:a|an|two|three|your hand|one or more)\b",
     "self_mill": r"\b(?:you )?mill (?:\d+|one|two|three|four|five|x|that many) cards?\b",
     "graveyard_return": r"\breturn [^.;]{0,80}from your graveyard to (?:the battlefield|your hand)",
     "counter": r"\bput [^.;]{0,45}\+1/\+1 counters? on\b",
@@ -85,10 +85,6 @@ DEMAND = {
         r"whenever you (?:cycle or discard|discard or cycle)"
     ),
     "draw": r"\b(?:whenever|if|when) you draw (?:your second|a card|one or more|two or more)",
-    "discard": (
-        r"\b(?:whenever|if|when) you discard (?:a card|one or more cards)|whenever "
-        r"you cycle or discard"
-    ),
     "life_gain": (
         r"whenever you gain life|life you(?:'ve| have)? gained|"
         r"if you gained [0-9]+ or more life"
@@ -348,15 +344,22 @@ def _face(
     if "{X}" in (data.get("mana_cost") or "").split("//")[0]:
         add("x_spell", "provides", data["mana_cost"].split("//")[0], "type")
     text = (data.get("oracle_text") or "").split("//")[0]
-    for original in text.splitlines():
-        # Exclude reminder text and quote-granted abilities on other objects.
-        lower = re.sub(r'\([^()]*\)|"[^"]*"', "", original.lower().replace("’", "'")).strip()
+    # Exclude reminder text and quoted abilities granted to other objects.
+    rules = [
+        (line, re.sub(r'\([^()]*\)|"[^"]*"', "", line.lower().replace("’", "'")).strip())
+        for line in text.splitlines()
+    ]
+    for original, lower in rules:
         if opponents_only(lower):
             # Neither the payment nor the effect belongs to this card's controller.
             review = review_sacrifices(original)
             choices.extend(review.choices)
             unparsed.extend(review.unparsed)
             continue
+        if discard_cost(lower):
+            add("discard", "provides", original)
+        if (linked := discard_payoff(lower, name, rules)) is not None:
+            add("discard", "uses", f"{original}\n{linked}" if linked else original)
         if "creature" in words and re.match(
             r"^(?:(?:flying|reach|vigilance|first strike), )*defender(?:,|$)", lower
         ):
@@ -456,6 +459,8 @@ def _face(
                     add(channel, "provides", original)
             if other:
                 continue
+            if discard_effect(effect, lower):
+                add("discard", "provides", original)
             if re.search(r"\b(?:opponent|player) (?:you choose )?(?:may )?create", effect):
                 continue
             if "would create" in sentence or "would be created" in sentence:

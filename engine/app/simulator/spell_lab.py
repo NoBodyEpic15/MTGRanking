@@ -68,7 +68,7 @@ def cast(
     if spell.face.type_line == "Sorcery" and (state.stack or not sorcery_window):
         raise ValueError("Sorcery requires a main phase and empty stack")
     board = state.board
-    if any(p.face.unknown for p in board.objects.values()):
+    if any(p.face.blocking_text for p in board.objects.values()):
         raise ValueError("Unmodeled board text")
     pending_spell = spell
     if spell.target:

@@ -19,12 +19,21 @@ python -m pytest -q tests/test_mechanics_lab.py
 ```
 
 [Recorded output](mechanics_lab.json) includes the compressed file hash.
-32,654 Commander-legal records yielded 33,500 faces. Of those, 357 had at
-least one recognized line and no unknown lines. 1,704 were partially
-recognized. A mana ability was found on 1,422 faces, including 325 with
-no unknown lines. These are counts of text matches. They do not measure
-rules correctness, strategic value or the fraction of games simulated.
-Do not add these totals to the trigger study. The scopes overlap.
+32,654 Commander-legal records yielded 33,500 faces. Of those, 388 had at
+least one recognized line and no unknown lines. Another 1,838 were partially
+recognized. A mana ability was found on 1,432 faces. 351 have no blocking
+text for the lab's current actions, up from 325. This includes 16 with a
+standalone combat keyword still recorded as unparsed. These counts measure
+coverage. The trigger study overlaps this population.
+
+The face parser recognizes the intrinsic mana of a basic land whose printed
+face is empty or contains the matching mana reminder. It also recognizes
+the standard Equip reminder. Standalone combat keywords stay in the
+unparsed text for inspection and allow modeled actions in this combat-free
+lab. Replacement effects, target restrictions, cost modifiers, haste and
+unknown local abilities continue to block affected boards under the
+existing safety guard.
+
 
 ## Reading the traces
 
@@ -54,24 +63,16 @@ for existing objects, target legality beyond the checked types, and any
 external sacrifice restrictions. Unknown lines block activation for the
 whole board. Rejected actions preserve the original board.
 
-Colored and explicit colorless costs are reserved first. Eligible restricted
-units go first on ties and generic payments. The remaining unrestricted pool
-uses its original order. This heuristic does not optimize future plays.
-The caller clears both pools when leaving a mana window. next_turn does so
-automatically. pay_printed_mana spends only the printed component, without
-casting or resolving a spell. Taxes, alternate costs, hybrid costs, X,
-land searches, combat, a priority stack and library depletion remain outside
-the model. Draws count requested cards. Exile is a scenario assumption.
+Generic costs consume the earliest remaining pool units. There is no search
+for better payment order. The lab uses one mana window until the caller clears
+the pool or advances to next_turn. No cast costs, combat, changing control,
+full priority stack, automatic basic land abilities, conditional entry rules,
+general layers or library depletion are modeled. Power is stored for later.
+Draws count requested cards. The lab does not move actual cards into hand.
+The exile switch is a scenario assumption. All chosen actions resolve without
+responses. This limited evaluator must stay out of scoring.
 
-## Spending restrictions
-
-32 faces have a recognized spending restriction, eight have no remaining
-unknown lines. Unknown qualifiers block execution. Each unit retains its
-restriction in Board.restricted. Board.pool contains unrestricted units only.
-The checks distinguish the ability source from its target. A creature-only
-source cannot even pay generic mana for a noncreature spell.
-
-Real Oracle probes pay for Llanowar Elves with Ancient Ziggurat and activate
-Mind Stone with Omen Hawker. Both fail to pay for Sol Ring. The previous
-equipment and mana checks still run. No score or dashboard path changes.
-Next model explicit mana windows and turns with multiple legal payment plans.
+Next separate unsupported text by its possible influence on the current
+action. Verify that a restriction like spending mana only on creature spells
+cannot silently disappear. Then support multistep costs and spell effects,
+with fresh negative tests for triggers, targets and zone changes.

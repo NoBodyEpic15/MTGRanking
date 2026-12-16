@@ -14,11 +14,20 @@ def pay(pool: list[str], card: Card, extra: int = 0) -> list[str] | None:
     total = max(ceil(card.cmc), len(card.pips)) + extra
     if len(pool) < total or not card.mana_supported:
         return None
+    used = match_sources(pool, card.pips)
+    if used is None:
+        return None
+    left = [source for j, source in enumerate(pool) if j not in used]
+    return left[total - len(card.pips) :]
+
+
+def match_sources(pool: list[str], pips: tuple[str, ...]) -> dict[int, int] | None:
+    """Map each consumed source index to the pip it satisfies."""
     used = {}
 
     def match(i, visited):
         for j, source in enumerate(pool):
-            if j in visited or not any(color in source for color in card.pips[i]):
+            if j in visited or not any(color in source for color in pips[i]):
                 continue
             visited.add(j)
             if j not in used or match(used[j], visited):
@@ -26,11 +35,10 @@ def pay(pool: list[str], card: Card, extra: int = 0) -> list[str] | None:
                 return True
         return False
 
-    for i in range(len(card.pips)):
+    for i in range(len(pips)):
         if not match(i, set()):
             return None
-    left = [source for j, source in enumerate(pool) if j not in used]
-    return left[total - len(card.pips) :]
+    return used
 
 
 @dataclass(frozen=True)
@@ -112,6 +120,39 @@ class Pilot:
             self.hand.append(card)
             self.lands_seen += card.land
 
+    def priority(self, c, t):
+        return (
+            9
+            if c.payoff
+            else 8
+            if c.ramp and t <= 5
+            else 7
+            if c.tutor
+            else 6
+            if c.draw
+            else 5
+            if c.enabler
+            else 4
+            if c.creature
+            else 3
+            if c.ramp
+            else 0
+        )
+
+    def payment(self, card, pool):
+        tax = 2 * self.casts[card.name] if card in self.commanders else 0
+        return pay(pool, card, tax)
+
+    def choose(self, ranked):
+        for _, _, card in ranked:
+            rest = self.payment(card, self.pool)
+            if rest is not None:
+                return card, rest
+        return None
+
+    def before_resolve(self, card, turn):
+        """Optional research hook after payment, before this spell enters the board."""
+
     def turn(self, t):
         self.ready = self.board.copy()
         self.draw()
@@ -142,33 +183,14 @@ class Pilot:
             for c in self.hand:
                 if c.land or c.cmc > len(self.pool):
                     continue
-                priority = (
-                    9
-                    if c.payoff
-                    else 8
-                    if c.ramp and t <= 5
-                    else 7
-                    if c.tutor
-                    else 6
-                    if c.draw
-                    else 5
-                    if c.enabler
-                    else 4
-                    if c.creature
-                    else 3
-                    if c.ramp
-                    else 0
-                )
+                priority = self.priority(c, t)
                 if priority:
                     candidates.append((priority, -c.cmc, c))
-            for _, _, card in sorted(candidates, key=lambda x: x[:2], reverse=True):
-                boss = card in self.commanders
-                rest = pay(self.pool, card, 2 * self.casts[card.name] if boss else 0)
-                if rest is not None:
-                    break
-            else:
+            choice = self.choose(sorted(candidates, key=lambda x: x[:2], reverse=True))
+            if choice is None:
                 break
-            self.pool = rest
+            card, self.pool = choice
+            boss = card in self.commanders
             if boss:
                 self.first = self.first or t
                 if self.casts[card.name]:
@@ -176,6 +198,7 @@ class Pilot:
                 self.casts[card.name] += 1
             else:
                 self.hand.remove(card)
+            self.before_resolve(card, t)
             if card.creature or boss:
                 self.board.append(card)
             elif card.ramp:

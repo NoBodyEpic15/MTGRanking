@@ -1,5 +1,10 @@
 # MTGRanking — Project Plan & Live Progress
 
+## 2026-12-16 — Independent Mechanics Test Library (`feat/independent-mechanics-validation-suite`)
+
+- Built a standalone, zero-network, Scryfall-verified 5-level (`A–E`), 15-category mechanics validation framework under [`engine/benchmarks/validation/`](engine/benchmarks/validation/) (`schema.py`, `evaluator.py`, `metrics.py`, `runner.py`, `baseline.json`, `README.md`) plus [`test_mechanics_validation.py`](engine/tests/test_mechanics_validation.py) with `204` curated public development cases (`55 A`, `36 B`, `35 C`, `30 D`, `48 E`; `>= 10` per category across all 15 categories).
+- Baseline measurements on `38caacd`: `TP=57`, `FP=24`, `TN=48`, `FN=32`, `ABSTAIN=22 (+19/-3)`, `UNSUPPORTED=21` (`Precision=70.4%`, `Strict Recall=52.8%`, `Attempted Coverage=78.9%`, `Attempted Accuracy=65.2%`). Monotonic baseline gating enforces zero regressions on passing cases and zero new false positives without failing CI on unimplemented mechanics; a separate 45-case private holdout set remains uncommitted outside Git (`SHA-256: 36ba3ef5...`).
+
 ## 2026-12-16 — Independent Validation of PR #30/#31 & Blind Draw Review Setup (`docs/validation-pr30-pr31-and-blind-draw`)
 
 - Audited PR #30 (`8de3bd06` / merged `0405bac5`) and PR #31 (`43903978` / merged `ca2e2b69`) on [`main` (`ca2e2b69`)](docs/validation/PR30_PR31_REVIEW.md) via live reproducible Python test cases (`parse_sacrifice`, `profile`, `extract_profile`, `observe`, `parse_equipment`): confirmed `Sacrifice.candidates` handles lowercase alternative-type deduplication cleanly, while documenting critical silent regex fallback leaks (`signals.py` undoing `sacrifice.py` safety rejections on `"pay {4} or sacrifice"`, `"artifact and creature"`, and `"with flying"`), 5 opponent-attribution bypasses in `OTHER`, unflagged `"Any player may activate"` costs, discarded `Sacrifice` choice graphs / `enchantment`+`land` drops, `observe()` keyword/first-evidence bugs, `split`-layout second-face drops, and `57:3` label skew + boundary inconsistencies in `mechanics_labels.json`.

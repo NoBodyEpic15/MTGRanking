@@ -1,0 +1,1176 @@
+{
+  "cases": [
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "require_no_unknown": true,
+        "required_effect_types": [
+          "Mana"
+        ],
+        "required_spending_spells": [
+          "creature"
+        ]
+      },
+      "id": "LB-001",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Ancient Ziggurat restricts produced mana solely to creature spells.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Ancient Ziggurat",
+          "oracle_text": "{T}: Add one mana of any color. Spend this mana only to cast a creature spell.",
+          "type_line": "Land"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Ancient Ziggurat parses creature-only Spending restriction cleanly",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "require_no_unknown": true,
+        "required_effect_types": [
+          "Mana"
+        ],
+        "required_spending_abilities": [
+          "*"
+        ]
+      },
+      "id": "LB-002",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Omen Hawker restricts {C} mana to activating abilities.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{U}",
+          "name": "Omen Hawker",
+          "oracle_text": "{T}: Add {C}{U}. Spend this mana only to activate abilities.",
+          "type_line": "Creature \u2014 Octopus Advisor"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Omen Hawker parses ability-only Spending restriction cleanly",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "require_no_unknown": true,
+        "required_spending_spells": [
+          "artifact"
+        ]
+      },
+      "id": "LB-003",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Spend this mana only to cast artifact spells.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Mishra's Workshop",
+          "oracle_text": "{T}: Add {C}{C}{C}. Spend this mana only to cast artifact spells.",
+          "type_line": "Land"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Mishra's Workshop parses plural 'cast artifact spells' spending restriction",
+      "tracking_note": "SPENDING only maps singular 'cast an artifact spell'"
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "require_no_unknown": true,
+        "required_spending_abilities": [
+          "artifact"
+        ],
+        "required_spending_spells": [
+          "artifact"
+        ]
+      },
+      "id": "LB-004",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Spend this mana only to cast artifact spells or activate abilities of artifacts.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{U}",
+          "name": "Vedalken Engineer",
+          "oracle_text": "{T}: Add two mana of any one color. Spend this mana only to cast artifact spells or activate abilities of artifacts.",
+          "type_line": "Creature \u2014 Vedalken Artificer"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Vedalken Engineer plural artifact spells or artifact abilities restriction",
+      "tracking_note": "Plural SPENDING phrase omitted"
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "require_no_unknown": true,
+        "required_effect_types": [
+          "Mana"
+        ]
+      },
+      "id": "LB-005",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Basic land intrinsic mana ability ({T}: Add {G}.) should parse as Mana.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Forest",
+          "oracle_text": "({T}: Add {G}.)",
+          "type_line": "Basic Land \u2014 Forest"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Forest reminder-text mana ability parses cleanly",
+      "tracking_note": "mechanics.py does not unwrap land reminder text unlike attributes.py"
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "expect_abstain": false,
+        "forbid_all_abilities": false,
+        "require_no_unknown": false
+      },
+      "id": "LB-006",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "Ability 2 combines restriction with uncounterable rider; line 2 stays in unknown while line 1 fails too.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Cavern of Souls",
+          "oracle_text": "As this land enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type, and that spell can't be countered.",
+          "type_line": "Land"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Cavern of Souls partial restriction ('can't be countered') safely abstains",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "forbid_all_abilities": true
+      },
+      "id": "LB-007",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "Ignoring 'can't be spent to pay generic' would falsely grant unrestricted 5-color mana; safe abstention preserves correctness.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 5.0,
+          "colors": [
+            "G",
+            "R"
+          ],
+          "keywords": [
+            "Companion"
+          ],
+          "layout": "normal",
+          "mana_cost": "{4}{R/G}",
+          "name": "Jegantha, the Wellspring",
+          "oracle_text": "Companion \u2014 No card in your starting deck has more than one of the same mana symbol in its mana cost. (If this card is your chosen companion, you may put it into your hand from outside the game for {3} as a sorcery.)\n{T}: Add {W}{U}{B}{R}{G}. This mana can't be spent to pay generic mana costs.",
+          "type_line": "Legendary Creature \u2014 Elemental Elk"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Jegantha negative restriction ('can't be spent to pay generic') must abstain, not drop restriction",
+      "tracking_note": ""
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "min_abilities": 2,
+        "require_no_unknown": true,
+        "required_effect_types": [
+          "Mana",
+          "Draw"
+        ]
+      },
+      "id": "LB-008",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Mind Stone prints two clean activated abilities without unknown lines.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Mind Stone",
+          "oracle_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Mind Stone parses both mana tap and sacrifice draw abilities cleanly",
+      "tracking_note": ""
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "min_abilities": 2,
+        "require_no_unknown": true,
+        "required_effect_types": [
+          "Mana",
+          "Draw"
+        ]
+      },
+      "id": "LB-009",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Two distinct abilities parsed cleanly.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}",
+          "name": "Commander's Sphere",
+          "oracle_text": "{T}: Add one mana of any color in your commander's color identity.\nSacrifice this artifact: Draw a card.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Commander's Sphere parses identity mana and free-sac draw",
+      "tracking_note": ""
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "min_abilities": 2,
+        "require_no_unknown": true,
+        "required_effect_types": [
+          "Mana"
+        ]
+      },
+      "id": "LB-010",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Includes typed Sacrifice cost choice inside second ability.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Phyrexian Tower",
+          "oracle_text": "{T}: Add {C}.\n{T}, Sacrifice a creature: Add {B}{B}.",
+          "type_line": "Legendary Land"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Phyrexian Tower parses {C} tap and creature-sac {B}{B} abilities cleanly",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "require_no_unknown": true,
+        "required_effect_types": [
+          "Mana"
+        ]
+      },
+      "id": "LB-011",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Add three mana of any one color not yet modeled in Mana grammar.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 5.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{5}",
+          "name": "Gilded Lotus",
+          "oracle_text": "{T}: Add three mana of any one color.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Gilded Lotus three-mana-of-any-one-color unsupported abstention",
+      "tracking_note": ""
+    },
+    {
+      "category": "equipment_and_auras",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "require_no_unknown": true,
+        "required_ability_kinds": [
+          "continuous",
+          "equipped_dies",
+          "equip"
+        ]
+      },
+      "id": "LB-012",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "All 3 lines match Skullclamp template cleanly.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Skullclamp parses continuous modifier, equipped_dies draw, and equip",
+      "tracking_note": ""
+    },
+    {
+      "category": "equipment_and_auras",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "require_no_unknown": true,
+        "required_ability_kinds": [
+          "continuous",
+          "equip"
+        ]
+      },
+      "id": "LB-013",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Scryfall reminder text on Equip {0} is rules-identical to unannotated Equip {0}.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Shuko",
+          "oracle_text": "Equipped creature gets +1/+0.\nEquip {0} ({0}: Attach to target creature you control. Equip only as a sorcery.)",
+          "type_line": "Artifact \u2014 Equipment"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Shuko reminder-text Equip {0} parses Attach ability cleanly",
+      "tracking_note": "mechanics.py:143 fails when Equip includes Scryfall reminder text"
+    },
+    {
+      "category": "equipment_and_auras",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "required_ability_kinds": [
+          "equip"
+        ]
+      },
+      "id": "LB-014",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Reconfigure attaches/unattaches equipment creature at sorcery speed.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Reconfigure"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Lion Sash",
+          "oracle_text": "{W}: Exile target card from a graveyard. If it was a permanent card, put a +1/+1 counter on this permanent.\nEquipped creature gets +1/+1 for each +1/+1 counter on this Equipment.\nReconfigure {2} ({2}: Attach to target creature you control; or unattach from a creature. Reconfigure only as a sorcery. While attached, this isn't a creature.)",
+          "type_line": "Artifact Creature \u2014 Equipment Cat"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Lion Sash Reconfigure parses attachment mechanic",
+      "tracking_note": ""
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "required_ability_kinds": [
+          "equip"
+        ]
+      },
+      "id": "LB-015",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Hexproof/haste equipment with reminder-text Equip {1}.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Swiftfoot Boots",
+          "oracle_text": "Equipped creature has hexproof and haste. (It can't be the target of spells or abilities your opponents control. It can attack and {T} no matter when it came under your control.)\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)",
+          "type_line": "Artifact \u2014 Equipment"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Swiftfoot Boots keyword-grant Equip reminder text unsupported without crashing",
+      "tracking_note": ""
+    },
+    {
+      "category": "alternative_costs",
+      "evaluator_kind": "B_sacrifice_review",
+      "expected": {
+        "actor": "controller",
+        "kinds": [
+          "artifact",
+          "creature"
+        ],
+        "timing": "cast"
+      },
+      "id": "LB-016",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "One grouped cast-time alternative sacrifice choice.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Treasure"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Deadly Dispute",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards and create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Deadly Dispute review_sacrifices parses controller cast artifact|creature choice",
+      "tracking_note": ""
+    },
+    {
+      "category": "alternative_costs",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "discard_option": false,
+        "effects": [
+          "Draw",
+          "Create"
+        ],
+        "quantity": 1
+      },
+      "id": "LB-017",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "PR #37 complete-spell compiler handles Deadly Dispute.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Treasure"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Deadly Dispute",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards and create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Deadly Dispute compiles cleanly in spells.compile_spell",
+      "tracking_note": ""
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "discard_option": false,
+        "effects": [
+          "Draw"
+        ],
+        "quantity": 1
+      },
+      "id": "LB-018",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Instant additional creature sacrifice + draw 2.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}",
+          "name": "Village Rites",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice a creature.\nDraw two cards.",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Village Rites compiles cleanly in spells.compile_spell",
+      "tracking_note": ""
+    },
+    {
+      "category": "tokens_and_creature_types",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "effects": [
+          "Create"
+        ],
+        "quantity": 0
+      },
+      "id": "LB-019",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Single-line token creation instant.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Raise the Alarm",
+          "oracle_text": "Create two 1/1 white Soldier creature tokens.",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Raise the Alarm compiles two 1/1 Soldier creates cleanly",
+      "tracking_note": ""
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "effects": [
+          "Draw"
+        ],
+        "quantity": 0
+      },
+      "id": "LB-020",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Single-line draw sorcery.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{U}",
+          "name": "Divination",
+          "oracle_text": "Draw two cards.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Divination compiles Draw(2) sorcery cleanly",
+      "tracking_note": ""
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "B_sacrifice_review",
+      "expected": {
+        "expect_abstain": true
+      },
+      "id": "LB-021",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "Must abstain rather than dropping the flying restriction.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Sky Sac Altar",
+          "oracle_text": "Sacrifice a creature with flying: Draw two cards.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Qualified 'Sacrifice a creature with flying' safely abstains in review_sacrifices",
+      "tracking_note": ""
+    },
+    {
+      "category": "alternative_costs",
+      "evaluator_kind": "B_sacrifice_review",
+      "expected": {
+        "expect_abstain": true
+      },
+      "id": "LB-022",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "Must abstain rather than turning AND into OR or dropping creature.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Dual Cost Spell",
+          "oracle_text": "Sacrifice an artifact and a creature: Draw two cards.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Simultaneous 'Sacrifice an artifact and a creature' safely abstains in review_sacrifices",
+      "tracking_note": ""
+    },
+    {
+      "category": "alternative_costs",
+      "evaluator_kind": "B_sacrifice_review",
+      "expected": {
+        "expect_abstain": true
+      },
+      "id": "LB-023",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "Optional mana-or-sacrifice additional cost must abstain rather than forcing sacrifice.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Or Pay Cost",
+          "oracle_text": "As an additional cost to cast this spell, pay {4} or sacrifice an artifact or creature.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Disjunctive 'pay {4} or sacrifice an artifact or creature' safely abstains",
+      "tracking_note": ""
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "min_abilities": 1
+      },
+      "id": "LB-024",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Self-sacrifice on Enchantment missing from mechanics.py:123 (only artifact|creature|permanent|land).",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Seal of Cleansing",
+          "oracle_text": "Sacrifice this enchantment: Destroy target artifact or enchantment.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Seal of Cleansing 'Sacrifice this enchantment' parses controller sacrifice",
+      "tracking_note": "Omits enchantment"
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "B_sacrifice_review",
+      "expected": {
+        "actor": "controller",
+        "kinds": [
+          "artifact",
+          "creature"
+        ]
+      },
+      "id": "LB-025",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Another modifies second noun; sacrifice.py requires article before first noun only.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Asym Sac",
+          "oracle_text": "Sacrifice an artifact or another creature: Draw a card.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Asymmetric 'Sacrifice an artifact or another creature' parses another scope",
+      "tracking_note": "sacrifice.py:44 misses second-noun 'another'"
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "B_sacrifice_review",
+      "expected": {
+        "forbidden_actor": "controller"
+      },
+      "id": "LB-026",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "Ability restricted to opponents cannot assign actor='controller'.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Opp Only Sac",
+          "oracle_text": "Sacrifice a creature: Draw a card. Only your opponents may activate this ability.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "'Only your opponents may activate' must abstain or assign opponent in review_sacrifices",
+      "tracking_note": "sacrifice.py:79 missing negative opponent activation check"
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "expect_abstain": true
+      },
+      "id": "LB-027",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "Returning two cards to top of library is unmodeled, so compile_spell returns None.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{U}",
+          "name": "Brainstorm",
+          "oracle_text": "Draw three cards, then put two cards from your hand on top of your library in any order.",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Brainstorm must abstain in spells.compile_spell (library put-back not modeled)",
+      "tracking_note": ""
+    },
+    {
+      "category": "multi_face_cards",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "expect_abstain": true
+      },
+      "id": "LB-028",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "compile_spell explicitly returns None for multi-face/split cards.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [
+            {
+              "colors": [],
+              "mana_cost": "{1}{W/U}",
+              "name": "Depose",
+              "oracle_text": "Tap target creature.\nDraw a card.",
+              "type_line": "Instant"
+            },
+            {
+              "colors": [],
+              "mana_cost": "{2}{W}{U}",
+              "name": "Deploy",
+              "oracle_text": "Create two 1/1 colorless Thopter artifact creature tokens with flying, then you gain 1 life for each creature you control.",
+              "type_line": "Instant"
+            }
+          ],
+          "cmc": 6.0,
+          "colors": [
+            "U",
+            "W"
+          ],
+          "keywords": [],
+          "layout": "split",
+          "mana_cost": "{1}{W/U} // {2}{W}{U}",
+          "name": "Depose // Deploy",
+          "oracle_text": "Tap target creature.\nDraw a card.\n//\nCreate two 1/1 colorless Thopter artifact creature tokens with flying, then you gain 1 life for each creature you control.",
+          "type_line": "Instant // Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Split card Depose // Deploy compiles separately without silent truncation in spell_lab",
+      "tracking_note": ""
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "B_sacrifice_review",
+      "expected": {
+        "actor": "each_opponent",
+        "min_choices": 2
+      },
+      "id": "LB-029",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "PR #35 splits cost and effect body cleanly.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Double Edict",
+          "oracle_text": "{B}, Sacrifice a creature: Each opponent sacrifices a creature.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Cost+Edict double actor line retains controller cost AND each_opponent edict separately",
+      "tracking_note": ""
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "B_sacrifice_review",
+      "expected": {
+        "expect_abstain": true
+      },
+      "id": "LB-030",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "5-type optional sacrifice + opponent match cannot be collapsed to single-type sac.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{B}{B}",
+          "name": "Braids, Arisen Nightmare",
+          "oracle_text": "At the beginning of your end step, you may sacrifice an artifact, creature, enchantment, land, or planeswalker. If you do, each opponent may sacrifice a permanent of their choice that shares a card type with it. For each opponent who doesn't, that player loses 2 life and you draw a card.",
+          "type_line": "Legendary Creature \u2014 Nightmare"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Braids, Arisen Nightmare multi-way sacrifice abstains cleanly without false partial fit",
+      "tracking_note": ""
+    },
+    {
+      "category": "multi_face_cards",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "min_abilities": 0
+      },
+      "id": "LB-031",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Face index 1 isolates Insectile Aberration without bleeding front text.",
+      "setup": {
+        "face_index": 1
+      },
+      "source_cards": [
+        {
+          "card_faces": [
+            {
+              "colors": [
+                "U"
+              ],
+              "mana_cost": "{U}",
+              "name": "Delver of Secrets",
+              "oracle_text": "At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform this creature.",
+              "type_line": "Creature \u2014 Human Wizard"
+            },
+            {
+              "colors": [
+                "U"
+              ],
+              "name": "Insectile Aberration",
+              "oracle_text": "Flying",
+              "type_line": "Creature \u2014 Human Insect"
+            }
+          ],
+          "cmc": 1.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Flying",
+            "Transform"
+          ],
+          "layout": "transform",
+          "mana_cost": "{U}",
+          "name": "Delver of Secrets // Insectile Aberration",
+          "oracle_text": "At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform this creature.\n//\nFlying",
+          "type_line": "Creature \u2014 Human Wizard // Creature \u2014 Human Insect"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Delver of Secrets back face (Insectile Aberration) separates cleanly in describe()",
+      "tracking_note": ""
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "min_abilities": 1
+      },
+      "id": "LB-032",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Permanent-level triggered abilities beyond equipped_dies are unmodeled.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Blood Artist",
+          "oracle_text": "Whenever this creature or another creature dies, target player loses 1 life and you gain 1 life.",
+          "type_line": "Creature \u2014 Vampire"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Blood Artist creature death trigger awaits future permanent trigger model",
+      "tracking_note": ""
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "min_abilities": 1
+      },
+      "id": "LB-033",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Static zone replacement effects are unmodeled in mechanics.py.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Rest in Peace",
+          "oracle_text": "When this enchantment enters, exile all graveyards.\nIf a card or token would be put into a graveyard from anywhere, exile it instead.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Rest in Peace graveyard replacement awaits typed replacement IR",
+      "tracking_note": ""
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "expect_abstain": true
+      },
+      "id": "LB-034",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "Targeting and life-equal-to-power removal are outside spells.py.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{W}",
+          "name": "Swords to Plowshares",
+          "oracle_text": "Exile target creature. Its controller gains life equal to its power.",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Swords to Plowshares targeted removal abstains in compile_spell",
+      "tracking_note": ""
+    },
+    {
+      "category": "graveyard_and_recursion",
+      "evaluator_kind": "B_spell_compile",
+      "expected": {
+        "expect_abstain": true
+      },
+      "id": "LB-035",
+      "level": "B_structured_representation",
+      "polarity": "negative",
+      "rules_rationale": "Cycling and targeted graveyard return are outside spells.py.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Cycling"
+          ],
+          "layout": "normal",
+          "mana_cost": "{B}",
+          "name": "Unearth",
+          "oracle_text": "Return target creature card with mana value 3 or less from your graveyard to the battlefield.\nCycling {2} ({2}, Discard this card: Draw a card.)",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Unearth graveyard cast-alternative abstains safely in compile_spell",
+      "tracking_note": ""
+    },
+    {
+      "category": "counters_and_stat_mods",
+      "evaluator_kind": "B_mechanics_describe",
+      "expected": {
+        "min_abilities": 1
+      },
+      "id": "LB-036",
+      "level": "B_structured_representation",
+      "polarity": "positive",
+      "rules_rationale": "Global static P/T anthem is unmodeled in mechanics.py.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}{W}",
+          "name": "Glorious Anthem",
+          "oracle_text": "Creatures you control get +1/+1.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Glorious Anthem creature buff awaits layer-7c anthem representation",
+      "tracking_note": ""
+    }
+  ]
+}

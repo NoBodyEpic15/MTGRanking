@@ -123,6 +123,13 @@ Every deck evaluation answers 3 distinct questions:
 - Isolated lab only. Next model mana windows, alternative payment orders
   and land searches. No changes to the blind evaluation or score.
 
+## 2026-12-16 — Alternate-face card evidence
+
+- The inspector shows distinct signals for split, Room, Aftermath, Adventure, prepare, flip and double-faced cards. Split-card front profiles use the mana value of the individual half. Conditional alternate signals stay out of automatic synergy links until a route is modeled.
+- The Oracle audit found alternate signals on 819 legal cards, up from 435. Four Adventure spells previously attributed to the front are now displayed on the alternate. Public multi-face true positives rose from 2 to 4, with zero regressions on the complete public suite.
+- A direct Depose and Deploy regression covers both halves. The existing public case LA-051 places the alternate-face evaluator option under expected instead of setup. This review leaves the independent case fixed in place for Antigravity to check.
+- Ruff, calibration, frontend build and offline pytest (322 passed, three skipped) passed. Profile revision hashing invalidates earlier snapshots.
+
 ## 2026-12-16 — Card understanding benchmark v1
 
 - [Antigravity handoff](docs/validation/ANTIGRAVITY_DRAW.md) and

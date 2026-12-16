@@ -753,11 +753,11 @@ export function CardInspectorDrawer({
               {info.v3Attributes.backFaceSignals.length > 0 && (
                 <div>
                   <p className="mb-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                    Back-Face Mechanical Signals ({info.v3Attributes.backFaceSignals.length})
+                    Alternate-Face Mechanical Signals ({info.v3Attributes.backFaceSignals.length})
                   </p>
                   <p className="mb-1.5 text-[11px] text-slate-400">
-                    Back-face signals are parsed separately and do not confirm a synergy or combo
-                    with the front face.
+                    Strategy links use the front-face profile. Playing or reaching an alternate
+                    face can have additional requirements.
                   </p>
                   <div className="space-y-1.5">
                     {info.v3Attributes.backFaceSignals.map((sig, idx) => (

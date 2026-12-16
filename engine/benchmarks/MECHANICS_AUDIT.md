@@ -14,8 +14,8 @@ python -m pytest -q tests/test_mechanics_audit.py
 
 | Population | Records | Front text | Text strategy signal | Lab compiled effect |
 | --- | ---: | ---: | ---: | ---: |
-| Oracle | 39,414 | 36,271 | 16,164 | 487 |
-| Commander legal | 32,654 | 32,311 | 14,773 | 466 |
+| Oracle | 39,414 | 36,271 | 16,160 | 487 |
+| Commander legal | 32,654 | 32,311 | 14,769 | 466 |
 | Legal with snapshot EDHREC rank 1–1,000 | 992 | 992 | 390 | 23 |
 
 Rows overlap. Every input normalized. Text signals count at least one front
@@ -31,7 +31,7 @@ The two tests can succeed independently. Back signals are counted separately.
 | Front text cue | Legal records mentioning it | Provider on matching line | Matching lab outcome |
 | --- | ---: | ---: | ---: |
 | Draw | 4,442 | 2,732 | 100 |
-| +1/+1 counter | 3,273 | 2,006 | 0 |
+| +1/+1 counter | 3,273 | 2,005 | 0 |
 | Creature token | 2,718 | 2,307 | 234 |
 | Gain life | 1,800 | 1,307 | 114 |
 | Sacrifice creature | 1,733 | 412 | 0 |
@@ -145,3 +145,13 @@ remain conservative. The sacrifice cue now has 412 same-line providers and
 positives compared with 21 at baseline, with zero regressions. These targeted
 cases differ from the blind draw study and do not estimate distribution-wide
 accuracy.
+
+## Alternate faces
+
+The Oracle replay finds alternate-face evidence on 819 legal records, up
+from 435. Split cards cover Rooms and Aftermath. Adventure, prepare, flip
+and double-faced layouts are read face by face. The inspector shows the
+alternate evidence separately. The front profile still supplies strategy
+links and only uses its own mana cost for a split card. The extractor does
+not infer when a graveyard spell can be cast, a door can be unlocked, or a
+different face is active.

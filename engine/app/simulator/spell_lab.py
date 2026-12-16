@@ -6,7 +6,7 @@ from app.card_intel.mechanics import Draw, Face, Modifier
 from app.card_intel.spells import Create, Spell
 from app.card_intel.targeting import Move
 
-from .mechanics_lab import Board, activate, check_toughness, depart, enter, pay_printed_mana
+from .mechanics_lab import Board, ManaPayment, _pay, activate, check_toughness, depart, enter
 
 Card = Spell | Face
 
@@ -57,12 +57,13 @@ def cast(
     discard: int | None = None,
     sorcery_window: bool = False,
     target: str | None = None,
+    reserve_for: tuple[ManaPayment, ...] = (),
 ) -> tuple[State, tuple[str, ...]]:
     """Commit a spell and its costs together, before resolving any draw or token creation."""
     if state.lost or not 0 <= index < len(state.hand):
         raise ValueError("No cast available")
     spell = state.hand[index]
-    if not isinstance(spell, Spell):
+    if not isinstance(spell, Spell) or not spell.face.mana_cost:
         raise ValueError("Unsupported spell")
     if spell.face.type_line == "Sorcery" and (state.stack or not sorcery_window):
         raise ValueError("Sorcery requires a main phase and empty stack")
@@ -91,7 +92,14 @@ def cast(
         available = {uid: p.kinds for uid, p in board.objects.items() if p.sacrificable}
         if not set(sacrifices) <= spell.sacrifice.candidates(available, source_id=""):
             raise ValueError("Illegal sacrifice")
-    paid = pay_printed_mana(board, spell.face)
+    # compile_spell interpreted this text, including costs the Face parser does not model.
+    paid = _pay(
+        board,
+        spell.face.mana_cost,
+        {spell.face.type_line.lower()},
+        activation=False,
+        reserve_for=reserve_for,
+    )
     objects = board.objects.copy()
     events = ["pay_mana"]
     pending = []

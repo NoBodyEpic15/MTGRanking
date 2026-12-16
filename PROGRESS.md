@@ -106,6 +106,14 @@ Every deck evaluation answers 3 distinct questions:
   target legality at resolution and negative cases for conditional bodies.
   Independent validation remains separate from the development fixtures.
 
+## 2026-12-16 — Mana payment planning and battlefield entry
+
+- The mechanics and spell labs can reserve mana for specified future costs. Allocation respects the unit's spending restriction and the source or spell type. Single actions prefer available colorless mana for generic costs among equally restricted units.
+- Afflict into Dreadbore succeeds from BBRCC. An explicit reservation also finds a legal payment from BBRGU. The lab accepts modeled Planeswalker and Battle faces as battlefield objects. Lowercase commander identity works for mana abilities.
+- Printed mana payment fails closed on unmodeled text. The spell lab still handles compiled additional costs through its validated cast path.
+- Verified 18,432 small allocation cases against exhaustive enumeration. The public 244-case suite passes with no regressions. With PR #45 applied locally, it has 80 true positives and 5 false positives. Tests passed (321 combined, 3 skipped).
+- Next evaluate which unmodeled clauses can safely allow a specific lab action. Reservations currently use the existing pool and do not simulate acquiring mana between payments.
+
 ## 2026-12-16 — Restricted mana lab
 
 - [Replay](engine/benchmarks/MECHANICS_LAB.md) covers 32 faces with

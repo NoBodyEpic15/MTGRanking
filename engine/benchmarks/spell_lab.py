@@ -12,6 +12,7 @@ from app.card_intel.scryfall_parser import normalize_scryfall_card
 from app.card_intel.spells import compile_spell
 from app.simulator.mechanics_lab import Board, Permanent
 from app.simulator.spell_lab import State, cast, counter, resolve, use_permanent
+from benchmarks.target_replay import check_targets
 
 
 def replay(cards, gear, bear):
@@ -144,6 +145,7 @@ def audit(path):
         ordinary_single_face_records=eligible,
         compiled_names=sorted(cards),
         paired_checks=check_cases(cards, bear),
+        targeted_checks=check_targets(cards),
         replay=replay(cards, gear, bear),
     )
 

@@ -77,6 +77,17 @@ Every deck evaluation answers 3 distinct questions:
 
 ---
 
+## 2026-12-16 — Single-target spell lab
+
+- [Scope and replay](engine/benchmarks/SPELL_LAB.md) extend #37 with
+  target checks before payment and on resolution, distinct zone movement,
+  temporary stats and cleanup. The 31 previous cases still pass.
+- 117 additional development cases across eight type profiles. 316 legal
+  pairings and 620 rejections. Fresh-object identity prevents slot reuse
+  from redirecting a spell. No live scoring or holdout changes.
+- Keep opponent interactions out of this pilot until controller and target
+  restrictions have independent coverage. See also the review in #38.
+
 ## 2026-12-16 — Spell costs and resolution lab
 
 - [Protocol and Oracle replay](engine/benchmarks/SPELL_LAB.md) on top of

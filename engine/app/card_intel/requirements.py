@@ -1,6 +1,8 @@
 """Static eligibility filters and event patterns for front-face strategy evidence."""
 
+import re
 from collections.abc import Iterator
+from typing import Literal
 
 PARTY = {"cleric", "rogue", "warrior", "wizard"}
 OUTLAWS = {"assassin", "mercenary", "pirate", "rogue", "warlock"}
@@ -74,6 +76,35 @@ REQUIREMENTS = {
         r"with mana value 4 or greater"
     ),
 }
+
+
+_CAST_REQUIREMENTS = {
+    "artifact": re.compile(r"\bwhenever you cast an artifact spell\b"),
+    "historic": re.compile(r"\bcast a historic spell\b"),
+}
+_LAND_COMPATIBLE_REQUIREMENTS = {
+    "artifact": re.compile(r"\bor (?:an|another) artifact you control enters\b"),
+    "historic": re.compile(r"\bplay (?:a|another) historic land\b"),
+}
+EVENT_SCOPE_CHANNELS = frozenset(_CAST_REQUIREMENTS)
+
+
+def demand_event_scope(
+    channel: str, evidence: str, demand_rule: re.Pattern[str]
+) -> Literal["cast", "land-compatible"] | None:
+    """Classify a recognized demand as cast-only or compatible with a land."""
+    cast = _CAST_REQUIREMENTS.get(channel)
+    if cast is None:
+        return None
+    text = re.sub(r'\([^()]*\)|"[^"]*"', "", evidence.lower()).strip()
+    if not demand_rule.search(text):
+        return None
+    if not cast.search(text) or _LAND_COMPATIBLE_REQUIREMENTS[channel].search(text):
+        return "land-compatible"
+    # Independent demand text on the same line can still accept lands.
+    if demand_rule.search(cast.sub("", text)):
+        return "land-compatible"
+    return "cast"
 
 
 def covers_party(roles_by_card: dict[str, set[str]]) -> bool:

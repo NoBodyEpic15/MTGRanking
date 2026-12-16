@@ -139,3 +139,8 @@ Every deck evaluation answers 3 distinct questions:
 
 
 
+
+## 2026-12-15 — Analysis API requests R1 and R2
+
+- Return cumulative commander and eligible payoff events for all simulated turns, including waiting time, median and pointwise Wilson intervals. Unmodeled payoff events remain null. Intervals describe Monte Carlo sampling only.
+- Expose the configured engine version, scoring formula identifier 2.0.0 and combo lookup status. No weights or rating behavior changed. Frontend types already landed on main.

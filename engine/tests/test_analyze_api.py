@@ -103,6 +103,24 @@ def _assert_valid_simulation_payload(sim: dict) -> None:
     assert sim["avg_combo_assembly_turn"] is None
     assert sim["color_hit_rate_t3"] is None
 
+    for event, rate in (("commander_event", "commander_cast_rate"),
+                        ("payoff_event", "lens_payoff_rate")):
+        curve = sim[event]
+        if sim[rate] is None:
+            assert curve is None
+            continue
+        checkpoints = curve["checkpoints"]
+        assert curve["horizon"] == sim["turns"] == len(checkpoints)
+        assert [p["turn"] for p in checkpoints] == list(range(1, sim["turns"] + 1))
+        rates = [p["rate"] for p in checkpoints]
+        assert rates == sorted(rates)
+        assert rates[-1] == pytest.approx(sim[rate])
+        assert curve["waiting_turns"] == pytest.approx(sum(1 - r for r in rates))
+        assert curve["median_turn"] == next(
+            (p["turn"] for p in checkpoints if p["rate"] >= 0.5), None
+        )
+        assert all(0 <= p["ci_low"] <= p["rate"] <= p["ci_high"] <= 1 for p in checkpoints)
+
     points = sim["mana_by_turn"]
     assert len(points) == 10
     for idx, point in enumerate(points, start=1):
@@ -158,6 +176,9 @@ def test_analyze_sample_decks_offline(offline_client: TestClient) -> None:
     )
     assert precon_res.status_code == 200
     precon = precon_res.json()
+    assert precon["engine_version"] == offline_client.get("/health").json()["version"]
+    assert precon["formula_version"] == "2.0.0"
+    assert precon["combos_status"] == "ok"
     assert precon["source_type"] == "sample"
     assert precon["sample_deck_id"] == "precon_simic"
     assert precon["legality"]["is_legal"] is True
@@ -329,6 +350,7 @@ def test_analyze_graceful_fallback_when_spellbook_fails() -> None:
         )
         assert response.status_code == 200
         payload = response.json()
+        assert payload["combos_status"] == "unavailable"
         assert payload["combo_warning"] is not None
         assert "unavailable" in payload["combo_warning"].lower()
         assert payload["combos"]["total_exact_combos"] == 0
@@ -385,3 +407,24 @@ def test_cors_allows_localhost_and_frontend_origin_env(
         )
         assert resp.status_code == 200
         assert resp.headers.get("access-control-allow-origin") == origin
+
+def test_cached_combo_status(offline_client: TestClient) -> None:
+    class Cached(_StubSpellbookClient):
+        def find_combos(self, **kwargs):
+            return super().find_combos(**kwargs).model_copy(update={"cached": True})
+
+    app.dependency_overrides[get_analyze_spellbook_client] = Cached
+    payload = offline_client.post("/api/v1/analyze", json={"sample_deck_id": "precon_simic"}).json()
+    assert payload["combos_status"] == "cached"
+    assert payload["combos"]["cached"] is True
+
+
+def test_event_unknown_and_unreached() -> None:
+    from app.api.analyze import summarize_event
+    from app.simulator.events import EventCurve
+
+    assert summarize_event(None) is None
+    curve = summarize_event(EventCurve((100, 0, 0)))
+    assert curve.median_turn is None and curve.waiting_turns == 2
+    assert curve.checkpoints[-1].ci_low == 0
+    assert curve.checkpoints[-1].ci_high == pytest.approx(0.0369935, abs=1e-6)

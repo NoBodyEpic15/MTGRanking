@@ -28,6 +28,9 @@ from app.combos.spellbook import ComboLookupResponse
 from app.importers.models import ResolvedDeckCard
 from app.lenses import detect_commander_lenses, evaluate_deck_with_lenses
 
+# Bump when pillar weights, combo quality or scoring coefficients change.
+FORMULA_VERSION = "2.0.0"
+
 
 def _effective_bracket_from_power(power: float) -> int:
     if power < 3.0:

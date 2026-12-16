@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { AnalysisLruCache, normalizeAnalyzeCacheKey } from "../src/lib/analysisCache.ts";
-import { buildCardInspectorData } from "../src/lib/cardInspector.ts";
+import { buildCardInspectorData, describeSacrificeActor } from "../src/lib/cardInspector.ts";
+import { filterDecklistCards } from "../src/lib/cards.ts";
 import { compareDeckAnalyses, compareEventCheckpoints, resolveComboLookupUnavailable } from "../src/lib/deckCompare.ts";
 import {
   type StorageLike,
@@ -787,4 +788,97 @@ test("intelligence formatting and R4 card inspector handle PR #35 sacrifice meta
   assert.equal(inspected.v3Attributes?.sacrificeChoices[0]?.actor, "controller");
   assert.deepEqual(inspected.v3Attributes?.sacrificeChoices[0]?.kinds, ["creature", "artifact"]);
   assert.equal(inspected.v3Attributes?.unparsedSacrifices.length, 1);
+});
+
+test("describeSacrificeActor covers all 8 PR #40 sacrifice actor variants safely", () => {
+  const controller = describeSacrificeActor("controller");
+  assert.equal(controller.isControllerLinkEligible, true);
+  assert.equal(controller.label, "Controller");
+  assert.match(controller.explanation, /controller/i);
+  assert.ok(controller.badgeClass.includes("emerald"));
+
+  const nonControllerActors = [
+    "each_opponent",
+    "target_opponent",
+    "each_player",
+    "target_player",
+    "any_player",
+    "opponents_only",
+    "each_other",
+  ] as const;
+
+  for (const actor of nonControllerActors) {
+    const described = describeSacrificeActor(actor);
+    assert.equal(described.isControllerLinkEligible, false, `Expected ${actor} not to be controller-link-eligible`);
+    assert.ok(described.label.length > 0, `Expected label for ${actor}`);
+    assert.ok(described.badgeClass.length > 0, `Expected badgeClass for ${actor}`);
+    assert.ok(described.explanation.length > 0, `Expected explanation for ${actor}`);
+  }
+
+  const oppOnly = describeSacrificeActor("opponents_only");
+  assert.match(oppOnly.label, /opponent/i);
+});
+
+test("filterDecklistCards supports combos, game changers, unresolved chips, MV buckets, and searchQuery", () => {
+  const solRing = makeCard("Sol Ring", "mainboard", 1, "Artifact", "{T}: Add {C}{C}.");
+  const rhystic = makeCard("Rhystic Study", "mainboard", 3, "Enchantment", "Whenever an opponent casts a spell, draw a card unless that player pays {1}.");
+  const hullbreaker = makeCard("Hullbreaker Horror", "mainboard", 7, "Creature — Kraken Horror", "Flash");
+  const island = makeCard("Island", "mainboard", 0, "Basic Land — Island", "{T}: Add {U}.");
+  const fake: ResolvedDeckCard = {
+    ...makeCard("Totally Fake Card Name", "mainboard", 2, "", ""),
+    resolved: false,
+    match_method: "unresolved",
+    name: null,
+    front_face_name: null,
+    oracle_id: null,
+  };
+
+  const allCards = [solRing, rhystic, hullbreaker, island, fake];
+  const comboNames = new Set(["Sol Ring", "Hullbreaker Horror"]);
+  const gcNames = new Set(["Sol Ring", "Rhystic Study"]);
+  const baseOptions = {
+    filterMode: "all" as const,
+    cmcFilter: "all" as const,
+    searchQuery: "",
+    getBreakdown: () => undefined,
+    isComboCard: (card: ResolvedDeckCard) => comboNames.has(card.input_name),
+    isGameChanger: (card: ResolvedDeckCard) => gcNames.has(card.input_name),
+    isUnresolvedCard: (card: ResolvedDeckCard) => !card.resolved,
+  };
+
+  assert.equal(filterDecklistCards(allCards, baseOptions).length, 5);
+  assert.deepEqual(
+    filterDecklistCards(allCards, { ...baseOptions, filterMode: "combos" }).map((c) => c.input_name),
+    ["Sol Ring", "Hullbreaker Horror"],
+  );
+  assert.deepEqual(
+    filterDecklistCards(allCards, { ...baseOptions, filterMode: "game_changers" }).map((c) => c.input_name),
+    ["Sol Ring", "Rhystic Study"],
+  );
+  assert.deepEqual(
+    filterDecklistCards(allCards, { ...baseOptions, filterMode: "unresolved" }).map((c) => c.input_name),
+    ["Totally Fake Card Name"],
+  );
+
+  assert.deepEqual(
+    filterDecklistCards(allCards, { ...baseOptions, cmcFilter: "0-1" }).map((c) => c.input_name),
+    ["Sol Ring"],
+  );
+  assert.deepEqual(
+    filterDecklistCards(allCards, { ...baseOptions, cmcFilter: "3" }).map((c) => c.input_name),
+    ["Rhystic Study"],
+  );
+  assert.deepEqual(
+    filterDecklistCards(allCards, { ...baseOptions, cmcFilter: "6+" }).map((c) => c.input_name),
+    ["Hullbreaker Horror"],
+  );
+  assert.deepEqual(
+    filterDecklistCards(allCards, { ...baseOptions, cmcFilter: "lands" }).map((c) => c.input_name),
+    ["Island"],
+  );
+
+  assert.deepEqual(
+    filterDecklistCards(allCards, { ...baseOptions, searchQuery: "krak" }).map((c) => c.input_name),
+    ["Hullbreaker Horror"],
+  );
 });

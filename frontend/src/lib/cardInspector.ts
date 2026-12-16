@@ -22,6 +22,80 @@ export type IntelligenceSacrificeChoice = NonNullable<
   IntelligenceProfile["sacrifice_choices"]
 >[number];
 
+export interface SacrificeActorDescription {
+  label: string;
+  badgeClass: string;
+  explanation: string;
+  isControllerLinkEligible: boolean;
+}
+
+export function describeSacrificeActor(
+  actor: IntelligenceSacrificeChoice["actor"],
+): SacrificeActorDescription {
+  switch (actor) {
+    case "controller":
+      return {
+        label: "Controller",
+        badgeClass: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
+        explanation: "Explicit controller sacrifice — eligible for sacrifice synergy links.",
+        isControllerLinkEligible: true,
+      };
+    case "opponents_only":
+      return {
+        label: "Opponents Only",
+        badgeClass: "border-rose-500/40 bg-rose-500/10 text-rose-200",
+        explanation:
+          "Only opponents may activate — never attributed to controller or synergy links.",
+        isControllerLinkEligible: false,
+      };
+    case "any_player":
+      return {
+        label: "Any Player (Shared)",
+        badgeClass: "border-amber-500/40 bg-amber-500/10 text-amber-200",
+        explanation:
+          "Shared table ability — visible here, excluded from automatic controller synergy links.",
+        isControllerLinkEligible: false,
+      };
+    case "each_player":
+      return {
+        label: "Each Player",
+        badgeClass: "border-amber-500/40 bg-amber-500/10 text-amber-200",
+        explanation:
+          "Symmetrical table sacrifice — excluded from automatic controller synergy links.",
+        isControllerLinkEligible: false,
+      };
+    case "target_player":
+      return {
+        label: "Target Player",
+        badgeClass: "border-amber-500/40 bg-amber-500/10 text-amber-200",
+        explanation:
+          "Target-player sacrifice (typically removal) — excluded from automatic controller synergy links.",
+        isControllerLinkEligible: false,
+      };
+    case "each_opponent":
+      return {
+        label: "Each Opponent",
+        badgeClass: "border-amber-500/40 bg-amber-500/10 text-amber-200",
+        explanation: "Opponent-focused sacrifice — excluded from controller synergy links.",
+        isControllerLinkEligible: false,
+      };
+    case "target_opponent":
+      return {
+        label: "Target Opponent",
+        badgeClass: "border-amber-500/40 bg-amber-500/10 text-amber-200",
+        explanation: "Opponent-focused sacrifice — excluded from controller synergy links.",
+        isControllerLinkEligible: false,
+      };
+    case "each_other":
+      return {
+        label: "Each Other Player",
+        badgeClass: "border-amber-500/40 bg-amber-500/10 text-amber-200",
+        explanation: "Opponent-focused sacrifice — excluded from controller synergy links.",
+        isControllerLinkEligible: false,
+      };
+  }
+}
+
 export interface CardV3Attributes {
   colorsProduced: string[];
   activationSpeed: IntelligenceActivationSpeed | null;

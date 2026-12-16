@@ -56,6 +56,10 @@ jobs:
         working-directory: engine
         run: python -m benchmarks.calibrate --check
 
+      - name: Run independent mechanics validation suite
+        working-directory: engine
+        run: python -m benchmarks.validation.runner --summary --check-baseline
+
   frontend-build:
     name: Frontend Typecheck & Build
     runs-on: ubuntu-latest

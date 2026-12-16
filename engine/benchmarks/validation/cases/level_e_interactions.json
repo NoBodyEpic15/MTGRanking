@@ -808,9 +808,9 @@
           "type_line": "Artifact"
         }
       ],
-      "support_status": "known_bug",
+      "support_status": "known_limitation",
       "title": "Split Depose // Deploy feeds Anointed Procession / Raise the Alarm style token synergy (via Ashnod's Altar)",
-      "tracking_note": "Split face dropped by signals.py and back_face_signals ignored by strategy.py"
+      "tracking_note": "PR #50 extracts Deploy back_face_signals cleanly, while intentionally keeping alternate faces separate from automatic strategy.graph() edges."
     },
     {
       "category": "graveyard_and_recursion",
@@ -2573,6 +2573,276 @@
       "support_status": "known_bug",
       "title": "Avenger of Zendikar MUST NOT link to opponent-activatable Demon sacrifice outlet",
       "tracking_note": "Known bug in PR #40: sacrifice.opponents_only only catches 'Only ... opponent(s)', leaving 'Any opponent may activate' on controller links."
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "artifact",
+        "source": "Seat of the Synod",
+        "target": "Reckless Fireweaver"
+      },
+      "id": "LE-051",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Seat of the Synod enters the battlefield as an artifact, triggering Reckless Fireweaver.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Seat of the Synod",
+          "oracle_text": "{T}: Add {U}.",
+          "type_line": "Artifact Land"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "R"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{R}",
+          "name": "Reckless Fireweaver",
+          "oracle_text": "Whenever an artifact you control enters, this creature deals 1 damage to each opponent.",
+          "type_line": "Creature \u2014 Human Artificer"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Seat of the Synod artifact land triggers Reckless Fireweaver ETB link",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "artifact",
+        "source": "Seat of the Synod",
+        "target": "Uthros Research Craft"
+      },
+      "id": "LE-052",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Uthros Research Craft has both a cast trigger and 'for each artifact you control', so artifact lands satisfy its artifact-count clause.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Seat of the Synod",
+          "oracle_text": "{T}: Add {U}.",
+          "type_line": "Artifact Land"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{U}",
+          "name": "Uthros Research Craft",
+          "oracle_text": "3+ | Whenever you cast an artifact spell, draw a card. Put a charge counter on this Spacecraft.\n12+ | Flying\nThis Spacecraft gets +1/+0 for each artifact you control.",
+          "type_line": "Artifact \u2014 Spacecraft"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Seat of the Synod satisfies Uthros Research Craft artifact-count clause alongside cast trigger",
+      "tracking_note": ""
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "noncreature",
+        "source": "Seat of the Synod",
+        "target": "Kykar, Wind's Fury"
+      },
+      "id": "LE-053",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "CR 305.1: Artifact lands are played, never cast, so they NEVER trigger Kykar's 'Whenever you cast a noncreature spell'.",
+      "setup": {
+        "commander_indices": [
+          1
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Seat of the Synod",
+          "oracle_text": "{T}: Add {U}.",
+          "type_line": "Artifact Land"
+        },
+        {
+          "card_faces": [],
+          "cmc": 4.0,
+          "colors": [
+            "R",
+            "U",
+            "W"
+          ],
+          "keywords": [
+            "Flying"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{U}{R}{W}",
+          "name": "Kykar, Wind's Fury",
+          "oracle_text": "Flying\nWhenever you cast a noncreature spell, create a 1/1 white Spirit creature token with flying.\nSacrifice a Spirit: Add {R}.",
+          "type_line": "Legendary Creature \u2014 Bird Wizard"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Seat of the Synod MUST NOT trigger Kykar 'cast a noncreature spell'",
+      "tracking_note": "EVENT_SCOPE_CHANNELS in requirements.py omits 'noncreature'"
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "enchantment",
+        "source": "Urza's Saga",
+        "target": "Sythis, Harvest's Hand"
+      },
+      "id": "LE-054",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "CR 305.1: Enchantment lands like Urza's Saga are played as lands, never cast, so they NEVER trigger Sythis.",
+      "setup": {
+        "commander_indices": [
+          1
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Urza's Saga",
+          "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI \u2014 Urza's Saga gains \"{T}: Add {C}.\"\nII \u2014 Urza's Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This creature gets +1/+1 for each artifact you control.'\"\nIII \u2014 Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle.",
+          "type_line": "Enchantment Land \u2014 Urza's Saga"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "G",
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{G}{W}",
+          "name": "Sythis, Harvest's Hand",
+          "oracle_text": "Whenever you cast an enchantment spell, you gain 1 life and draw a card.",
+          "type_line": "Legendary Enchantment Creature \u2014 Nymph"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Urza's Saga enchantment land MUST NOT trigger Sythis 'cast an enchantment spell'",
+      "tracking_note": "EVENT_SCOPE_CHANNELS in requirements.py omits 'enchantment'"
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "blink",
+        "source": "Ephemerate",
+        "target": "Phage the Untouchable"
+      },
+      "id": "LE-055",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Blinking Phage returns her from exile rather than casting from hand, causing her controller to lose the game immediately.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Rebound"
+          ],
+          "layout": "normal",
+          "mana_cost": "{W}",
+          "name": "Ephemerate",
+          "oracle_text": "Exile target creature you control, then return it to the battlefield under its owner's control.\nRebound",
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 7.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}{B}{B}{B}{B}",
+          "name": "Phage the Untouchable",
+          "oracle_text": "When this creature enters, if you didn't cast it from your hand, you lose the game.\nWhenever this creature deals combat damage to a player, that player loses the game.",
+          "type_line": "Legendary Creature \u2014 Avatar Minion"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Ephemerate MUST NOT link positively via blink to Phage the Untouchable",
+      "tracking_note": "_LIBRARY_EXILE in specificity.py only checks library exile, missing lose-the-game / skip-turn ETB downsides"
+    },
+    {
+      "category": "positive_synergies",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "artifact",
+        "source": "Seat of the Synod",
+        "target": "All That Glitters"
+      },
+      "id": "LE-056",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "All That Glitters boosts +1/+1 for each controlled artifact, so artifact lands contribute to its count.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Seat of the Synod",
+          "oracle_text": "{T}: Add {U}.",
+          "type_line": "Artifact Land"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "All That Glitters",
+          "oracle_text": "Enchant target creature\nEnchanted creature gets +1/+1 for each artifact and/or enchantment you control.",
+          "type_line": "Enchantment \u2014 Aura"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Seat of the Synod contributes to All That Glitters artifact/enchantment count",
+      "tracking_note": "Compound 'for each artifact and/or enchantment you control' missed by DEMAND['artifact']"
     }
   ]
 }

@@ -328,9 +328,9 @@
           "type_line": "Creature \u2014 Elf Druid"
         }
       ],
-      "support_status": "known_bug",
+      "support_status": "known_limitation",
       "title": "Unrestricted pool='GU' legally pays Sol Ring {1} then Llanowar Elves {G}",
-      "tracking_note": "Greedy FIFO _pay burns G first and crashes on Elves"
+      "tracking_note": "Sequential pay_printed_mana calls without PR #46 explicit reserve_for lookahead cannot predict subsequent plays; passes when reserve_for is supplied."
     },
     {
       "category": "conditional_abilities",
@@ -397,9 +397,9 @@
           "type_line": "Creature \u2014 Merfolk"
         }
       ],
-      "support_status": "known_bug",
+      "support_status": "known_limitation",
       "title": "Mixed pool (restricted U:creature + CC) casts Artifact Creature {1} then {U} Creature",
-      "tracking_note": "Greedy restricted-first heuristic burns restricted U on Clockwork Spy"
+      "tracking_note": "Sequential pay_printed_mana calls without PR #46 explicit reserve_for lookahead cannot predict subsequent plays; passes when reserve_for is supplied."
     },
     {
       "category": "alternative_costs",
@@ -1565,7 +1565,7 @@
       "tracking_note": "Shuko Equip {0} fails due to Scryfall reminder text"
     },
     {
-      "category": "conditional_abilities",
+      "category": "mana_and_ramp",
       "evaluator_kind": "C_lab_legality",
       "expected": {
         "error_substring": "Insufficient"
@@ -1573,70 +1573,73 @@
       "id": "LC-032",
       "level": "C_legal_action",
       "polarity": "negative",
-      "rules_rationale": "1 restricted unit can pay for only one {1} activation cost.",
+      "rules_rationale": "Ancient Ziggurat adds ONE restricted {G} for creatures; paired with {G}{G}, casting the first {1}{G} creature consumes it, so the second {1}{G} creature lacks mana.",
       "setup": {
         "initial_objects": [
           {
-            "card": "Omen Hawker",
-            "toughness": 1,
-            "uid": "h"
-          },
-          {
-            "card": "Mind Stone",
-            "uid": "ms1"
-          },
-          {
-            "card": "Mind Stone",
-            "uid": "ms2"
+            "card": "Ancient Ziggurat",
+            "uid": "zig"
           }
         ],
+        "pool": "GG",
         "steps": [
           {
+            "color": "G",
             "index": 0,
             "op": "activate",
-            "uid": "h"
+            "uid": "zig"
           },
           {
-            "index": 1,
-            "op": "activate",
-            "uid": "ms1"
+            "card": "Runeclaw Bear",
+            "op": "pay_printed_mana"
           },
           {
-            "index": 1,
-            "op": "activate",
-            "uid": "ms2"
+            "card": "Grizzly Bears",
+            "op": "pay_printed_mana"
           }
         ]
       },
       "source_cards": [
         {
           "card_faces": [],
-          "cmc": 1.0,
-          "colors": [
-            "U"
-          ],
+          "cmc": 0.0,
+          "colors": [],
           "keywords": [],
           "layout": "normal",
-          "mana_cost": "{U}",
-          "name": "Omen Hawker",
-          "oracle_text": "{T}: Add {C}{U}. Spend this mana only to activate abilities.",
-          "type_line": "Creature \u2014 Octopus Advisor"
+          "name": "Ancient Ziggurat",
+          "oracle_text": "{T}: Add one mana of any color. Spend this mana only to cast a creature spell.",
+          "type_line": "Land"
         },
         {
           "card_faces": [],
           "cmc": 2.0,
-          "colors": [],
+          "colors": [
+            "G"
+          ],
           "keywords": [],
           "layout": "normal",
-          "mana_cost": "{2}",
-          "name": "Mind Stone",
-          "oracle_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
-          "type_line": "Artifact"
+          "mana_cost": "{1}{G}",
+          "name": "Runeclaw Bear",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Bear"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{G}",
+          "name": "Grizzly Bears",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Bear"
         }
       ],
       "support_status": "supported",
       "title": "Double-spend single restricted mana rejects second consumer",
-      "tracking_note": ""
+      "tracking_note": "Fixture fix: Omen Hawker adds TWO mana ({C}{U}), so double Mind Stone was legal; replaced with 1-mana Ancient Ziggurat."
     },
     {
       "category": "mana_and_ramp",
@@ -2985,6 +2988,78 @@
       ],
       "support_status": "supported",
       "title": "Aura Blast legally casts targeting controlled Enchantment at instant timing"
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {},
+      "id": "LC-047",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "CR 106.1: Omen Hawker adds {C}{U} (two restricted ability mana), legally paying two separate {1} Mind Stone activations.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Omen Hawker",
+            "toughness": 1,
+            "uid": "h"
+          },
+          {
+            "card": "Mind Stone",
+            "uid": "ms1"
+          },
+          {
+            "card": "Mind Stone",
+            "uid": "ms2"
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "uid": "h"
+          },
+          {
+            "index": 1,
+            "op": "activate",
+            "uid": "ms1"
+          },
+          {
+            "index": 1,
+            "op": "activate",
+            "uid": "ms2"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{U}",
+          "name": "Omen Hawker",
+          "oracle_text": "{T}: Add {C}{U}. Spend this mana only to activate abilities.",
+          "type_line": "Creature \u2014 Octopus Advisor"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Mind Stone",
+          "oracle_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Omen Hawker two ability-restricted mana {C}{U} pays both Mind Stone activations",
+      "tracking_note": ""
     }
   ]
 }

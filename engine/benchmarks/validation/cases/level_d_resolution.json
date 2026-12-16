@@ -3416,6 +3416,314 @@
       "support_status": "known_limitation",
       "title": "use_permanent sacrificing Skullclamp-equipped Bear should queue Draw trigger on stack before resolving",
       "tracking_note": "Known PR #39 limitation: use_permanent() runs atomic mechanics_lab.activate() which draws immediately instead of pushing Draw(2) onto state.stack."
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "draws": 0,
+        "events_contain": [
+          "sacrifice",
+          "exile",
+          "add:CC"
+        ],
+        "events_exclude": [
+          "dies",
+          "trigger"
+        ],
+        "exile_len": 1,
+        "graveyard_len": 0,
+        "pool": "CC",
+        "stack_len": 0
+      },
+      "id": "LD-039",
+      "level": "D_effect_resolution",
+      "polarity": "negative",
+      "rules_rationale": "CR 614.6: Under Rest in Peace exile replacement, sacrificing a Skullclamp-equipped creature to Ashnod's Altar still adds {C}{C} immediately, exiles the creature, and never triggers Skullclamp.",
+      "setup": {
+        "exile_instead": true,
+        "initial_objects": [
+          {
+            "card": "Runeclaw Bear",
+            "toughness": 2,
+            "uid": "b"
+          },
+          {
+            "attached_to": "b",
+            "card": "Skullclamp",
+            "uid": "clamp"
+          },
+          {
+            "card": "Ashnod's Altar",
+            "uid": "altar"
+          }
+        ],
+        "library": [
+          "Island Probe",
+          "Island Probe"
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "use_permanent",
+            "sacrifice": "b",
+            "uid": "altar"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}",
+          "name": "Ashnod's Altar",
+          "oracle_text": "Sacrifice a creature: Add {C}{C}.",
+          "type_line": "Artifact"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{G}",
+          "name": "Runeclaw Bear",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Bear"
+        },
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Island Probe",
+          "oracle_text": "",
+          "type_line": "Land"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Real Skullclamp + Ashnod's Altar under exile replacement adds CC with zero death triggers",
+      "tracking_note": ""
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "draws": 2,
+        "events_contain": [
+          "activate",
+          "trigger",
+          "resolve_trigger",
+          "draw"
+        ],
+        "graveyard_len": 1,
+        "pool": "",
+        "stack_len": 1
+      },
+      "id": "LD-040",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "CR 601.2 / 603.3: Trigger from sacrificing equipped creature resolves on top of the activated draw ability (LIFO).",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Runeclaw Bear",
+            "toughness": 2,
+            "uid": "b"
+          },
+          {
+            "attached_to": "b",
+            "card": "Skullclamp",
+            "uid": "clamp"
+          },
+          {
+            "card": "Activated Draw Outlet",
+            "uid": "outlet"
+          }
+        ],
+        "library": [
+          "Island Probe",
+          "Island Probe",
+          "Island Probe"
+        ],
+        "pool": "C",
+        "steps": [
+          {
+            "index": 0,
+            "op": "use_permanent",
+            "sacrifice": "b",
+            "uid": "outlet"
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Activated Draw Outlet",
+          "oracle_text": "{1}, Sacrifice a creature: Draw a card.",
+          "type_line": "Artifact"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{G}",
+          "name": "Runeclaw Bear",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Bear"
+        },
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Island Probe",
+          "oracle_text": "",
+          "type_line": "Land"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Skullclamp death trigger resolves LIFO before activated sacrifice-draw ability",
+      "tracking_note": ""
+    },
+    {
+      "category": "equipment_and_auras",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "absent_uids": [
+          "elf"
+        ],
+        "attached_to": {
+          "clamp": null
+        },
+        "draws": 0,
+        "events_contain": [
+          "equip",
+          "zero_toughness",
+          "dies",
+          "trigger"
+        ],
+        "graveyard_len": 1,
+        "pool": "",
+        "stack_len": 1
+      },
+      "id": "LD-041",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "CR 704.5f & 603.3: Equipping Skullclamp via use_permanent to a 1/1 kills it via 0-toughness SBA, unattaches Skullclamp, and queues Draw(2) on the stack.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Llanowar Elves",
+            "toughness": 1,
+            "uid": "elf"
+          },
+          {
+            "card": "Skullclamp",
+            "uid": "clamp"
+          }
+        ],
+        "library": [
+          "Island Probe",
+          "Island Probe"
+        ],
+        "pool": "C",
+        "steps": [
+          {
+            "index": 2,
+            "op": "use_permanent",
+            "sorcery_window": true,
+            "target": "elf",
+            "uid": "clamp"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{G}",
+          "name": "Llanowar Elves",
+          "oracle_text": "{T}: Add {G}.",
+          "type_line": "Creature \u2014 Elf Druid"
+        },
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Island Probe",
+          "oracle_text": "",
+          "type_line": "Land"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Skullclamp Equip {1} via use_permanent kills 1/1 Elf and queues Draw(2) on stack",
+      "tracking_note": ""
     }
   ]
 }

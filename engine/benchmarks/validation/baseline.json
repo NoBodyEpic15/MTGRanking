@@ -1,0 +1,616 @@
+{
+  "allowed_non_pass": {
+    "LA-001": {
+      "note": "Literal 'land card' regex misses Forest/basic-type ramp",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LA-002": {
+      "note": "Misses subtyped Forest wording",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LA-003": {
+      "note": "Misses basic-type list",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LA-006": {
+      "note": "Pain-land damage clause absent from CONDITIONS",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LA-007": {
+      "note": "ANY_COLOR regex requires period immediately after 'color'",
+      "outcome": "FN",
+      "support_status": "known_bug"
+    },
+    "LA-008": {
+      "note": "ANY_COLOR regex misses 'in your commander's color identity'",
+      "outcome": "FN",
+      "support_status": "known_bug"
+    },
+    "LA-012": {
+      "note": "OTHER blocks 'target player draws'",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LA-013": {
+      "note": "OTHER + X pattern missing",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LA-014": {
+      "note": "Singular 'draw' vs 'draws'",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LA-015": {
+      "note": "OTHER suppresses sentence before controller reward clause",
+      "outcome": "FN",
+      "support_status": "known_bug"
+    },
+    "LA-018": {
+      "note": "OR-disjunct after 'they pay' bypasses OTHER",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LA-019": {
+      "note": "signals.py only skips 'instead of', not trailing 'instead'",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LA-020": {
+      "note": "False positive draw: provides from missing 'instead' guard",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LA-021": {
+      "note": "False positive draw: provides",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LA-022": {
+      "note": "False positive life_gain: provides",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LA-026": {
+      "note": "Both signals.py and sacrifice.py miss 'this enchantment'",
+      "outcome": "ABSTAIN",
+      "support_status": "known_limitation"
+    },
+    "LA-028": {
+      "note": "signals.py:347 projects target_player into controller provides/uses",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LA-029": {
+      "note": "signals.py:347 includes each_player",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LA-030": {
+      "note": "signals.py:347 includes any_player",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LA-031": {
+      "note": "sacrifice.py:79 only checks 'any player may activate'",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LA-033": {
+      "note": "Keyword action Investigate invisible without reminder/keyword map",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LA-036": {
+      "note": "Bare \\blifelink\\b matches keyword mention",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LA-037": {
+      "note": "Bare \\blifelink\\b matches mention",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LA-039": {
+      "note": "Proliferate keyword missing",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LA-040": {
+      "note": "OR-disjunct bypasses OTHER",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LA-041": {
+      "note": "Requires 'return ... from your graveyard'",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LA-042": {
+      "note": "Missed phrasing",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LA-044": {
+      "note": "SUPPLY['self_mill'] requires 'mill <num|word> card(s)', missing 'mill a card'",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LA-045": {
+      "note": "attributes.STATIC lacks 'flash'",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LA-051": {
+      "note": "signals.py:215 skips split layout",
+      "outcome": "FN",
+      "support_status": "known_bug"
+    },
+    "LA-052": {
+      "note": "signals.py:215 skips adventure layout",
+      "outcome": "FN",
+      "support_status": "known_bug"
+    },
+    "LA-053": {
+      "note": "Aftermath layout omitted by signals.py:215",
+      "outcome": "FN",
+      "support_status": "known_bug"
+    },
+    "LB-003": {
+      "note": "SPENDING only maps singular 'cast an artifact spell'",
+      "outcome": "ABSTAIN",
+      "support_status": "known_limitation"
+    },
+    "LB-004": {
+      "note": "Plural SPENDING phrase omitted",
+      "outcome": "ABSTAIN",
+      "support_status": "known_limitation"
+    },
+    "LB-005": {
+      "note": "mechanics.py does not unwrap land reminder text unlike attributes.py",
+      "outcome": "ABSTAIN",
+      "support_status": "known_limitation"
+    },
+    "LB-011": {
+      "note": "Add three mana of any one color not yet modeled in Mana grammar.",
+      "outcome": "ABSTAIN",
+      "support_status": "unsupported_mechanic"
+    },
+    "LB-013": {
+      "note": "mechanics.py:143 fails when Equip includes Scryfall reminder text",
+      "outcome": "ABSTAIN",
+      "support_status": "known_bug"
+    },
+    "LB-014": {
+      "note": "Reconfigure attaches/unattaches equipment creature at sorcery speed.",
+      "outcome": "ABSTAIN",
+      "support_status": "unsupported_mechanic"
+    },
+    "LB-015": {
+      "note": "Hexproof/haste equipment with reminder-text Equip {1}.",
+      "outcome": "ABSTAIN",
+      "support_status": "unsupported_mechanic"
+    },
+    "LB-024": {
+      "note": "Omits enchantment",
+      "outcome": "ABSTAIN",
+      "support_status": "known_limitation"
+    },
+    "LB-025": {
+      "note": "sacrifice.py:44 misses second-noun 'another'",
+      "outcome": "ABSTAIN",
+      "support_status": "known_bug"
+    },
+    "LB-026": {
+      "note": "sacrifice.py:79 missing negative opponent activation check",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LB-032": {
+      "note": "Permanent-level triggered abilities beyond equipped_dies are unmodeled.",
+      "outcome": "ABSTAIN",
+      "support_status": "unsupported_mechanic"
+    },
+    "LB-033": {
+      "note": "Static zone replacement effects are unmodeled in mechanics.py.",
+      "outcome": "ABSTAIN",
+      "support_status": "unsupported_mechanic"
+    },
+    "LB-036": {
+      "note": "Global static P/T anthem is unmodeled in mechanics.py.",
+      "outcome": "ABSTAIN",
+      "support_status": "unsupported_mechanic"
+    },
+    "LC-006": {
+      "note": "Greedy FIFO _pay burns G first and crashes on Elves",
+      "outcome": "FN",
+      "support_status": "known_bug"
+    },
+    "LC-007": {
+      "note": "Greedy restricted-first heuristic burns restricted U on Clockwork Spy",
+      "outcome": "FN",
+      "support_status": "known_bug"
+    },
+    "LC-008": {
+      "note": "pay_printed_mana bypasses board.objects unknown lock",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LC-009": {
+      "note": "mechanics_lab.generated doesn't normalize identity.upper()",
+      "outcome": "FN",
+      "support_status": "known_bug"
+    },
+    "LC-017": {
+      "note": "Board-wide unknown lockout blocks benign combat keywords",
+      "outcome": "ABSTAIN",
+      "support_status": "known_limitation"
+    },
+    "LC-028": {
+      "note": "CR 110.4a: Planeswalkers are valid permanents on the battlefield.",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LC-029": {
+      "note": "0/0 permanents can enter with +1/+1 counters setting effective toughness >= 1.",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LC-031": {
+      "note": "Shuko Equip {0} fails due to Scryfall reminder text",
+      "outcome": "ABSTAIN",
+      "support_status": "known_bug"
+    },
+    "LC-032": {
+      "note": "1 restricted unit can pay for only one {1} activation cost.",
+      "outcome": "FP",
+      "support_status": "supported"
+    },
+    "LC-033": {
+      "note": "Jegantha's mana cannot pay generic mana costs.",
+      "outcome": "ABSTAIN",
+      "support_status": "unsupported_mechanic"
+    },
+    "LD-011": {
+      "note": "mechanics_lab.py:170 overwrites objects[source] using stale obj without tapped=True",
+      "outcome": "ABSTAIN",
+      "support_status": "known_bug"
+    },
+    "LD-012": {
+      "note": "Leyline only affects opponents' cards; controller permanents still go to graveyard.",
+      "outcome": "ABSTAIN",
+      "support_status": "unsupported_mechanic"
+    },
+    "LD-015": {
+      "note": "FIFO _pay burns B on Raise/Clamp generic costs instead of C",
+      "outcome": "FN",
+      "support_status": "known_bug"
+    },
+    "LD-026": {
+      "note": "Seal of Cleansing unparsed in mechanics.py",
+      "outcome": "ABSTAIN",
+      "support_status": "known_limitation"
+    },
+    "LD-027": {
+      "note": "CR 614: Blightsteel shuffles into library instead of entering graveyard; never dies or goes to exile.",
+      "outcome": "ABSTAIN",
+      "support_status": "unsupported_mechanic"
+    },
+    "LD-029": {
+      "note": "Lightning Greaves has unsupported keyword line alongside Equip {0}, blocking partial lab resolution.",
+      "outcome": "ABSTAIN",
+      "support_status": "unsupported_mechanic"
+    },
+    "LD-030": {
+      "note": "Casting Depose taps creature and draws 1 card.",
+      "outcome": "ABSTAIN",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-002": {
+      "note": "No Equipment-to-1-toughness-token synergy channel",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LE-003": {
+      "note": "Subtyped land ramp misses extra_land",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LE-004": {
+      "note": "Reanimate misses graveyard_return",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LE-005": {
+      "note": "target player draw dropped by OTHER",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LE-006": {
+      "note": "Investigate invisible inside stripped reminder text & Manufactor has 0 uses",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LE-007": {
+      "note": "Type/counter-skip land-copy interactions unmodeled",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-008": {
+      "note": "Gravecrawler emits only kindred:zombie",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LE-009": {
+      "note": "Scepter emits 0 uses signals",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-010": {
+      "note": "Topdeck manipulation loop unmodeled",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-011": {
+      "note": "Untapping every turn funds 4-mana activated scry/draw engine.",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-013": {
+      "note": "Forcing opponents to draw 7 draws up to 42 cards with Consecrated Sphinx.",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LE-014": {
+      "note": "strategy.py ignores p.back_face_signals",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LE-015": {
+      "note": "signals.py checks type_line subtypes without expanding Changeling keyword",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LE-016": {
+      "note": "Split face dropped by signals.py and back_face_signals ignored by strategy.py",
+      "outcome": "FN",
+      "support_status": "known_bug"
+    },
+    "LE-017": {
+      "note": "Escape / graveyard cast engines currently unlinked in strategy.py",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-021": {
+      "note": "False historic link on artifact land",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LE-022": {
+      "note": "False artifact cast link on Seat of the Synod",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LE-023": {
+      "note": "DEMAND['cycling'] '\\byou cycle\\b' hits self-cycling",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LE-024": {
+      "note": "Any creature ETB matches blink: uses",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LE-025": {
+      "note": "target_player projects creature_token: uses",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LE-026": {
+      "note": "Real sample bug in cedh_blue_farm",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LE-027": {
+      "note": "Replacement missing 'instead' guard",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LE-028": {
+      "note": "Bare \\blifelink\\b false positive",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LE-035": {
+      "note": "card_intel currently has no conflict / anti-synergy edge representation",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-036": {
+      "note": "card_intel currently has no conflict / anti-synergy edge representation",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-037": {
+      "note": "card_intel currently has no conflict / anti-synergy edge representation",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-038": {
+      "note": "card_intel currently has no conflict / anti-synergy edge representation",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-039": {
+      "note": "card_intel currently has no conflict / anti-synergy edge representation",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-040": {
+      "note": "card_intel currently has no conflict / anti-synergy edge representation",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-041": {
+      "note": "card_intel currently has no conflict / anti-synergy edge representation",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-042": {
+      "note": "card_intel currently has no conflict / anti-synergy edge representation",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-043": {
+      "note": "card_intel currently has no conflict / anti-synergy edge representation",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-044": {
+      "note": "card_intel currently has no conflict / anti-synergy edge representation",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-045": {
+      "note": "card_intel currently has no conflict / anti-synergy edge representation",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-046": {
+      "note": "card_intel currently has no conflict / anti-synergy edge representation",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-047": {
+      "note": "card_intel currently has no conflict / anti-synergy edge representation",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    },
+    "LE-048": {
+      "note": "card_intel currently has no conflict / anti-synergy edge representation",
+      "outcome": "UNSUPPORTED",
+      "support_status": "unsupported_mechanic"
+    }
+  },
+  "baseline_commit": "38caacd",
+  "case_count": 204,
+  "max_fp_by_level": {
+    "A_oracle_interpretation": 13,
+    "B_structured_representation": 1,
+    "C_legal_action": 2,
+    "D_effect_resolution": 0,
+    "E_contextual_interaction": 8
+  },
+  "max_fp_total": 24,
+  "must_pass_ids": [
+    "LA-004",
+    "LA-005",
+    "LA-009",
+    "LA-010",
+    "LA-011",
+    "LA-016",
+    "LA-017",
+    "LA-023",
+    "LA-024",
+    "LA-025",
+    "LA-027",
+    "LA-032",
+    "LA-034",
+    "LA-035",
+    "LA-038",
+    "LA-043",
+    "LA-046",
+    "LA-047",
+    "LA-048",
+    "LA-049",
+    "LA-050",
+    "LA-054",
+    "LA-055",
+    "LB-001",
+    "LB-002",
+    "LB-006",
+    "LB-007",
+    "LB-008",
+    "LB-009",
+    "LB-010",
+    "LB-012",
+    "LB-016",
+    "LB-017",
+    "LB-018",
+    "LB-019",
+    "LB-020",
+    "LB-021",
+    "LB-022",
+    "LB-023",
+    "LB-027",
+    "LB-028",
+    "LB-029",
+    "LB-030",
+    "LB-031",
+    "LB-034",
+    "LB-035",
+    "LC-001",
+    "LC-002",
+    "LC-003",
+    "LC-004",
+    "LC-005",
+    "LC-010",
+    "LC-011",
+    "LC-012",
+    "LC-013",
+    "LC-014",
+    "LC-015",
+    "LC-016",
+    "LC-018",
+    "LC-019",
+    "LC-020",
+    "LC-021",
+    "LC-022",
+    "LC-023",
+    "LC-024",
+    "LC-025",
+    "LC-026",
+    "LC-027",
+    "LC-030",
+    "LC-034",
+    "LC-035",
+    "LD-001",
+    "LD-002",
+    "LD-003",
+    "LD-004",
+    "LD-005",
+    "LD-006",
+    "LD-007",
+    "LD-008",
+    "LD-009",
+    "LD-010",
+    "LD-013",
+    "LD-014",
+    "LD-016",
+    "LD-017",
+    "LD-018",
+    "LD-019",
+    "LD-020",
+    "LD-021",
+    "LD-022",
+    "LD-023",
+    "LD-024",
+    "LD-025",
+    "LD-028",
+    "LE-001",
+    "LE-012",
+    "LE-018",
+    "LE-019",
+    "LE-020",
+    "LE-029",
+    "LE-030",
+    "LE-031",
+    "LE-032",
+    "LE-033",
+    "LE-034"
+  ]
+}

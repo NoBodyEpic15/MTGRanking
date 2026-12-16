@@ -1,0 +1,1812 @@
+{
+  "cases": [
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {},
+      "id": "LC-001",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "Ziggurat grants creature-only mana; Llanowar Elves is a creature spell.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Ancient Ziggurat",
+            "uid": "zig"
+          }
+        ],
+        "steps": [
+          {
+            "color": "G",
+            "index": 0,
+            "op": "activate",
+            "uid": "zig"
+          },
+          {
+            "card": "Llanowar Elves",
+            "op": "pay_printed_mana"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Ancient Ziggurat",
+          "oracle_text": "{T}: Add one mana of any color. Spend this mana only to cast a creature spell.",
+          "type_line": "Land"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{G}",
+          "name": "Llanowar Elves",
+          "oracle_text": "{T}: Add {G}.",
+          "type_line": "Creature \u2014 Elf Druid"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Ancient Ziggurat mana pays printed cost of Llanowar Elves",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {
+        "error_substring": "Insufficient generic mana"
+      },
+      "id": "LC-002",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "Creature-only mana cannot cover even generic {1} of noncreature artifact Sol Ring.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Ancient Ziggurat",
+            "uid": "zig"
+          }
+        ],
+        "steps": [
+          {
+            "color": "G",
+            "index": 0,
+            "op": "activate",
+            "uid": "zig"
+          },
+          {
+            "card": "Sol Ring",
+            "op": "pay_printed_mana"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Ancient Ziggurat",
+          "oracle_text": "{T}: Add one mana of any color. Spend this mana only to cast a creature spell.",
+          "type_line": "Land"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Sol Ring",
+          "oracle_text": "{T}: Add {C}{C}.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Ancient Ziggurat mana MUST NOT pay for noncreature Sol Ring",
+      "tracking_note": ""
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {},
+      "id": "LC-003",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "Omen Hawker's {C} is spendable only to activate abilities.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Omen Hawker",
+            "sick": false,
+            "toughness": 1,
+            "uid": "hawker"
+          },
+          {
+            "card": "Mind Stone",
+            "uid": "stone"
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "uid": "hawker"
+          },
+          {
+            "index": 1,
+            "op": "activate",
+            "uid": "stone"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{U}",
+          "name": "Omen Hawker",
+          "oracle_text": "{T}: Add {C}{U}. Spend this mana only to activate abilities.",
+          "type_line": "Creature \u2014 Octopus Advisor"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Mind Stone",
+          "oracle_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Omen Hawker mana activates Mind Stone {1} draw ability",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {
+        "error_substring": "Insufficient generic mana"
+      },
+      "id": "LC-004",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "Ability-only mana cannot cast spells.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Omen Hawker",
+            "sick": false,
+            "toughness": 1,
+            "uid": "hawker"
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "uid": "hawker"
+          },
+          {
+            "card": "Sol Ring",
+            "op": "pay_printed_mana"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{U}",
+          "name": "Omen Hawker",
+          "oracle_text": "{T}: Add {C}{U}. Spend this mana only to activate abilities.",
+          "type_line": "Creature \u2014 Octopus Advisor"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Sol Ring",
+          "oracle_text": "{T}: Add {C}{C}.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Omen Hawker mana MUST NOT cast Sol Ring",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {
+        "error_substring": "Missing required mana type"
+      },
+      "id": "LC-005",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "CR 107.4c: {C} specifically requires colorless mana.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Eldrazi Test",
+            "uid": "eld"
+          }
+        ],
+        "pool": "GG",
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "uid": "eld"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Eldrazi Test",
+          "oracle_text": "{1}{C}, {T}: Draw two cards.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Colorless pip {C} rejects colored mana GG",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {},
+      "id": "LC-006",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "CR 118.3: Spend {U} on generic {1} of Sol Ring, keeping {G} for Llanowar Elves.",
+      "setup": {
+        "pool": "GU",
+        "steps": [
+          {
+            "card": "Sol Ring",
+            "op": "pay_printed_mana"
+          },
+          {
+            "card": "Llanowar Elves",
+            "op": "pay_printed_mana"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Sol Ring",
+          "oracle_text": "{T}: Add {C}{C}.",
+          "type_line": "Artifact"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{G}",
+          "name": "Llanowar Elves",
+          "oracle_text": "{T}: Add {G}.",
+          "type_line": "Creature \u2014 Elf Druid"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Unrestricted pool='GU' legally pays Sol Ring {1} then Llanowar Elves {G}",
+      "tracking_note": "Greedy FIFO _pay burns G first and crashes on Elves"
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {},
+      "id": "LC-007",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "Spend unrestricted {C} on generic {1} Artifact Creature, keeping restricted creature {U} for {U} Creature.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Ancient Ziggurat",
+            "uid": "zig"
+          }
+        ],
+        "pool": "CC",
+        "steps": [
+          {
+            "color": "U",
+            "index": 0,
+            "op": "activate",
+            "uid": "zig"
+          },
+          {
+            "card": "Clockwork Spy",
+            "op": "pay_printed_mana"
+          },
+          {
+            "card": "Merfolk Scout",
+            "op": "pay_printed_mana"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Ancient Ziggurat",
+          "oracle_text": "{T}: Add one mana of any color. Spend this mana only to cast a creature spell.",
+          "type_line": "Land"
+        },
+        {
+          "cmc": 1,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Clockwork Spy",
+          "oracle_text": "",
+          "type_line": "Artifact Creature \u2014 Construct"
+        },
+        {
+          "cmc": 1,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{U}",
+          "name": "Merfolk Scout",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Merfolk"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Mixed pool (restricted U:creature + CC) casts Artifact Creature {1} then {U} Creature",
+      "tracking_note": "Greedy restricted-first heuristic burns restricted U on Clockwork Spy"
+    },
+    {
+      "category": "alternative_costs",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {
+        "error_substring": "Unmodeled"
+      },
+      "id": "LC-008",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "Unmodeled tax/additional-cost spells must not silently appear mana-payable via pay_printed_mana.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Thalia, Guardian of Thraben",
+            "toughness": 1,
+            "uid": "thalia"
+          }
+        ],
+        "pool": "CB",
+        "steps": [
+          {
+            "card": "Deadly Dispute",
+            "op": "pay_printed_mana"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "First strike"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Thalia, Guardian of Thraben",
+          "oracle_text": "First strike\nNoncreature spells cost {1} more to cast.",
+          "type_line": "Legendary Creature \u2014 Human Soldier"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Treasure"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Deadly Dispute",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards and create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "pay_printed_mana MUST NOT succeed silently on spell with mandatory sacrifice + unknown Thalia tax on board",
+      "tracking_note": "pay_printed_mana bypasses board.objects unknown lock"
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {},
+      "id": "LC-009",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "Configuration casing differences shouldn't silently zero out Arcane Signet's mana choices.",
+      "setup": {
+        "identity": "gu",
+        "initial_objects": [
+          {
+            "card": "Arcane Signet",
+            "uid": "sig"
+          }
+        ],
+        "steps": [
+          {
+            "color": "G",
+            "index": 0,
+            "op": "activate",
+            "uid": "sig"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Arcane Signet",
+          "oracle_text": "{T}: Add one mana of any color in your commander's color identity.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Lowercase commander identity='gu' still produces valid green mana on Arcane Signet",
+      "tracking_note": "mechanics_lab.generated doesn't normalize identity.upper()"
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {},
+      "id": "LC-010",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "CR 106.5: Colorless commander identity permits tapping Arcane Signet for zero mana when color=None.",
+      "setup": {
+        "identity": "",
+        "initial_objects": [
+          {
+            "card": "Arcane Signet",
+            "uid": "sig"
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "uid": "sig"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Arcane Signet",
+          "oracle_text": "{T}: Add one mana of any color in your commander's color identity.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Arcane Signet with empty identity='' taps without crashing and produces no mana",
+      "tracking_note": ""
+    },
+    {
+      "category": "alternative_costs",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {
+        "error_substring": "Unsupported mana cost"
+      },
+      "id": "LC-011",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "Must reject unsupported hybrid pips rather than treating them as {0}.",
+      "setup": {
+        "pool": "G",
+        "steps": [
+          {
+            "card": "Biomancer Hybrid",
+            "op": "pay_printed_mana"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "cmc": 1,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{G/U}",
+          "name": "Biomancer Hybrid",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Elf"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Hybrid mana {G/U} rejected as unsupported printed cost in pay_printed_mana (not silently free)",
+      "tracking_note": ""
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {
+        "error_substring": "Cannot tap"
+      },
+      "id": "LC-012",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "CR 302.6: Creature without haste cannot activate {T} on turn it entered.",
+      "setup": {
+        "steps": [
+          {
+            "card": "Llanowar Elves",
+            "op": "enter",
+            "toughness": 1,
+            "uid": "elf"
+          },
+          {
+            "index": 0,
+            "op": "activate",
+            "uid": "elf"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{G}",
+          "name": "Llanowar Elves",
+          "oracle_text": "{T}: Add {G}.",
+          "type_line": "Creature \u2014 Elf Druid"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Freshly entered creature cannot {T} on same turn due to summoning sickness",
+      "tracking_note": ""
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {},
+      "id": "LC-013",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "CR 302.6 exemption allows non-creature Sol Ring to tap immediately.",
+      "setup": {
+        "steps": [
+          {
+            "card": "Sol Ring",
+            "op": "enter",
+            "uid": "ring"
+          },
+          {
+            "index": 0,
+            "op": "activate",
+            "uid": "ring"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Sol Ring",
+          "oracle_text": "{T}: Add {C}{C}.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Noncreature artifact Sol Ring can {T} immediately after entering",
+      "tracking_note": ""
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {},
+      "id": "LC-014",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "next_turn clears both tapped state and summoning sickness cleanly.",
+      "setup": {
+        "steps": [
+          {
+            "card": "Tapped Pool",
+            "op": "enter",
+            "uid": "l1"
+          },
+          {
+            "op": "next_turn"
+          },
+          {
+            "color": "U",
+            "index": 1,
+            "op": "activate",
+            "uid": "l1"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Tapped Pool",
+          "oracle_text": "This land enters tapped.\n{T}: Add {G} or {U}.",
+          "type_line": "Land"
+        }
+      ],
+      "support_status": "supported",
+      "title": "ETB-tapped land cannot tap immediately, can tap after next_turn",
+      "tracking_note": ""
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {
+        "error_substring": "Cannot tap"
+      },
+      "id": "LC-015",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "Permanent entered tapped and cannot pay {T}.",
+      "setup": {
+        "steps": [
+          {
+            "card": "Tapped Pool",
+            "op": "enter",
+            "uid": "l1"
+          },
+          {
+            "color": "U",
+            "index": 1,
+            "op": "activate",
+            "uid": "l1"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Tapped Pool",
+          "oracle_text": "This land enters tapped.\n{T}: Add {G} or {U}.",
+          "type_line": "Land"
+        }
+      ],
+      "support_status": "supported",
+      "title": "ETB-tapped land rejects tapping on entry turn",
+      "tracking_note": ""
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {
+        "error_substring": "Cannot tap"
+      },
+      "id": "LC-016",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "Already-tapped permanent cannot pay another {T} cost.",
+      "setup": {
+        "pool": "C",
+        "steps": [
+          {
+            "card": "Mind Stone",
+            "op": "enter",
+            "uid": "ms"
+          },
+          {
+            "index": 0,
+            "op": "activate",
+            "uid": "ms"
+          },
+          {
+            "index": 1,
+            "op": "activate",
+            "uid": "ms"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Mind Stone",
+          "oracle_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Tapped Mind Stone cannot activate 2nd {T} ability in same turn",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {},
+      "id": "LC-017",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "Tapping an untap Birds for {G} is legal even if Flying isn't modeled in action lab.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Birds of Paradise",
+            "sick": false,
+            "toughness": 1,
+            "uid": "bop"
+          }
+        ],
+        "steps": [
+          {
+            "color": "G",
+            "index": 0,
+            "op": "activate",
+            "uid": "bop"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [
+            "Flying"
+          ],
+          "layout": "normal",
+          "mana_cost": "{G}",
+          "name": "Birds of Paradise",
+          "oracle_text": "Flying\n{T}: Add one mana of any color.",
+          "type_line": "Creature \u2014 Bird"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Birds of Paradise mana tap blocked by benign 'Flying' line in lab",
+      "tracking_note": "Board-wide unknown lockout blocks benign combat keywords"
+    },
+    {
+      "category": "tokens_and_creature_types",
+      "evaluator_kind": "C_sacrifice_candidates",
+      "expected": {
+        "candidates": [
+          "servo",
+          "thopter"
+        ]
+      },
+      "id": "LC-018",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "One Artifact Creature permanently satisfies an 'artifact or creature' choice once.",
+      "setup": {
+        "available": {
+          "land1": [
+            "Land"
+          ],
+          "servo": [
+            "Artifact",
+            "Creature"
+          ],
+          "thopter": [
+            "Artifact"
+          ]
+        },
+        "sacrifice": {
+          "actor": "controller",
+          "another": false,
+          "kinds": [
+            "artifact",
+            "creature"
+          ],
+          "timing": "activate"
+        },
+        "source_id": "altar"
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Treasure"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Deadly Dispute",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards and create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Sacrifice.candidates deduplicates Servo (Artifact Creature) once",
+      "tracking_note": ""
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "C_sacrifice_candidates",
+      "expected": {
+        "forbidden_candidates": [
+          "self_obj"
+        ]
+      },
+      "id": "LC-019",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "another=True strictly prohibits choosing source_id.",
+      "setup": {
+        "available": {
+          "other_cre": [
+            "Creature"
+          ],
+          "self_obj": [
+            "Artifact",
+            "Creature"
+          ]
+        },
+        "sacrifice": {
+          "actor": "controller",
+          "another": true,
+          "kinds": [
+            "artifact",
+            "creature"
+          ],
+          "timing": "activate"
+        },
+        "source_id": "self_obj"
+      },
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Other Sac",
+          "oracle_text": "Sacrifice another artifact or creature: Draw a card.",
+          "type_line": "Artifact Creature"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Sacrifice.candidates excludes source permanent when another=True",
+      "tracking_note": ""
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {
+        "error_substring": "illegal sacrifice"
+      },
+      "id": "LC-020",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "Permanent with sacrificable=False cannot pay sacrifice cost.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Ashnod's Altar",
+            "uid": "altar"
+          },
+          {
+            "card": "Soldier",
+            "sacrificable": false,
+            "toughness": 1,
+            "uid": "c"
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "sacrifice": "c",
+            "uid": "altar"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}",
+          "name": "Ashnod's Altar",
+          "oracle_text": "Sacrifice a creature: Add {C}{C}.",
+          "type_line": "Artifact"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Unsacrificable permanent (Assault Suit / shield) rejected by Ashnod's Altar",
+      "tracking_note": ""
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {
+        "error_substring": "illegal sacrifice"
+      },
+      "id": "LC-021",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "Sacrifice a creature rejects noncreature artifacts.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Ashnod's Altar",
+            "uid": "altar"
+          },
+          {
+            "card": "Sol Ring",
+            "uid": "ring"
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "sacrifice": "ring",
+            "uid": "altar"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}",
+          "name": "Ashnod's Altar",
+          "oracle_text": "Sacrifice a creature: Add {C}{C}.",
+          "type_line": "Artifact"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Sol Ring",
+          "oracle_text": "{T}: Add {C}{C}.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Ashnod's Altar rejects sacrificing a noncreature Artifact",
+      "tracking_note": ""
+    },
+    {
+      "category": "alternative_costs",
+      "evaluator_kind": "C_spell_legality",
+      "expected": {},
+      "id": "LC-022",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "Additional cost requires 1 artifact or creature sacrifice.",
+      "setup": {
+        "hand": [
+          "Deadly Dispute"
+        ],
+        "pool": "CB",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Treasure"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Deadly Dispute",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards and create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Deadly Dispute cast without sacrifice rejected cleanly by spell_lab",
+      "tracking_note": ""
+    },
+    {
+      "category": "alternative_costs",
+      "evaluator_kind": "C_spell_legality",
+      "expected": {},
+      "id": "LC-023",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "All costs (mana + creature sacrifice) legally satisfied.",
+      "setup": {
+        "hand": [
+          "Deadly Dispute"
+        ],
+        "initial_objects": [
+          {
+            "card": "Soldier",
+            "toughness": 1,
+            "uid": "c"
+          }
+        ],
+        "library": [
+          "Soldier",
+          "Soldier"
+        ],
+        "pool": "CB",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "sacrifices": [
+              "c"
+            ]
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Treasure"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Deadly Dispute",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards and create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+          "type_line": "Instant"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Deadly Dispute cast WITH sacrifice + mana succeeds in spell_lab",
+      "tracking_note": ""
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "C_spell_legality",
+      "expected": {},
+      "id": "LC-024",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "CR 307.1: Sorceries require controller main phase & empty stack.",
+      "setup": {
+        "hand": [
+          "Divination"
+        ],
+        "pool": "CCUU",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "sorcery_window": false
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{U}",
+          "name": "Divination",
+          "oracle_text": "Draw two cards.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Sorcery spell Divination rejected outside sorcery_window in spell_lab",
+      "tracking_note": ""
+    },
+    {
+      "category": "equipment_and_auras",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {
+        "error_substring": "sorcery"
+      },
+      "id": "LC-025",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "CR 702.6a: Equip activates only as a sorcery.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Skullclamp",
+            "uid": "e"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 2,
+            "uid": "c"
+          }
+        ],
+        "pool": "C",
+        "steps": [
+          {
+            "index": 2,
+            "op": "activate",
+            "sorcery_window": false,
+            "target": "c",
+            "uid": "e"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Equip rejected outside sorcery window (instant speed)",
+      "tracking_note": ""
+    },
+    {
+      "category": "equipment_and_auras",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {
+        "error_substring": "sorcery"
+      },
+      "id": "LC-026",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "Equip targets a creature you control.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Skullclamp",
+            "uid": "e"
+          },
+          {
+            "card": "Sol Ring",
+            "uid": "r"
+          }
+        ],
+        "pool": "C",
+        "steps": [
+          {
+            "index": 2,
+            "op": "activate",
+            "sorcery_window": true,
+            "target": "r",
+            "uid": "e"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Sol Ring",
+          "oracle_text": "{T}: Add {C}{C}.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Equip rejected when targeting a noncreature Artifact",
+      "tracking_note": ""
+    },
+    {
+      "category": "equipment_and_auras",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {
+        "error_substring": "Not an activated"
+      },
+      "id": "LC-027",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "CR 603: Triggered abilities cannot be manually activated.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Skullclamp",
+            "uid": "e"
+          }
+        ],
+        "steps": [
+          {
+            "index": 1,
+            "op": "activate",
+            "uid": "e"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Triggered ability equipped_dies rejects direct manual activate() call",
+      "tracking_note": ""
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {},
+      "id": "LC-028",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "CR 110.4a: Planeswalkers are valid permanents on the battlefield.",
+      "setup": {
+        "steps": [
+          {
+            "card": "Vanilla Walker",
+            "op": "enter",
+            "uid": "pw"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "cmc": 4,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}{U}",
+          "name": "Vanilla Walker",
+          "oracle_text": "",
+          "type_line": "Legendary Planeswalker \u2014 Test"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Planeswalker enters legal battlefield cleanly",
+      "tracking_note": ""
+    },
+    {
+      "category": "counters_and_stat_mods",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {},
+      "id": "LC-029",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "0/0 permanents can enter with +1/+1 counters setting effective toughness >= 1.",
+      "setup": {
+        "steps": [
+          {
+            "card": "Counter Construct",
+            "op": "enter",
+            "toughness": 0,
+            "uid": "w"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "cmc": 2,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Counter Construct",
+          "oracle_text": "",
+          "type_line": "Artifact Creature \u2014 Construct"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "0/0 base toughness creature entering with counters (Walking Ballista style) fails enter()",
+      "tracking_note": ""
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {
+        "error_substring": "Unmodeled"
+      },
+      "id": "LC-030",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "Board safety rule prevents executing actions when global replacement text is unmodeled.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Rest in Peace",
+            "uid": "rip"
+          },
+          {
+            "card": "Mind Stone",
+            "uid": "ms"
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "uid": "ms"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Rest in Peace",
+          "oracle_text": "When this enchantment enters, exile all graveyards.\nIf a card or token would be put into a graveyard from anywhere, exile it instead.",
+          "type_line": "Enchantment"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Mind Stone",
+          "oracle_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Unmodeled Rest in Peace blocks Mind Stone activation on board via safety invariant",
+      "tracking_note": ""
+    },
+    {
+      "category": "equipment_and_auras",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {},
+      "id": "LC-031",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "Equip {0} with reminder text is CR-legal at sorcery timing.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Shuko",
+            "uid": "shuko"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 1,
+            "uid": "c"
+          }
+        ],
+        "steps": [
+          {
+            "index": 1,
+            "op": "activate",
+            "sorcery_window": true,
+            "target": "c",
+            "uid": "shuko"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Shuko",
+          "oracle_text": "Equipped creature gets +1/+0.\nEquip {0} ({0}: Attach to target creature you control. Equip only as a sorcery.)",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Untapped Shuko Equip {0} legal at sorcery speed on Soldier",
+      "tracking_note": "Shuko Equip {0} fails due to Scryfall reminder text"
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {
+        "error_substring": "Insufficient"
+      },
+      "id": "LC-032",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "1 restricted unit can pay for only one {1} activation cost.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Omen Hawker",
+            "toughness": 1,
+            "uid": "h"
+          },
+          {
+            "card": "Mind Stone",
+            "uid": "ms1"
+          },
+          {
+            "card": "Mind Stone",
+            "uid": "ms2"
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "uid": "h"
+          },
+          {
+            "index": 1,
+            "op": "activate",
+            "uid": "ms1"
+          },
+          {
+            "index": 1,
+            "op": "activate",
+            "uid": "ms2"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{U}",
+          "name": "Omen Hawker",
+          "oracle_text": "{T}: Add {C}{U}. Spend this mana only to activate abilities.",
+          "type_line": "Creature \u2014 Octopus Advisor"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Mind Stone",
+          "oracle_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Double-spend single restricted mana rejects second consumer",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {
+        "error_substring": "generic"
+      },
+      "id": "LC-033",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "Jegantha's mana cannot pay generic mana costs.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Jegantha, the Wellspring",
+            "toughness": 5,
+            "uid": "j"
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "uid": "j"
+          },
+          {
+            "card": "Sol Ring",
+            "op": "pay_printed_mana"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 5.0,
+          "colors": [
+            "G",
+            "R"
+          ],
+          "keywords": [
+            "Companion"
+          ],
+          "layout": "normal",
+          "mana_cost": "{4}{R/G}",
+          "name": "Jegantha, the Wellspring",
+          "oracle_text": "Companion \u2014 No card in your starting deck has more than one of the same mana symbol in its mana cost. (If this card is your chosen companion, you may put it into your hand from outside the game for {3} as a sorcery.)\n{T}: Add {W}{U}{B}{R}{G}. This mana can't be spent to pay generic mana costs.",
+          "type_line": "Legendary Creature \u2014 Elemental Elk"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Sol Ring",
+          "oracle_text": "{T}: Add {C}{C}.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Jegantha restricted mana cannot pay generic {1} of Sol Ring",
+      "tracking_note": ""
+    },
+    {
+      "category": "tokens_and_creature_types",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {},
+      "id": "LC-034",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "One object satisfying both types pays single sacrifice cost legally.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Altar of Choice",
+            "uid": "alt"
+          },
+          {
+            "card": "Servo",
+            "toughness": 1,
+            "uid": "servo"
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "sacrifice": "servo",
+            "uid": "alt"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Altar of Choice",
+          "oracle_text": "Sacrifice another artifact or creature: Draw a card.",
+          "type_line": "Artifact"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Servo",
+          "oracle_text": "",
+          "type_line": "Artifact Creature \u2014 Servo"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Servo (Artifact Creature) satisfies alternative sac cost exactly once and dies cleanly",
+      "tracking_note": ""
+    },
+    {
+      "category": "graveyard_and_recursion",
+      "evaluator_kind": "C_spell_legality",
+      "expected": {},
+      "id": "LC-035",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "Graveyard targeting spells are outside spell_lab.",
+      "setup": {
+        "hand": [
+          "Unearth"
+        ],
+        "pool": "B",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "sorcery_window": true
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Cycling"
+          ],
+          "layout": "normal",
+          "mana_cost": "{B}",
+          "name": "Unearth",
+          "oracle_text": "Return target creature card with mana value 3 or less from your graveyard to the battlefield.\nCycling {2} ({2}, Discard this card: Draw a card.)",
+          "type_line": "Sorcery"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Reanimation Flashback/Graveyard cast legality unsupported in spell_lab",
+      "tracking_note": ""
+    }
+  ]
+}

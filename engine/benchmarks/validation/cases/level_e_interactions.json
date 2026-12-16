@@ -1,0 +1,2351 @@
+{
+  "cases": [
+    {
+      "category": "positive_synergies",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "creature_token",
+          "token"
+        ],
+        "source": "Dragon Fodder",
+        "target": "Ashnod's Altar"
+      },
+      "id": "LE-001",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Dragon Fodder generates 1/1 tokens feeding Ashnod's Altar.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "R"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{R}",
+          "name": "Dragon Fodder",
+          "oracle_text": "Create two 1/1 red Goblin creature tokens.",
+          "type_line": "Sorcery"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}",
+          "name": "Ashnod's Altar",
+          "oracle_text": "Sacrifice a creature: Add {C}{C}.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Ashnod's Altar consumes Dragon Fodder creature tokens cleanly",
+      "tracking_note": ""
+    },
+    {
+      "category": "positive_synergies",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "creature_token",
+          "draw"
+        ],
+        "source": "Bitterblossom",
+        "target": "Skullclamp"
+      },
+      "id": "LE-002",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Bitterblossom provides 1-toughness bodies killed immediately by Skullclamp.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Bitterblossom",
+          "oracle_text": "At the beginning of your upkeep, you lose 1 life and create a 1/1 black Faerie Rogue creature token with flying.",
+          "type_line": "Kindred Enchantment \u2014 Faerie"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Skullclamp + Bitterblossom low-keyword synergy (1/1 Faeries -> draw 2)",
+      "tracking_note": "No Equipment-to-1-toughness-token synergy channel"
+    },
+    {
+      "category": "positive_synergies",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "extra_land"
+        ],
+        "source": "Nature's Lore",
+        "target": "Scute Swarm"
+      },
+      "id": "LE-003",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Nature's Lore triggers Landfall ETB directly despite saying 'Forest card'.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{G}",
+          "name": "Nature's Lore",
+          "oracle_text": "Search your library for a Forest card, put that card onto the battlefield, then shuffle.",
+          "type_line": "Sorcery"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [
+            "Landfall"
+          ],
+          "layout": "normal",
+          "mana_cost": "{2}{G}",
+          "name": "Scute Swarm",
+          "oracle_text": "Landfall \u2014 Whenever a land you control enters, create a 1/1 green Insect creature token. If you control six or more lands, create a token that's a copy of this creature instead.",
+          "type_line": "Creature \u2014 Insect"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Nature's Lore + Scute Swarm low-keyword landfall synergy",
+      "tracking_note": "Subtyped land ramp misses extra_land"
+    },
+    {
+      "category": "positive_synergies",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "graveyard_return"
+        ],
+        "source": "Reanimate",
+        "target": "Syr Konrad, the Grim"
+      },
+      "id": "LE-004",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Returning a creature from graveyard triggers Syr Konrad's drain.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}",
+          "name": "Reanimate",
+          "oracle_text": "Put target creature card from a graveyard onto the battlefield under your control. You lose life equal to that card's mana value.",
+          "type_line": "Sorcery"
+        },
+        {
+          "card_faces": [],
+          "cmc": 5.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Mill"
+          ],
+          "layout": "normal",
+          "mana_cost": "{3}{B}{B}",
+          "name": "Syr Konrad, the Grim",
+          "oracle_text": "Whenever another creature dies, or a creature card is put into a graveyard from anywhere other than the battlefield, or a creature card leaves your graveyard, Syr Konrad deals 1 damage to each opponent.\n{1}{B}: Each player mills a card. (They each put the top card of their library into their graveyard.)",
+          "type_line": "Legendary Creature \u2014 Human Knight"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Reanimate + Syr Konrad, the Grim leaves-graveyard trigger",
+      "tracking_note": "Reanimate misses graveyard_return"
+    },
+    {
+      "category": "positive_synergies",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "draw"
+        ],
+        "source": "Sign in Blood",
+        "target": "Sheoldred, the Apocalypse"
+      },
+      "id": "LE-005",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Targeted draw triggers Sheoldred either for controller life or opponent damage.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}{B}",
+          "name": "Sign in Blood",
+          "oracle_text": "Target player draws two cards and loses 2 life.",
+          "type_line": "Sorcery"
+        },
+        {
+          "card_faces": [],
+          "cmc": 4.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Deathtouch"
+          ],
+          "layout": "normal",
+          "mana_cost": "{2}{B}{B}",
+          "name": "Sheoldred, the Apocalypse",
+          "oracle_text": "Deathtouch\nWhenever you draw a card, you gain 2 life.\nWhenever an opponent draws a card, they lose 2 life.",
+          "type_line": "Legendary Creature \u2014 Phyrexian Praetor"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Sign in Blood + Sheoldred, the Apocalypse symmetrical/self-draw payoff",
+      "tracking_note": "target player draw dropped by OTHER"
+    },
+    {
+      "category": "positive_synergies",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "artifact_token",
+          "token",
+          "artifact"
+        ],
+        "source": "Thraben Inspector",
+        "target": "Academy Manufactor"
+      },
+      "id": "LE-006",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Investigate creates a Clue token multiplied by Academy Manufactor into Clue+Food+Treasure.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Investigate"
+          ],
+          "layout": "normal",
+          "mana_cost": "{W}",
+          "name": "Thraben Inspector",
+          "oracle_text": "When this creature enters, investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
+          "type_line": "Creature \u2014 Human Soldier"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [],
+          "keywords": [
+            "Treasure",
+            "Food"
+          ],
+          "layout": "normal",
+          "mana_cost": "{3}",
+          "name": "Academy Manufactor",
+          "oracle_text": "If you would create a Clue, Food, or Treasure token, instead create one of each.",
+          "type_line": "Artifact Creature \u2014 Assembly-Worker"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Thraben Inspector + Academy Manufactor Clue-token replacement synergy",
+      "tracking_note": "Investigate invisible inside stripped reminder text & Manufactor has 0 uses"
+    },
+    {
+      "category": "positive_synergies",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "source": "Thespian's Stage",
+        "target": "Dark Depths"
+      },
+      "id": "LE-007",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Copying Dark Depths enters with 0 ice counters and immediately creates 20/20 Marit Lage.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Dark Depths",
+          "oracle_text": "Dark Depths enters with ten ice counters on it.\n{3}: Remove an ice counter from Dark Depths.\nWhen Dark Depths has no ice counters on it, sacrifice it. If you do, create Marit Lage, a legendary 20/20 black Avatar creature token with flying and indestructible.",
+          "type_line": "Legendary Snow Land"
+        },
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Thespian's Stage",
+          "oracle_text": "{T}: Add {C}.\n{2}, {T}: This land becomes a copy of target land, except it has this ability.",
+          "type_line": "Land"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Dark Depths + Thespian's Stage land-copy Marit Lage combo",
+      "tracking_note": "Type/counter-skip land-copy interactions unmodeled"
+    },
+    {
+      "category": "positive_synergies",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "sacrifice_creature",
+          "graveyard_return",
+          "creature_token"
+        ],
+        "source": "Gravecrawler",
+        "target": "Phyrexian Altar"
+      },
+      "id": "LE-008",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Zombie castable from graveyard infinitely pays Phyrexian Altar.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}",
+          "name": "Gravecrawler",
+          "oracle_text": "This creature can't block.\nYou may cast this card from your graveyard as long as you control a Zombie.",
+          "type_line": "Creature \u2014 Zombie"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}",
+          "name": "Phyrexian Altar",
+          "oracle_text": "Sacrifice a creature: Add one mana of any color.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Gravecrawler + Phyrexian Altar infinite death/sac loop",
+      "tracking_note": "Gravecrawler emits only kindred:zombie"
+    },
+    {
+      "category": "positive_synergies",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "instant",
+          "*"
+        ],
+        "source": "Dramatic Reversal",
+        "target": "Isochron Scepter"
+      },
+      "id": "LE-009",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Scepter imprints MV<=2 instants like Dramatic Reversal (no imprint->uses signal yet).",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [
+            "Imprint"
+          ],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Isochron Scepter",
+          "oracle_text": "Imprint \u2014 When this artifact enters, you may exile an instant card with mana value 2 or less from your hand.\n{2}, {T}: You may copy the exiled card. If you do, you may cast the copy without paying its mana cost.",
+          "type_line": "Artifact"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{U}",
+          "name": "Dramatic Reversal",
+          "oracle_text": "Untap all nonland permanents you control.",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Isochron Scepter + Dramatic Reversal mana rock untap engine",
+      "tracking_note": "Scepter emits 0 uses signals"
+    },
+    {
+      "category": "positive_synergies",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "source": "Sensei's Divining Top",
+        "target": "Bolas's Citadel"
+      },
+      "id": "LE-010",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Top puts itself back on top to recast for 1 life repeatedly with Citadel.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Sensei's Divining Top",
+          "oracle_text": "{1}: Look at the top three cards of your library, then put them back in any order.\n{T}: Draw a card, then put this artifact on top of its owner's library.",
+          "type_line": "Artifact"
+        },
+        {
+          "card_faces": [],
+          "cmc": 6.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}{B}{B}{B}",
+          "name": "Bolas's Citadel",
+          "oracle_text": "You may look at the top card of your library any time.\nYou may play lands and cast spells from the top of your library. If you cast a spell this way, pay life equal to its mana value rather than pay its mana cost.\n{T}, Sacrifice ten nonland permanents: Each opponent loses 10 life.",
+          "type_line": "Legendary Artifact"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Bolas's Citadel + Sensei's Divining Top topdeck loop",
+      "tracking_note": "Topdeck manipulation loop unmodeled"
+    },
+    {
+      "category": "positive_synergies",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "source": "Seedborn Muse",
+        "target": "Thrasios, Triton Hero"
+      },
+      "id": "LE-011",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Untapping every turn funds 4-mana activated scry/draw engine.",
+      "setup": {
+        "commander_indices": [
+          1
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 5.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}{G}{G}",
+          "name": "Seedborn Muse",
+          "oracle_text": "Untap all permanents you control during each other player's untap step.",
+          "type_line": "Creature \u2014 Spirit"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "G",
+            "U"
+          ],
+          "keywords": [
+            "Partner",
+            "Scry"
+          ],
+          "layout": "normal",
+          "mana_cost": "{G}{U}",
+          "name": "Thrasios, Triton Hero",
+          "oracle_text": "{4}: Scry 1, then reveal the top card of your library. If it's a land card, put it onto the battlefield tapped. Otherwise, draw a card.\nPartner (You can have two commanders if both have partner.)",
+          "type_line": "Legendary Creature \u2014 Merfolk Wizard"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Seedborn Muse + Thrasios, Triton Hero untap mana sink",
+      "tracking_note": ""
+    },
+    {
+      "category": "counters_and_stat_mods",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "counter"
+        ],
+        "source": "Oran-Rief, the Vastwood",
+        "target": "Fathom Mage"
+      },
+      "id": "LE-012",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Oran-Rief places +1/+1 counter on Fathom Mage; Fathom Mage triggers on +1/+1 counters placed on it.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Oran-Rief, the Vastwood",
+          "oracle_text": "This land enters tapped.\n{T}: Add {G}.\n{T}: Put a +1/+1 counter on each green creature that entered this turn.",
+          "type_line": "Land"
+        },
+        {
+          "card_faces": [],
+          "cmc": 4.0,
+          "colors": [
+            "G",
+            "U"
+          ],
+          "keywords": [
+            "Evolve"
+          ],
+          "layout": "normal",
+          "mana_cost": "{2}{G}{U}",
+          "name": "Fathom Mage",
+          "oracle_text": "Evolve (Whenever a creature you control enters, if that creature has greater power or toughness than this creature, put a +1/+1 counter on this creature.)\nWhenever a +1/+1 counter is put on this creature, you may draw a card.",
+          "type_line": "Creature \u2014 Human Wizard"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Oran-Rief + Fathom Mage shared +1/+1 counter trigger",
+      "tracking_note": ""
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "draw"
+        ],
+        "source": "Wheel of Fortune",
+        "target": "Consecrated Sphinx"
+      },
+      "id": "LE-013",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Forcing opponents to draw 7 draws up to 42 cards with Consecrated Sphinx.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "R"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{R}",
+          "name": "Wheel of Fortune",
+          "oracle_text": "Each player discards their hand, then draws seven cards.",
+          "type_line": "Sorcery"
+        },
+        {
+          "card_faces": [],
+          "cmc": 6.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Flying"
+          ],
+          "layout": "normal",
+          "mana_cost": "{4}{U}{U}",
+          "name": "Consecrated Sphinx",
+          "oracle_text": "Flying\nWhenever an opponent draws a card, you may draw two cards.",
+          "type_line": "Creature \u2014 Sphinx"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Consecrated Sphinx + Wheel of Fortune massive opponent draw trigger",
+      "tracking_note": ""
+    },
+    {
+      "category": "multi_face_cards",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "planeswalker"
+        ],
+        "source": "Valki, God of Lies // Tibalt, Cosmic Impostor",
+        "target": "PW Payoff"
+      },
+      "id": "LE-014",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "strategy.py currently ignores back_face_signals.",
+      "setup": {
+        "commander_indices": [
+          1
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [
+            {
+              "colors": [
+                "B"
+              ],
+              "mana_cost": "{1}{B}",
+              "name": "Valki, God of Lies",
+              "oracle_text": "When Valki enters, each opponent reveals their hand. For each opponent, exile a creature card they revealed this way until Valki leaves the battlefield.\n{X}: Choose a creature card exiled with Valki with mana value X. Valki becomes a copy of that card.",
+              "type_line": "Legendary Creature \u2014 God"
+            },
+            {
+              "colors": [
+                "B",
+                "R"
+              ],
+              "mana_cost": "{5}{B}{R}",
+              "name": "Tibalt, Cosmic Impostor",
+              "oracle_text": "As Tibalt enters, you get an emblem with \"You may play cards exiled with Tibalt, Cosmic Impostor, and you may spend mana as though it were mana of any color to cast those spells.\"\n+2: Exile the top card of each player's library.\n\u22123: Exile target artifact or creature.\n\u22128: Exile all graveyards. Add {R}{R}{R}.",
+              "type_line": "Legendary Planeswalker \u2014 Tibalt"
+            }
+          ],
+          "cmc": 2.0,
+          "colors": [
+            "B",
+            "R"
+          ],
+          "keywords": [],
+          "layout": "modal_dfc",
+          "mana_cost": "{1}{B} // {5}{B}{R}",
+          "name": "Valki, God of Lies // Tibalt, Cosmic Impostor",
+          "oracle_text": "When Valki enters, each opponent reveals their hand. For each opponent, exile a creature card they revealed this way until Valki leaves the battlefield.\n{X}: Choose a creature card exiled with Valki with mana value X. Valki becomes a copy of that card.\n//\nAs Tibalt enters, you get an emblem with \"You may play cards exiled with Tibalt, Cosmic Impostor, and you may spend mana as though it were mana of any color to cast those spells.\"\n+2: Exile the top card of each player's library.\n\u22123: Exile target artifact or creature.\n\u22128: Exile all graveyards. Add {R}{R}{R}.",
+          "type_line": "Legendary Creature \u2014 God // Legendary Planeswalker \u2014 Tibalt"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "PW Payoff",
+          "oracle_text": "Whenever a planeswalker you control enters, draw a card.",
+          "type_line": "Legendary Creature"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Valki // Tibalt MDFC back face links planeswalker/red support into commander themes",
+      "tracking_note": "strategy.py ignores p.back_face_signals"
+    },
+    {
+      "category": "tokens_and_creature_types",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "kindred:merfolk"
+        ],
+        "source": "Changeling Outcast",
+        "target": "Hakbal of the Surging Soul"
+      },
+      "id": "LE-015",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "CR 702.73a: Changeling has every creature type including Merfolk.",
+      "setup": {
+        "commander_indices": [
+          1
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Changeling"
+          ],
+          "layout": "normal",
+          "mana_cost": "{B}",
+          "name": "Changeling Outcast",
+          "oracle_text": "Changeling (This card is every creature type.)\nThis creature can't block and can't be blocked.",
+          "type_line": "Creature \u2014 Shapeshifter"
+        },
+        {
+          "card_faces": [],
+          "cmc": 4.0,
+          "colors": [
+            "G",
+            "U"
+          ],
+          "keywords": [
+            "Explore"
+          ],
+          "layout": "normal",
+          "mana_cost": "{2}{G}{U}",
+          "name": "Hakbal of the Surging Soul",
+          "oracle_text": "At the beginning of combat on your turn, each Merfolk creature you control explores. (Reveal the top card of your library. Put that card into your hand if it's a land. Otherwise, put a +1/+1 counter on the exploring creature, then put the card back or put it into your graveyard.)\nWhenever Hakbal attacks, you may put a land card from your hand onto the battlefield. If you don't, draw a card.",
+          "type_line": "Legendary Creature \u2014 Merfolk Scout"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Changeling Outcast + Hakbal tribal Merfolk commander link",
+      "tracking_note": "signals.py checks type_line subtypes without expanding Changeling keyword"
+    },
+    {
+      "category": "multi_face_cards",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "creature_token",
+          "token"
+        ],
+        "source": "Depose // Deploy",
+        "target": "Ashnod's Altar"
+      },
+      "id": "LE-016",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Deploy face makes two Thopter tokens for Ashnod's Altar.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [
+            {
+              "colors": [],
+              "mana_cost": "{1}{W/U}",
+              "name": "Depose",
+              "oracle_text": "Tap target creature.\nDraw a card.",
+              "type_line": "Instant"
+            },
+            {
+              "colors": [],
+              "mana_cost": "{2}{W}{U}",
+              "name": "Deploy",
+              "oracle_text": "Create two 1/1 colorless Thopter artifact creature tokens with flying, then you gain 1 life for each creature you control.",
+              "type_line": "Instant"
+            }
+          ],
+          "cmc": 6.0,
+          "colors": [
+            "U",
+            "W"
+          ],
+          "keywords": [],
+          "layout": "split",
+          "mana_cost": "{1}{W/U} // {2}{W}{U}",
+          "name": "Depose // Deploy",
+          "oracle_text": "Tap target creature.\nDraw a card.\n//\nCreate two 1/1 colorless Thopter artifact creature tokens with flying, then you gain 1 life for each creature you control.",
+          "type_line": "Instant // Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}",
+          "name": "Ashnod's Altar",
+          "oracle_text": "Sacrifice a creature: Add {C}{C}.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Split Depose // Deploy feeds Anointed Procession / Raise the Alarm style token synergy (via Ashnod's Altar)",
+      "tracking_note": "Split face dropped by signals.py and back_face_signals ignored by strategy.py"
+    },
+    {
+      "category": "graveyard_and_recursion",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "source": "Lion's Eye Diamond",
+        "target": "Underworld Breach"
+      },
+      "id": "LE-017",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Self-sacrificing 0-cost mana rock loops out of graveyard via Escape.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Lion's Eye Diamond",
+          "oracle_text": "Discard your hand, Sacrifice this artifact: Add three mana of any one color. Activate only as an instant.",
+          "type_line": "Artifact"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "R"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{R}",
+          "name": "Underworld Breach",
+          "oracle_text": "Each nonland card in your graveyard has escape. The escape cost is equal to the card's mana cost plus exile three other cards from your graveyard. (You may cast cards from your graveyard for their escape cost.)\nAt the beginning of the end step, sacrifice this enchantment.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Underworld Breach + Lion's Eye Diamond + Brain Freeze graveyard escape engine",
+      "tracking_note": "Escape / graveyard cast engines currently unlinked in strategy.py"
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "extra_land",
+        "source": "Path to Exile",
+        "target": "Scute Swarm"
+      },
+      "id": "LE-018",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Targeted creature controller (usually opponent) searches library for basic land.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{W}",
+          "name": "Path to Exile",
+          "oracle_text": "Exile target creature. Its controller may search their library for a basic land card, put that card onto the battlefield tapped, then shuffle.",
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [
+            "Landfall"
+          ],
+          "layout": "normal",
+          "mana_cost": "{2}{G}",
+          "name": "Scute Swarm",
+          "oracle_text": "Landfall \u2014 Whenever a land you control enters, create a 1/1 green Insect creature token. If you control six or more lands, create a token that's a copy of this creature instead.",
+          "type_line": "Creature \u2014 Insect"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Path to Exile opponent land search must not link positively as controller Landfall",
+      "tracking_note": ""
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "*",
+        "source": "Collector Ouphe",
+        "target": "Sol Ring"
+      },
+      "id": "LE-019",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Suppresses artifact activated abilities.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{G}",
+          "name": "Collector Ouphe",
+          "oracle_text": "Activated abilities of artifacts can't be activated.",
+          "type_line": "Creature \u2014 Ouphe"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Sol Ring",
+          "oracle_text": "{T}: Add {C}{C}.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Collector Ouphe shuts off Sol Ring activation without emitting artifact synergy",
+      "tracking_note": ""
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "*",
+        "source": "Gaddock Teeg",
+        "target": "Cyclonic Rift"
+      },
+      "id": "LE-020",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Noncreature spells with MV >= 4 (Overload cast check) interact restrictively.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "G",
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{G}{W}",
+          "name": "Gaddock Teeg",
+          "oracle_text": "Noncreature spells with mana value 4 or greater can't be cast.\nNoncreature spells with {X} in their mana costs can't be cast.",
+          "type_line": "Legendary Creature \u2014 Kithkin Advisor"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Overload"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{U}",
+          "name": "Cyclonic Rift",
+          "oracle_text": "Return target nonland permanent you don't control to its owner's hand.\nOverload {6}{U} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Gaddock Teeg blocks Cyclonic Rift Overload without linking positively",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "historic",
+        "source": "Seat of the Synod",
+        "target": "Jhoira, Weatherlight Captain"
+      },
+      "id": "LE-021",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "CR 305.1: Artifact lands are played, NEVER cast, so Jhoira never triggers.",
+      "setup": {
+        "commander_indices": [
+          1
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Seat of the Synod",
+          "oracle_text": "{T}: Add {U}.",
+          "type_line": "Artifact Land"
+        },
+        {
+          "card_faces": [],
+          "cmc": 4.0,
+          "colors": [
+            "R",
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{U}{R}",
+          "name": "Jhoira, Weatherlight Captain",
+          "oracle_text": "Whenever you cast a historic spell, draw a card. (Artifacts, legendaries, and Sagas are historic.)",
+          "type_line": "Legendary Creature \u2014 Human Artificer"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Seat of the Synod land MUST NOT trigger Jhoira 'cast a historic spell'",
+      "tracking_note": "False historic link on artifact land"
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "artifact",
+        "source": "Seat of the Synod",
+        "target": "Sai, Master Thopterist"
+      },
+      "id": "LE-022",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "CR 305.1: Sai triggers on cast artifact spells, not land drops.",
+      "setup": {
+        "commander_indices": [
+          1
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Seat of the Synod",
+          "oracle_text": "{T}: Add {U}.",
+          "type_line": "Artifact Land"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{U}",
+          "name": "Sai, Master Thopterist",
+          "oracle_text": "Whenever you cast an artifact spell, create a 1/1 colorless Thopter artifact creature token with flying.\n{1}{U}, Sacrifice two artifacts: Draw a card.",
+          "type_line": "Legendary Creature \u2014 Human Artificer"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Seat of the Synod land MUST NOT trigger Sai 'cast an artifact spell'",
+      "tracking_note": "False artifact cast link on Seat of the Synod"
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "cycling",
+        "source": "Lonely Sandbar",
+        "target": "Shark Typhoon"
+      },
+      "id": "LE-023",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Shark Typhoon only triggers when you cycle Shark Typhoon itself, never another card.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [
+            "Cycling"
+          ],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Lonely Sandbar",
+          "oracle_text": "This land enters tapped.\n{T}: Add {U}.\nCycling {U}",
+          "type_line": "Land"
+        },
+        {
+          "card_faces": [],
+          "cmc": 6.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Cycling"
+          ],
+          "layout": "normal",
+          "mana_cost": "{5}{U}",
+          "name": "Shark Typhoon",
+          "oracle_text": "Whenever you cast a noncreature spell, create an X/X blue Shark creature token with flying, where X is that spell's mana value.\nCycling {X}{1}{U} ({X}{1}{U}, Discard this card: Draw a card.)\nWhen you cycle this card, create an X/X blue Shark creature token with flying.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Lonely Sandbar MUST NOT trigger Shark Typhoon self-cycling ability",
+      "tracking_note": "DEMAND['cycling'] '\\byou cycle\\b' hits self-cycling"
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "blink",
+        "source": "Ephemerate",
+        "target": "Leveler"
+      },
+      "id": "LE-024",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Blinking Leveler exiles controller's library again \u2014 catastrophic negative ETB, not synergy.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Rebound"
+          ],
+          "layout": "normal",
+          "mana_cost": "{W}",
+          "name": "Ephemerate",
+          "oracle_text": "Exile target creature you control, then return it to the battlefield under its owner's control.\nRebound (If you cast this spell from your hand, exile it as it resolves. At the beginning of your next upkeep, you may cast this card from exile without paying its mana cost.)",
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 5.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{5}",
+          "name": "Leveler",
+          "oracle_text": "When this creature enters, exile all cards from your library.",
+          "type_line": "Artifact Creature \u2014 Juggernaut"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Ephemerate MUST NOT link positively to Leveler library-exile ETB",
+      "tracking_note": "Any creature ETB matches blink: uses"
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "creature_token",
+        "source": "Avenger of Zendikar",
+        "target": "Diabolic Edict"
+      },
+      "id": "LE-025",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Opponent-targeted edict never sacrifices controller tokens.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 7.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [
+            "Landfall"
+          ],
+          "layout": "normal",
+          "mana_cost": "{5}{G}{G}",
+          "name": "Avenger of Zendikar",
+          "oracle_text": "When this creature enters, create a 0/1 green Plant creature token for each land you control.\nLandfall \u2014 Whenever a land you control enters, you may put a +1/+1 counter on each Plant creature you control.",
+          "type_line": "Creature \u2014 Elemental"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Diabolic Edict",
+          "oracle_text": "Target player sacrifices a creature of their choice.",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Avenger of Zendikar tokens MUST NOT feed Diabolic Edict opponent removal",
+      "tracking_note": "target_player projects creature_token: uses"
+    },
+    {
+      "category": "graveyard_and_recursion",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "discard",
+        "source": "Lion's Eye Diamond",
+        "target": "Necropotence"
+      },
+      "id": "LE-026",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Necropotence's exile trigger on discard is a downside/anti-synergy with graveyard loops, not a payoff.",
+      "setup": {},
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Lion's Eye Diamond",
+          "oracle_text": "Discard your hand, Sacrifice this artifact: Add three mana of any one color. Activate only as an instant.",
+          "type_line": "Artifact"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}{B}{B}",
+          "name": "Necropotence",
+          "oracle_text": "Skip your draw step.\nWhenever you discard a card, exile that card from your graveyard.\nPay 1 life: Exile the top card of your library face down. Put that card into your hand at the beginning of your next end step.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Lion's Eye Diamond discard cost MUST NOT positively feed Necropotence exile downside",
+      "tracking_note": "Real sample bug in cedh_blue_farm"
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "draw",
+        "source": "Alhammarret's Archive",
+        "target": "Niv-Mizzet, Parun"
+      },
+      "id": "LE-027",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Archive only doubles existing draws and creates zero draw events alone.",
+      "setup": {
+        "commander_indices": [
+          1
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 5.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{5}",
+          "name": "Alhammarret's Archive",
+          "oracle_text": "If you would gain life, you gain twice that much life instead.\nIf you would draw a card except the first one you draw in each of your draw steps, draw two cards instead.",
+          "type_line": "Legendary Artifact"
+        },
+        {
+          "card_faces": [],
+          "cmc": 6.0,
+          "colors": [
+            "R",
+            "U"
+          ],
+          "keywords": [
+            "Flying"
+          ],
+          "layout": "normal",
+          "mana_cost": "{U}{U}{U}{R}{R}{R}",
+          "name": "Niv-Mizzet, Parun",
+          "oracle_text": "This spell can't be countered.\nFlying\nWhenever you draw a card, Niv-Mizzet deals 1 damage to any target.\nWhenever a player casts an instant or sorcery spell, you draw a card.",
+          "type_line": "Legendary Creature \u2014 Dragon Wizard"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Alhammarret's Archive replacement MUST NOT link as standalone draw trigger for Niv-Mizzet",
+      "tracking_note": "Replacement missing 'instead' guard"
+    },
+    {
+      "category": "counters_and_stat_mods",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "life_gain",
+        "source": "Cairn Wanderer",
+        "target": "Vito, Thorn of the Dusk Rose"
+      },
+      "id": "LE-028",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Cairn Wanderer only checks graveyard keywords and gains no life on its own.",
+      "setup": {
+        "commander_indices": [
+          1
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 5.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Changeling"
+          ],
+          "layout": "normal",
+          "mana_cost": "{4}{B}",
+          "name": "Cairn Wanderer",
+          "oracle_text": "Changeling (This card is every creature type.)\nAs long as a creature card with flying is in a graveyard, this creature has flying. The same is true for fear, first strike, double strike, deathtouch, haste, landwalk, lifelink, protection, reach, trample, shroud, and vigilance.",
+          "type_line": "Creature \u2014 Shapeshifter"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{B}",
+          "name": "Vito, Thorn of the Dusk Rose",
+          "oracle_text": "Whenever you gain life, target opponent loses that much life.\n{3}{B}{B}: Creatures you control gain lifelink until end of turn.",
+          "type_line": "Legendary Creature \u2014 Vampire Cleric"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Cairn Wanderer graveyard mention MUST NOT link as lifegain trigger for Vito",
+      "tracking_note": "Bare \\blifelink\\b false positive"
+    },
+    {
+      "category": "counters_and_stat_mods",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "counter",
+        "source": "Managorger Hydra",
+        "target": "Fathom Mage"
+      },
+      "id": "LE-029",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Hydra places +1/+1 counters only on itself, never Fathom Mage.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [
+            "Trample"
+          ],
+          "layout": "normal",
+          "mana_cost": "{2}{G}",
+          "name": "Managorger Hydra",
+          "oracle_text": "Trample\nWhenever a player casts a spell, put a +1/+1 counter on this creature.",
+          "type_line": "Creature \u2014 Hydra"
+        },
+        {
+          "card_faces": [],
+          "cmc": 4.0,
+          "colors": [
+            "G",
+            "U"
+          ],
+          "keywords": [
+            "Evolve"
+          ],
+          "layout": "normal",
+          "mana_cost": "{2}{G}{U}",
+          "name": "Fathom Mage",
+          "oracle_text": "Evolve (Whenever a creature you control enters, if that creature has greater power or toughness than this creature, put a +1/+1 counter on this creature.)\nWhenever a +1/+1 counter is put on this creature, you may draw a card.",
+          "type_line": "Creature \u2014 Human Wizard"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Self-only counter giver Managorger Hydra MUST NOT link to self-only Fathom Mage",
+      "tracking_note": ""
+    },
+    {
+      "category": "tokens_and_creature_types",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "creature_token",
+        "source": "Ashnod's Altar",
+        "target": "Raise the Alarm"
+      },
+      "id": "LE-030",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Altar consumes creature tokens without generating token payoffs in the reverse direction.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Raise the Alarm",
+          "oracle_text": "Create two 1/1 white Soldier creature tokens.",
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}",
+          "name": "Ashnod's Altar",
+          "oracle_text": "Sacrifice a creature: Add {C}{C}.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Ashnod's Altar generic creature sac MUST NOT establish token commander anchor in strategy.strategies",
+      "tracking_note": ""
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "draw",
+        "source": "Narset, Parter of Veils",
+        "target": "Niv-Mizzet, Parun"
+      },
+      "id": "LE-031",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Narset prevents opponent extra draws, never supplying Niv-Mizzet controller draws.",
+      "setup": {
+        "commander_indices": [
+          1
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{U}{U}",
+          "name": "Narset, Parter of Veils",
+          "oracle_text": "Each opponent can't draw more than one card each turn.\n\u22122: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
+          "type_line": "Legendary Planeswalker \u2014 Narset"
+        },
+        {
+          "card_faces": [],
+          "cmc": 6.0,
+          "colors": [
+            "R",
+            "U"
+          ],
+          "keywords": [
+            "Flying"
+          ],
+          "layout": "normal",
+          "mana_cost": "{U}{U}{U}{R}{R}{R}",
+          "name": "Niv-Mizzet, Parun",
+          "oracle_text": "This spell can't be countered.\nFlying\nWhenever you draw a card, Niv-Mizzet deals 1 damage to any target.\nWhenever a player casts an instant or sorcery spell, you draw a card.",
+          "type_line": "Legendary Creature \u2014 Dragon Wizard"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Narset, Parter of Veils draw lock MUST NOT feed Niv-Mizzet draw synergy",
+      "tracking_note": ""
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "draw",
+        "source": "Spirit of the Labyrinth",
+        "target": "Niv-Mizzet, Parun"
+      },
+      "id": "LE-032",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Spirit caps everyone at 1 draw per turn.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Spirit of the Labyrinth",
+          "oracle_text": "Each player can't draw more than one card each turn.",
+          "type_line": "Enchantment Creature \u2014 Spirit"
+        },
+        {
+          "card_faces": [],
+          "cmc": 6.0,
+          "colors": [
+            "R",
+            "U"
+          ],
+          "keywords": [
+            "Flying"
+          ],
+          "layout": "normal",
+          "mana_cost": "{U}{U}{U}{R}{R}{R}",
+          "name": "Niv-Mizzet, Parun",
+          "oracle_text": "This spell can't be countered.\nFlying\nWhenever you draw a card, Niv-Mizzet deals 1 damage to any target.\nWhenever a player casts an instant or sorcery spell, you draw a card.",
+          "type_line": "Legendary Creature \u2014 Dragon Wizard"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Toski unblocked creature combat draw MUST NOT mislink to Spirit of the Labyrinth without lock conflict \u2014 negative reverse check",
+      "tracking_note": ""
+    },
+    {
+      "category": "multi_face_cards",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "blink",
+        "source": "Ephemerate",
+        "target": "Delver of Secrets // Insectile Aberration"
+      },
+      "id": "LE-033",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Delver has upkeep transform trigger, not an ETB trigger.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Rebound"
+          ],
+          "layout": "normal",
+          "mana_cost": "{W}",
+          "name": "Ephemerate",
+          "oracle_text": "Exile target creature you control, then return it to the battlefield under its owner's control.\nRebound (If you cast this spell from your hand, exile it as it resolves. At the beginning of your next upkeep, you may cast this card from exile without paying its mana cost.)",
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [
+            {
+              "colors": [
+                "U"
+              ],
+              "mana_cost": "{U}",
+              "name": "Delver of Secrets",
+              "oracle_text": "At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform this creature.",
+              "type_line": "Creature \u2014 Human Wizard"
+            },
+            {
+              "colors": [
+                "U"
+              ],
+              "name": "Insectile Aberration",
+              "oracle_text": "Flying",
+              "type_line": "Creature \u2014 Human Insect"
+            }
+          ],
+          "cmc": 1.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Flying",
+            "Transform"
+          ],
+          "layout": "transform",
+          "mana_cost": "{U}",
+          "name": "Delver of Secrets // Insectile Aberration",
+          "oracle_text": "At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform this creature.\n//\nFlying",
+          "type_line": "Creature \u2014 Human Wizard // Creature \u2014 Human Insect"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Delver of Secrets back face Insectile Aberration MUST NOT trigger blink ETB synergies",
+      "tracking_note": ""
+    },
+    {
+      "category": "tokens_and_creature_types",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "*",
+        "source": "Dragon Fodder",
+        "target": "Smothering Tithe"
+      },
+      "id": "LE-034",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Smothering Tithe produces Treasures on opponent draws, independent of goblin creature tokens.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "R"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{R}",
+          "name": "Dragon Fodder",
+          "oracle_text": "Create two 1/1 red Goblin creature tokens.",
+          "type_line": "Sorcery"
+        },
+        {
+          "card_faces": [],
+          "cmc": 4.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Treasure"
+          ],
+          "layout": "normal",
+          "mana_cost": "{3}{W}",
+          "name": "Smothering Tithe",
+          "oracle_text": "Whenever an opponent draws a card, that player may pay {2}. If the player doesn't, you create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Smothering Tithe MUST NOT claim artifact_token usage link as its own recipient payoff from Dragon Fodder",
+      "tracking_note": ""
+    },
+    {
+      "category": "anti_synergies",
+      "evaluator_kind": "E_anti_synergy",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "forbid_positive_link": true,
+        "source": "Rest in Peace",
+        "target": "Blood Artist"
+      },
+      "id": "LE-035",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "CR 614 / 700.4: Exiled creatures never die, completely blanking Blood Artist.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Rest in Peace",
+          "oracle_text": "When this enchantment enters, exile all graveyards.\nIf a card or token would be put into a graveyard from anywhere, exile it instead.",
+          "type_line": "Enchantment"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Blood Artist",
+          "oracle_text": "Whenever this creature or another creature dies, target player loses 1 life and you gain 1 life.",
+          "type_line": "Creature \u2014 Vampire"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Rest in Peace shuts off Blood Artist death triggers (exiles instead of dying)",
+      "tracking_note": "card_intel currently has no conflict / anti-synergy edge representation"
+    },
+    {
+      "category": "anti_synergies",
+      "evaluator_kind": "E_anti_synergy",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "forbid_positive_link": true,
+        "source": "Rest in Peace",
+        "target": "Skullclamp"
+      },
+      "id": "LE-036",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Exile replacement prevents creature deaths from firing Skullclamp.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Rest in Peace",
+          "oracle_text": "When this enchantment enters, exile all graveyards.\nIf a card or token would be put into a graveyard from anywhere, exile it instead.",
+          "type_line": "Enchantment"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Rest in Peace shuts off Skullclamp equipped_dies draw triggers",
+      "tracking_note": "card_intel currently has no conflict / anti-synergy edge representation"
+    },
+    {
+      "category": "anti_synergies",
+      "evaluator_kind": "E_anti_synergy",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "forbid_positive_link": true,
+        "source": "Rest in Peace",
+        "target": "Underworld Breach"
+      },
+      "id": "LE-037",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Empty graveyard prevents paying escape exile costs.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Rest in Peace",
+          "oracle_text": "When this enchantment enters, exile all graveyards.\nIf a card or token would be put into a graveyard from anywhere, exile it instead.",
+          "type_line": "Enchantment"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "R"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{R}",
+          "name": "Underworld Breach",
+          "oracle_text": "Each nonland card in your graveyard has escape. The escape cost is equal to the card's mana cost plus exile three other cards from your graveyard. (You may cast cards from your graveyard for their escape cost.)\nAt the beginning of the end step, sacrifice this enchantment.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Rest in Peace exiles graveyards needed by Underworld Breach escape",
+      "tracking_note": "card_intel currently has no conflict / anti-synergy edge representation"
+    },
+    {
+      "category": "anti_synergies",
+      "evaluator_kind": "E_anti_synergy",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "forbid_positive_link": true,
+        "source": "Solemnity",
+        "target": "Hardened Scales"
+      },
+      "id": "LE-038",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Players can't put counters on artifacts/creatures/enchantments/lands.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{W}",
+          "name": "Solemnity",
+          "oracle_text": "Players can't get counters.\nCounters can't be put on artifacts, creatures, enchantments, or lands.",
+          "type_line": "Enchantment"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{G}",
+          "name": "Hardened Scales",
+          "oracle_text": "If one or more +1/+1 counters would be put on a creature you control, that many plus one +1/+1 counters are put on it instead.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Solemnity prevents Hardened Scales and +1/+1 counters completely",
+      "tracking_note": "card_intel currently has no conflict / anti-synergy edge representation"
+    },
+    {
+      "category": "anti_synergies",
+      "evaluator_kind": "E_anti_synergy",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "forbid_positive_link": true,
+        "source": "Solemnity",
+        "target": "Cathars' Crusade"
+      },
+      "id": "LE-039",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Counters cannot be put on creatures.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{W}",
+          "name": "Solemnity",
+          "oracle_text": "Players can't get counters.\nCounters can't be put on artifacts, creatures, enchantments, or lands.",
+          "type_line": "Enchantment"
+        },
+        {
+          "card_faces": [],
+          "cmc": 5.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}{W}{W}",
+          "name": "Cathars' Crusade",
+          "oracle_text": "Whenever a creature you control enters, put a +1/+1 counter on each creature you control.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Solemnity blanks Cathars' Crusade board buff completely",
+      "tracking_note": "card_intel currently has no conflict / anti-synergy edge representation"
+    },
+    {
+      "category": "anti_synergies",
+      "evaluator_kind": "E_anti_synergy",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "forbid_positive_link": true,
+        "source": "Collector Ouphe",
+        "target": "Sol Ring"
+      },
+      "id": "LE-040",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Activated abilities of artifacts can't be activated.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{G}",
+          "name": "Collector Ouphe",
+          "oracle_text": "Activated abilities of artifacts can't be activated.",
+          "type_line": "Creature \u2014 Ouphe"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Sol Ring",
+          "oracle_text": "{T}: Add {C}{C}.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Collector Ouphe shuts off Sol Ring mana activation",
+      "tracking_note": "card_intel currently has no conflict / anti-synergy edge representation"
+    },
+    {
+      "category": "anti_synergies",
+      "evaluator_kind": "E_anti_synergy",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "forbid_positive_link": true,
+        "source": "Stony Silence",
+        "target": "Ashnod's Altar"
+      },
+      "id": "LE-041",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Even non-mana/mana activated abilities of artifacts are disabled.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Stony Silence",
+          "oracle_text": "Activated abilities of artifacts can't be activated.",
+          "type_line": "Enchantment"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}",
+          "name": "Ashnod's Altar",
+          "oracle_text": "Sacrifice a creature: Add {C}{C}.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Stony Silence shuts off Ashnod's Altar artifact sacrifice mana",
+      "tracking_note": "card_intel currently has no conflict / anti-synergy edge representation"
+    },
+    {
+      "category": "anti_synergies",
+      "evaluator_kind": "E_anti_synergy",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "forbid_positive_link": true,
+        "source": "Torpor Orb",
+        "target": "Mulldrifter"
+      },
+      "id": "LE-042",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Creatures entering don't cause triggered abilities to trigger.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Torpor Orb",
+          "oracle_text": "Creatures entering don't cause abilities to trigger.",
+          "type_line": "Artifact"
+        },
+        {
+          "card_faces": [],
+          "cmc": 5.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Flying",
+            "Evoke"
+          ],
+          "layout": "normal",
+          "mana_cost": "{4}{U}",
+          "name": "Mulldrifter",
+          "oracle_text": "Flying\nWhen this creature enters, draw two cards.\nEvoke {2}{U} (You may cast this spell for its evoke cost. If you do, it's sacrificed when it enters.)",
+          "type_line": "Creature \u2014 Elemental"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Torpor Orb suppresses Mulldrifter ETB draw trigger",
+      "tracking_note": "card_intel currently has no conflict / anti-synergy edge representation"
+    },
+    {
+      "category": "anti_synergies",
+      "evaluator_kind": "E_anti_synergy",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "forbid_positive_link": true,
+        "source": "Spirit of the Labyrinth",
+        "target": "Rhystic Study"
+      },
+      "id": "LE-043",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Controller cannot draw more than one card per turn.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Spirit of the Labyrinth",
+          "oracle_text": "Each player can't draw more than one card each turn.",
+          "type_line": "Enchantment Creature \u2014 Spirit"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{U}",
+          "name": "Rhystic Study",
+          "oracle_text": "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Spirit of the Labyrinth neuters Rhystic Study extra draws",
+      "tracking_note": "card_intel currently has no conflict / anti-synergy edge representation"
+    },
+    {
+      "category": "anti_synergies",
+      "evaluator_kind": "E_anti_synergy",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "forbid_positive_link": true,
+        "source": "Glorious Anthem",
+        "target": "Skullclamp"
+      },
+      "id": "LE-044",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "1/1 token becomes 2/2, leaving 2/1 with Skullclamp instead of auto-dying to draw 2.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}{W}",
+          "name": "Glorious Anthem",
+          "oracle_text": "Creatures you control get +1/+1.",
+          "type_line": "Enchantment"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Glorious Anthem +1/+1 buff prevents Skullclamp from killing 1/1 Soldier tokens",
+      "tracking_note": "card_intel currently has no conflict / anti-synergy edge representation"
+    },
+    {
+      "category": "anti_synergies",
+      "evaluator_kind": "E_anti_synergy",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "forbid_positive_link": true,
+        "source": "Myojin of Seeing Winds",
+        "target": "Jace, Multiverse Architect"
+      },
+      "id": "LE-045",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Divinity counter requires casting from hand; cheating puts a 3/3 vanilla creature into play.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 10.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{7}{U}{U}{U}",
+          "name": "Myojin of Seeing Winds",
+          "oracle_text": "Myojin of Seeing Winds enters with a divinity counter on it if you cast it from your hand.\nMyojin of Seeing Winds has indestructible as long as it has a divinity counter on it.\nRemove a divinity counter from Myojin of Seeing Winds: Draw a card for each permanent you control.",
+          "type_line": "Legendary Creature \u2014 Spirit"
+        },
+        {
+          "card_faces": [],
+          "cmc": 5.0,
+          "colors": [
+            "B",
+            "R",
+            "U",
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}{U}{B}{R}",
+          "name": "Jace, Multiverse Architect",
+          "oracle_text": "At the beginning of combat on each opponent's turn, they may pay {2}. If they don't, creatures they control can't attack Jaces you control this turn.\n+1: Draw two cards, then put a card from your hand on the bottom of your library.\n\u22123: Exile another target planeswalker or creature you control. Reveal cards from the top of your library until you reveal a creature or planeswalker card. Put that card onto the battlefield and the rest on the bottom of your library in a random order.\nJace, Multiverse Architect can be your commander.",
+          "type_line": "Legendary Planeswalker \u2014 Jace"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Myojin of Seeing Winds cheated via Polymorph enters without divinity counter",
+      "tracking_note": "card_intel currently has no conflict / anti-synergy edge representation"
+    },
+    {
+      "category": "anti_synergies",
+      "evaluator_kind": "E_anti_synergy",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "forbid_positive_link": true,
+        "source": "Containment Priest",
+        "target": "Reanimate"
+      },
+      "id": "LE-046",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "If nontoken creature would enter not cast, exile it instead.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Flash"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Containment Priest",
+          "oracle_text": "Flash\nIf a nontoken creature would enter and it wasn't cast, exile it instead.",
+          "type_line": "Creature \u2014 Human Cleric"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}",
+          "name": "Reanimate",
+          "oracle_text": "Put target creature card from a graveyard onto the battlefield under your control. You lose life equal to that card's mana value.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Containment Priest exiles creatures cheated in without being cast",
+      "tracking_note": "card_intel currently has no conflict / anti-synergy edge representation"
+    },
+    {
+      "category": "anti_synergies",
+      "evaluator_kind": "E_anti_synergy",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "forbid_positive_link": true,
+        "source": "Yasharn, Implacable Earth",
+        "target": "Ashnod's Altar"
+      },
+      "id": "LE-047",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Players can't sacrifice nonland permanents to cast spells or activate abilities.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 4.0,
+          "colors": [
+            "G",
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{G}{W}",
+          "name": "Yasharn, Implacable Earth",
+          "oracle_text": "When Yasharn enters, search your library for a basic Forest card and a basic Plains card, reveal those cards, put them into your hand, then shuffle.\nPlayers can't pay life or sacrifice nonland permanents to cast spells or activate abilities.",
+          "type_line": "Legendary Creature \u2014 Elemental Boar"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}",
+          "name": "Ashnod's Altar",
+          "oracle_text": "Sacrifice a creature: Add {C}{C}.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Yasharn prevents paying life/sacrificing nonland permanents like Ashnod's Altar",
+      "tracking_note": "card_intel currently has no conflict / anti-synergy edge representation"
+    },
+    {
+      "category": "anti_synergies",
+      "evaluator_kind": "E_anti_synergy",
+      "expected": {
+        "channels": [
+          "*"
+        ],
+        "forbid_positive_link": true,
+        "source": "Grafdigger's Cage",
+        "target": "Underworld Breach"
+      },
+      "id": "LE-048",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Players can't cast spells from graveyards or libraries.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Grafdigger's Cage",
+          "oracle_text": "Creature cards in graveyards and libraries can't enter the battlefield.\nPlayers can't cast spells from graveyards or libraries.",
+          "type_line": "Artifact"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "R"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{R}",
+          "name": "Underworld Breach",
+          "oracle_text": "Each nonland card in your graveyard has escape. The escape cost is equal to the card's mana cost plus exile three other cards from your graveyard. (You may cast cards from your graveyard for their escape cost.)\nAt the beginning of the end step, sacrifice this enchantment.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Grafdigger's Cage prevents casting from graveyards (Underworld Breach)",
+      "tracking_note": "card_intel currently has no conflict / anti-synergy edge representation"
+    }
+  ]
+}

@@ -1,0 +1,2342 @@
+{
+  "cases": [
+    {
+      "category": "equipment_and_auras",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "absent_uids": [
+          "c"
+        ],
+        "attached_to": {
+          "clamp": null
+        },
+        "draws": 2,
+        "events_contain": [
+          "equip",
+          "zero_toughness",
+          "dies",
+          "draw"
+        ],
+        "events_exclude": [
+          "sacrifice"
+        ],
+        "pool": ""
+      },
+      "id": "LD-001",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "CR 704.5f: Toughness <= 0 moves to graveyard (dies), triggering 2 draws without sacrifice.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Skullclamp",
+            "uid": "clamp"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 1,
+            "uid": "c"
+          }
+        ],
+        "pool": "C",
+        "steps": [
+          {
+            "index": 2,
+            "op": "activate",
+            "sorcery_window": true,
+            "target": "c",
+            "uid": "clamp"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Skullclamp kills 1-toughness creature via SBA (not sacrifice) and draws 2",
+      "tracking_note": ""
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "draws": 2,
+        "events_exclude": [
+          "sacrifice"
+        ]
+      },
+      "id": "LD-002",
+      "level": "D_effect_resolution",
+      "polarity": "negative",
+      "rules_rationale": "CR 704.5f state-based action is not a sacrifice cost or effect.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Skullclamp",
+            "uid": "clamp"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 1,
+            "uid": "c"
+          }
+        ],
+        "pool": "C",
+        "steps": [
+          {
+            "index": 2,
+            "op": "activate",
+            "sorcery_window": true,
+            "target": "c",
+            "uid": "clamp"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Zero-toughness Skullclamp kill MUST NOT emit 'sacrifice' event",
+      "tracking_note": ""
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "absent_uids": [
+          "c"
+        ],
+        "attached_to": {
+          "clamp": null
+        },
+        "draws": 0,
+        "events_contain": [
+          "equip",
+          "zero_toughness",
+          "exile"
+        ],
+        "events_exclude": [
+          "dies",
+          "draw"
+        ]
+      },
+      "id": "LD-003",
+      "level": "D_effect_resolution",
+      "polarity": "negative",
+      "rules_rationale": "CR 614 / 700.4: Exiled creature never died, so equipped_dies triggers 0 draws.",
+      "setup": {
+        "exile_instead": true,
+        "initial_objects": [
+          {
+            "card": "Skullclamp",
+            "uid": "clamp"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 1,
+            "uid": "c"
+          }
+        ],
+        "pool": "C",
+        "steps": [
+          {
+            "index": 2,
+            "op": "activate",
+            "sorcery_window": true,
+            "target": "c",
+            "uid": "clamp"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Skullclamp under exile_instead=True draws 0 while still moving creature and detaching",
+      "tracking_note": ""
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "absent_uids": [
+          "c"
+        ],
+        "attached_to": {
+          "clamp": null
+        },
+        "draws": 2,
+        "events_contain": [
+          "equip",
+          "sacrifice",
+          "dies",
+          "add:CC",
+          "draw"
+        ],
+        "pool": "CC"
+      },
+      "id": "LD-004",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Explicit sacrifice triggers last-known equipped_dies even when toughness >= 1.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Skullclamp",
+            "uid": "clamp"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 2,
+            "uid": "c"
+          },
+          {
+            "card": "Ashnod's Altar",
+            "uid": "altar"
+          }
+        ],
+        "pool": "C",
+        "steps": [
+          {
+            "index": 2,
+            "op": "activate",
+            "sorcery_window": true,
+            "target": "c",
+            "uid": "clamp"
+          },
+          {
+            "index": 0,
+            "op": "activate",
+            "sacrifice": "c",
+            "uid": "altar"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}",
+          "name": "Ashnod's Altar",
+          "oracle_text": "Sacrifice a creature: Add {C}{C}.",
+          "type_line": "Artifact"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "2-toughness Soldier survives Skullclamp then sacrifices to Ashnod's Altar for CC + 2 draws",
+      "tracking_note": ""
+    },
+    {
+      "category": "counters_and_stat_mods",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "absent_uids": [
+          "c1"
+        ],
+        "attached_to": {
+          "clamp": null,
+          "shield": "c2"
+        },
+        "draws": 2,
+        "events_contain": [
+          "zero_toughness",
+          "dies",
+          "draw"
+        ]
+      },
+      "id": "LD-005",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Re-attaching defensive Equipment drops 1/1's net toughness to 0 and fires Skullclamp.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Skullclamp",
+            "uid": "clamp"
+          },
+          {
+            "card": "Kite Shield",
+            "uid": "shield"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 1,
+            "uid": "c1"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 2,
+            "uid": "c2"
+          }
+        ],
+        "pool": "CCC",
+        "steps": [
+          {
+            "index": 1,
+            "op": "activate",
+            "sorcery_window": true,
+            "target": "c1",
+            "uid": "shield"
+          },
+          {
+            "index": 2,
+            "op": "activate",
+            "sorcery_window": true,
+            "target": "c1",
+            "uid": "clamp"
+          },
+          {
+            "index": 1,
+            "op": "activate",
+            "sorcery_window": true,
+            "target": "c2",
+            "uid": "shield"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Kite Shield",
+          "oracle_text": "Equipped creature gets +0/+2.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Removing +0/+2 Equipment from Skullclamped 1/1 immediately kills via SBA and draws 2",
+      "tracking_note": ""
+    },
+    {
+      "category": "equipment_and_auras",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "absent_uids": [
+          "c"
+        ],
+        "attached_to": {
+          "c1": null,
+          "c2": null
+        },
+        "draws": 4
+      },
+      "id": "LD-006",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Both Skullclamps share last-known attachment to the dying 2/2 and resolve 2+2 draws.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Skullclamp",
+            "uid": "c1"
+          },
+          {
+            "card": "Skullclamp",
+            "uid": "c2"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 2,
+            "uid": "c"
+          }
+        ],
+        "pool": "CC",
+        "steps": [
+          {
+            "index": 2,
+            "op": "activate",
+            "sorcery_window": true,
+            "target": "c",
+            "uid": "c1"
+          },
+          {
+            "index": 2,
+            "op": "activate",
+            "sorcery_window": true,
+            "target": "c",
+            "uid": "c2"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Stacking two Skullclamps on a 2/2 triggers both death draws (4 cards)",
+      "tracking_note": ""
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "absent_uids": [
+          "c"
+        ],
+        "draws": 0,
+        "events_contain": [
+          "sacrifice",
+          "exile",
+          "add:CC"
+        ],
+        "events_exclude": [
+          "dies",
+          "draw"
+        ],
+        "pool": "CC"
+      },
+      "id": "LD-007",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "CR 701.17 / 614: Cost paid cleanly even though death trigger is replaced by exile.",
+      "setup": {
+        "exile_instead": true,
+        "initial_objects": [
+          {
+            "card": "Skullclamp",
+            "uid": "clamp"
+          },
+          {
+            "card": "Ashnod's Altar",
+            "uid": "altar"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 2,
+            "uid": "c"
+          }
+        ],
+        "pool": "C",
+        "steps": [
+          {
+            "index": 2,
+            "op": "activate",
+            "sorcery_window": true,
+            "target": "c",
+            "uid": "clamp"
+          },
+          {
+            "index": 0,
+            "op": "activate",
+            "sacrifice": "c",
+            "uid": "altar"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}",
+          "name": "Ashnod's Altar",
+          "oracle_text": "Sacrifice a creature: Add {C}{C}.",
+          "type_line": "Artifact"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Sacrificing Skullclamped creature under exile_instead still pays Ashnod's Altar CC while preventing draw",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "absent_uids": [
+          "stone"
+        ],
+        "draws": 1,
+        "pool": "CGU",
+        "present_uids": [
+          "ring",
+          "elf",
+          "signet"
+        ]
+      },
+      "id": "LD-008",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Sol Ring CC pays {1} Mind Stone sac, leaving C + G + U and 1 drawn card.",
+      "setup": {
+        "identity": "GU",
+        "initial_objects": [
+          {
+            "card": "Sol Ring",
+            "uid": "ring"
+          },
+          {
+            "card": "Mind Stone",
+            "uid": "stone"
+          },
+          {
+            "card": "Llanowar Elves",
+            "toughness": 1,
+            "uid": "elf"
+          },
+          {
+            "card": "Arcane Signet",
+            "uid": "signet"
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "uid": "ring"
+          },
+          {
+            "index": 1,
+            "op": "activate",
+            "uid": "stone"
+          },
+          {
+            "index": 0,
+            "op": "activate",
+            "uid": "elf"
+          },
+          {
+            "color": "U",
+            "index": 0,
+            "op": "activate",
+            "uid": "signet"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Sol Ring",
+          "oracle_text": "{T}: Add {C}{C}.",
+          "type_line": "Artifact"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Mind Stone",
+          "oracle_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+          "type_line": "Artifact"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{G}",
+          "name": "Llanowar Elves",
+          "oracle_text": "{T}: Add {G}.",
+          "type_line": "Creature \u2014 Elf Druid"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Arcane Signet",
+          "oracle_text": "{T}: Add one mana of any color in your commander's color identity.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Multi-source mana sequence (Sol Ring -> Mind Stone sac draw + Elf + Signet) ends with CGU",
+      "tracking_note": ""
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "pool": "",
+        "restricted_count": 0
+      },
+      "id": "LD-009",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "CR 500.4: Unused floating mana empties across steps/turns.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Sol Ring",
+            "uid": "ring"
+          },
+          {
+            "card": "Omen Hawker",
+            "toughness": 1,
+            "uid": "h"
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "uid": "ring"
+          },
+          {
+            "index": 0,
+            "op": "activate",
+            "uid": "h"
+          },
+          {
+            "op": "next_turn"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Sol Ring",
+          "oracle_text": "{T}: Add {C}{C}.",
+          "type_line": "Artifact"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{U}",
+          "name": "Omen Hawker",
+          "oracle_text": "{T}: Add {C}{U}. Spend this mana only to activate abilities.",
+          "type_line": "Creature \u2014 Octopus Advisor"
+        }
+      ],
+      "support_status": "supported",
+      "title": "next_turn empties both unrestricted and restricted mana pools",
+      "tracking_note": ""
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "pool": "",
+        "restricted_count": 1
+      },
+      "id": "LD-010",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Paying {1} noncreature Sol Ring from pool='C' leaves Ziggurat's restricted unit untouched.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Ancient Ziggurat",
+            "uid": "zig"
+          }
+        ],
+        "pool": "C",
+        "steps": [
+          {
+            "color": "G",
+            "index": 0,
+            "op": "activate",
+            "uid": "zig"
+          },
+          {
+            "card": "Sol Ring",
+            "op": "pay_printed_mana"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Ancient Ziggurat",
+          "oracle_text": "{T}: Add one mana of any color. Spend this mana only to cast a creature spell.",
+          "type_line": "Land"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Sol Ring",
+          "oracle_text": "{T}: Add {C}{C}.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Restricted creature mana preserved after casting Sol Ring with unrestricted C first (wait: reverse order checks pool conservation)",
+      "tracking_note": ""
+    },
+    {
+      "category": "equipment_and_auras",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "attached_to": {
+          "gear": "c"
+        }
+      },
+      "id": "LD-011",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Tap-to-attach gear should retain tapped state alongside attachment.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Tap Gear",
+            "uid": "gear"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 2,
+            "uid": "c"
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "sorcery_window": true,
+            "target": "c",
+            "uid": "gear"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Tap Gear",
+          "oracle_text": "{T}, Equip {0}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Attach ability with cost.tap=True preserves tapped=True after attaching",
+      "tracking_note": "mechanics_lab.py:170 overwrites objects[source] using stale obj without tapped=True"
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "events_exclude": [
+          "exile"
+        ]
+      },
+      "id": "LD-012",
+      "level": "D_effect_resolution",
+      "polarity": "negative",
+      "rules_rationale": "Leyline only affects opponents' cards; controller permanents still go to graveyard.",
+      "setup": {
+        "exile_instead": false,
+        "initial_objects": [
+          {
+            "card": "Leyline of the Void",
+            "uid": "ley"
+          },
+          {
+            "card": "Mind Stone",
+            "uid": "ms"
+          }
+        ],
+        "pool": "C",
+        "steps": [
+          {
+            "index": 1,
+            "op": "activate",
+            "uid": "ms"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 4.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{B}{B}",
+          "name": "Leyline of the Void",
+          "oracle_text": "If this card is in your opening hand, you may begin the game with it on the battlefield.\nIf a card would be put into an opponent's graveyard from anywhere, exile it instead.",
+          "type_line": "Enchantment"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Mind Stone",
+          "oracle_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Opponent-only Leyline of the Void replacement must NOT exile controller Mind Stone sacrifice",
+      "tracking_note": ""
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "draws": 2,
+        "graveyard_len": 2
+      },
+      "id": "LD-013",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "CR 603.3: Trigger on sacrificed clamped creature resolves even if Deadly Dispute is countered.",
+      "setup": {
+        "hand": [
+          "Deadly Dispute"
+        ],
+        "initial_objects": [
+          {
+            "attached_to": "c",
+            "card": "Skullclamp",
+            "uid": "clamp"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 2,
+            "uid": "c"
+          }
+        ],
+        "library": [
+          "Soldier",
+          "Soldier",
+          "Soldier"
+        ],
+        "pool": "CB",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "sacrifices": [
+              "c"
+            ]
+          },
+          {
+            "index": 0,
+            "op": "counter"
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Treasure"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Deadly Dispute",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards and create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Countering Deadly Dispute prevents 2 draws and Treasure while keeping independent Skullclamp trigger (2 draws)",
+      "tracking_note": ""
+    },
+    {
+      "category": "tokens_and_creature_types",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "draws": 6
+      },
+      "id": "LD-014",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Matches SPELL_LAB.md canonical 6-draw sequence with independent token IDs.",
+      "setup": {
+        "hand": [
+          "Raise the Alarm",
+          "Deadly Dispute",
+          "Village Rites"
+        ],
+        "initial_objects": [
+          {
+            "card": "Skullclamp",
+            "uid": "clamp"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 2,
+            "uid": "bear"
+          }
+        ],
+        "library": [
+          "Soldier",
+          "Soldier",
+          "Soldier",
+          "Soldier",
+          "Soldier",
+          "Soldier"
+        ],
+        "pool": "CCCWBB",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast"
+          },
+          {
+            "op": "resolve"
+          },
+          {
+            "index": 2,
+            "op": "use_permanent",
+            "sorcery_window": true,
+            "target": "bear",
+            "uid": "clamp"
+          },
+          {
+            "index": 0,
+            "op": "cast",
+            "sacrifices": [
+              "bear"
+            ]
+          },
+          {
+            "op": "resolve"
+          },
+          {
+            "op": "resolve"
+          },
+          {
+            "color": "B",
+            "index": 0,
+            "op": "use_permanent",
+            "uid": "token-3"
+          },
+          {
+            "index": 0,
+            "op": "cast",
+            "sacrifices": [
+              "token-1"
+            ]
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Raise the Alarm",
+          "oracle_text": "Create two 1/1 white Soldier creature tokens.",
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Treasure"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Deadly Dispute",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards and create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}",
+          "name": "Village Rites",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice a creature.\nDraw two cards.",
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Resolving Raise the Alarm + Deadly Dispute + Treasure + Village Rites yields 6 gross draws (CCCWBB pool)",
+      "tracking_note": ""
+    },
+    {
+      "category": "tokens_and_creature_types",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "draws": 6
+      },
+      "id": "LD-015",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Equivalent multiset WBBCCC should resolve identically to CCCWBB rather than burning B pips for generic {1}.",
+      "setup": {
+        "hand": [
+          "Raise the Alarm",
+          "Deadly Dispute",
+          "Village Rites"
+        ],
+        "initial_objects": [
+          {
+            "card": "Skullclamp",
+            "uid": "clamp"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 2,
+            "uid": "bear"
+          }
+        ],
+        "library": [
+          "Soldier",
+          "Soldier",
+          "Soldier",
+          "Soldier",
+          "Soldier",
+          "Soldier"
+        ],
+        "pool": "WBBCCC",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast"
+          },
+          {
+            "op": "resolve"
+          },
+          {
+            "index": 2,
+            "op": "use_permanent",
+            "sorcery_window": true,
+            "target": "bear",
+            "uid": "clamp"
+          },
+          {
+            "index": 0,
+            "op": "cast",
+            "sacrifices": [
+              "bear"
+            ]
+          },
+          {
+            "op": "resolve"
+          },
+          {
+            "op": "resolve"
+          },
+          {
+            "color": "B",
+            "index": 0,
+            "op": "use_permanent",
+            "uid": "token-3"
+          },
+          {
+            "index": 0,
+            "op": "cast",
+            "sacrifices": [
+              "token-1"
+            ]
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Raise the Alarm",
+          "oracle_text": "Create two 1/1 white Soldier creature tokens.",
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Treasure"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Deadly Dispute",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards and create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}",
+          "name": "Village Rites",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice a creature.\nDraw two cards.",
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Pool-order independence in canonical spell_lab chain (pool='WBBCCC' fails FIFO burn bug)",
+      "tracking_note": "FIFO _pay burns B on Raise/Clamp generic costs instead of C"
+    },
+    {
+      "category": "draw_and_card_advantage",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "draws": 1,
+        "lost": true
+      },
+      "id": "LD-016",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Attempting to draw 2 from a 1-card library draws 1 and sets SBA loss flag.",
+      "setup": {
+        "hand": [
+          "Divination"
+        ],
+        "library": [
+          "Soldier"
+        ],
+        "pool": "CCUU",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "sorcery_window": true
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{U}",
+          "name": "Divination",
+          "oracle_text": "Draw two cards.",
+          "type_line": "Sorcery"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Drawing more cards than remaining library sets lost=True (CR 704.5b)",
+      "tracking_note": ""
+    },
+    {
+      "category": "graveyard_and_recursion",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "draws": 2,
+        "graveyard_len": 2
+      },
+      "id": "LD-017",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "CR 111.7: Tokens cease to exist outside battlefield; only the 2 spells stay in graveyard.",
+      "setup": {
+        "hand": [
+          "Raise the Alarm",
+          "Village Rites"
+        ],
+        "library": [
+          "Soldier",
+          "Soldier"
+        ],
+        "pool": "CCCWB",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast"
+          },
+          {
+            "op": "resolve"
+          },
+          {
+            "index": 0,
+            "op": "cast",
+            "sacrifices": [
+              "token-1"
+            ]
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Raise the Alarm",
+          "oracle_text": "Create two 1/1 white Soldier creature tokens.",
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}",
+          "name": "Village Rites",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice a creature.\nDraw two cards.",
+          "type_line": "Instant"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Sacrificed token ceases to exist cleanly without leaving a card in graveyard",
+      "tracking_note": ""
+    },
+    {
+      "category": "alternative_costs",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "draws": 2,
+        "graveyard_len": 2
+      },
+      "id": "LD-018",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Discarding an unused card from hand pays additional cost and goes to graveyard.",
+      "setup": {
+        "hand": [
+          "Bargain Draw",
+          "Divination"
+        ],
+        "library": [
+          "Soldier",
+          "Soldier"
+        ],
+        "pool": "CB",
+        "steps": [
+          {
+            "discard": 1,
+            "index": 0,
+            "op": "cast"
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Bargain Draw",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice an artifact or discard a card.\nDraw two cards.",
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "U"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{U}",
+          "name": "Divination",
+          "oracle_text": "Draw two cards.",
+          "type_line": "Sorcery"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Alternative discard payment on bargain spell routes discarded card to graveyard",
+      "tracking_note": ""
+    },
+    {
+      "category": "graveyard_and_recursion",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "draws": 2,
+        "exile_len": 1,
+        "graveyard_len": 1
+      },
+      "id": "LD-019",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Departed nontoken card goes to exile under exile_instead while Dispute still resolves to graveyard.",
+      "setup": {
+        "exile_instead": true,
+        "hand": [
+          "Deadly Dispute"
+        ],
+        "initial_objects": [
+          {
+            "card": "Soldier",
+            "toughness": 2,
+            "uid": "c"
+          }
+        ],
+        "library": [
+          "Soldier",
+          "Soldier"
+        ],
+        "pool": "CB",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "sacrifices": [
+              "c"
+            ]
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Treasure"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Deadly Dispute",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards and create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+          "type_line": "Instant"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Deadly Dispute under exile_instead moves sacrificed non-token creature to exile instead of graveyard",
+      "tracking_note": ""
+    },
+    {
+      "category": "tokens_and_creature_types",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "graveyard_len": 1,
+        "present_uids": [
+          "token-1",
+          "token-2"
+        ]
+      },
+      "id": "LD-020",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Dragon Fodder puts two distinct Goblin token IDs onto board.",
+      "setup": {
+        "hand": [
+          "Dragon Fodder"
+        ],
+        "pool": "CR",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "sorcery_window": true
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "R"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{R}",
+          "name": "Dragon Fodder",
+          "oracle_text": "Create two 1/1 red Goblin creature tokens.",
+          "type_line": "Sorcery"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Dragon Fodder creates two tokens and preserves pool after sorcery cast",
+      "tracking_note": ""
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "draws": 2,
+        "graveyard_len": 2
+      },
+      "id": "LD-021",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Sacrificing sole creature puts it + Conviction in graveyard and draws 2.",
+      "setup": {
+        "hand": [
+          "Corrupted Conviction"
+        ],
+        "initial_objects": [
+          {
+            "card": "Soldier",
+            "toughness": 1,
+            "uid": "c"
+          }
+        ],
+        "library": [
+          "Soldier",
+          "Soldier"
+        ],
+        "pool": "B",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "sacrifices": [
+              "c"
+            ]
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}",
+          "name": "Corrupted Conviction",
+          "oracle_text": "As an additional cost to cast this spell, sacrifice a creature.\nDraw two cards.",
+          "type_line": "Instant"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Corrupted Conviction sacrifices one creature and resolves 2 draws with empty battlefield",
+      "tracking_note": ""
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "absent_uids": [
+          "ms"
+        ],
+        "draws": 1,
+        "events_contain": [
+          "tap",
+          "sacrifice",
+          "exile",
+          "draw"
+        ],
+        "events_exclude": [
+          "graveyard"
+        ]
+      },
+      "id": "LD-022",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Under global exile replacement, sacrificed non-creature Mind Stone still resolves its draw ability.",
+      "setup": {
+        "exile_instead": true,
+        "initial_objects": [
+          {
+            "card": "Mind Stone",
+            "uid": "ms"
+          }
+        ],
+        "pool": "C",
+        "steps": [
+          {
+            "index": 1,
+            "op": "activate",
+            "uid": "ms"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Mind Stone",
+          "oracle_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Mind Stone under exile_instead still produces draw and marks exile rather than graveyard",
+      "tracking_note": ""
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "absent_uids": [
+          "cs"
+        ],
+        "draws": 1,
+        "events_contain": [
+          "sacrifice",
+          "graveyard",
+          "draw"
+        ]
+      },
+      "id": "LD-023",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Zero-mana free-sacrifice ability works even while tapped.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Commander's Sphere",
+            "tapped": true,
+            "uid": "cs"
+          }
+        ],
+        "steps": [
+          {
+            "index": 1,
+            "op": "activate",
+            "uid": "cs"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}",
+          "name": "Commander's Sphere",
+          "oracle_text": "{T}: Add one mana of any color in your commander's color identity.\nSacrifice this artifact: Draw a card.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Commander's Sphere sacrifices for draw without needing tap cost or mana",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "absent_uids": [
+          "c"
+        ],
+        "events_contain": [
+          "tap",
+          "sacrifice",
+          "dies",
+          "add:BB"
+        ],
+        "pool": "BB"
+      },
+      "id": "LD-024",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Creature sacrifice + tap yields two black mana.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Phyrexian Tower",
+            "uid": "tw"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 1,
+            "uid": "c"
+          }
+        ],
+        "steps": [
+          {
+            "index": 1,
+            "op": "activate",
+            "sacrifice": "c",
+            "uid": "tw"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "name": "Phyrexian Tower",
+          "oracle_text": "{T}: Add {C}.\n{T}, Sacrifice a creature: Add {B}{B}.",
+          "type_line": "Legendary Land"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Phyrexian Tower taps and sacrifices creature to produce BB without extra mana",
+      "tracking_note": ""
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "absent_uids": [
+          "lp"
+        ],
+        "events_contain": [
+          "tap",
+          "sacrifice",
+          "graveyard",
+          "add:R"
+        ],
+        "pool": "R"
+      },
+      "id": "LD-025",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "One-shot treasure-style mana artifact resolves R cleanly.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Lotus Petal",
+            "uid": "lp"
+          }
+        ],
+        "steps": [
+          {
+            "color": "R",
+            "index": 0,
+            "op": "activate",
+            "uid": "lp"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 0.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{0}",
+          "name": "Lotus Petal",
+          "oracle_text": "{T}, Sacrifice this artifact: Add one mana of any color.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Lotus Petal sacrifices itself and adds chosen colored mana",
+      "tracking_note": ""
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "absent_uids": [
+          "seal"
+        ],
+        "events_contain": [
+          "sacrifice",
+          "graveyard"
+        ]
+      },
+      "id": "LD-026",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Unsupported enchantment self-sacrifice prevents execution in mechanics_lab.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Seal of Cleansing",
+            "uid": "seal"
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "uid": "seal"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Seal of Cleansing",
+          "oracle_text": "Sacrifice this enchantment: Destroy target artifact or enchantment.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Seal of Cleansing sacrifices itself to resolve artifact/enchantment removal",
+      "tracking_note": "Seal of Cleansing unparsed in mechanics.py"
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "events_exclude": [
+          "dies",
+          "exile"
+        ]
+      },
+      "id": "LD-027",
+      "level": "D_effect_resolution",
+      "polarity": "negative",
+      "rules_rationale": "CR 614: Blightsteel shuffles into library instead of entering graveyard; never dies or goes to exile.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Blightsteel Colossus",
+            "toughness": 11,
+            "uid": "bsc"
+          },
+          {
+            "card": "Ashnod's Altar",
+            "uid": "alt"
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "sacrifice": "bsc",
+            "uid": "alt"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 12.0,
+          "colors": [],
+          "keywords": [
+            "Indestructible",
+            "Trample",
+            "Infect"
+          ],
+          "layout": "normal",
+          "mana_cost": "{12}",
+          "name": "Blightsteel Colossus",
+          "oracle_text": "Trample, infect, indestructible\nIf Blightsteel Colossus would be put into a graveyard from anywhere, reveal Blightsteel Colossus and shuffle it into its owner's library instead.",
+          "type_line": "Artifact Creature \u2014 Phyrexian Golem"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}",
+          "name": "Ashnod's Altar",
+          "oracle_text": "Sacrifice a creature: Add {C}{C}.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Valki // Tibalt MDFC back face or Blightsteel shuffle replacement on graveyard \u2014 shuffle instead of exile/dies",
+      "tracking_note": ""
+    },
+    {
+      "category": "counters_and_stat_mods",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "attached_to": {
+          "clamp": "c1",
+          "shield": "c1"
+        },
+        "draws": 0,
+        "present_uids": [
+          "c1"
+        ]
+      },
+      "id": "LD-028",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Cumulative toughness 1 + 2 - 1 = 2 > 0 preserves creature cleanly.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Skullclamp",
+            "uid": "clamp"
+          },
+          {
+            "card": "Kite Shield",
+            "uid": "shield"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 1,
+            "uid": "c1"
+          }
+        ],
+        "pool": "CC",
+        "steps": [
+          {
+            "index": 1,
+            "op": "activate",
+            "sorcery_window": true,
+            "target": "c1",
+            "uid": "shield"
+          },
+          {
+            "index": 2,
+            "op": "activate",
+            "sorcery_window": true,
+            "target": "c1",
+            "uid": "clamp"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Skullclamp",
+          "oracle_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Kite Shield",
+          "oracle_text": "Equipped creature gets +0/+2.\nEquip {1}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Equipping Kite Shield (+0/+2) onto 1/1 before Skullclamp keeps creature alive (0 draws)",
+      "tracking_note": ""
+    },
+    {
+      "category": "equipment_and_auras",
+      "evaluator_kind": "D_lab_resolution",
+      "expected": {
+        "attached_to": {
+          "greaves": "c"
+        }
+      },
+      "id": "LD-029",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Lightning Greaves has unsupported keyword line alongside Equip {0}, blocking partial lab resolution.",
+      "setup": {
+        "initial_objects": [
+          {
+            "card": "Lightning Greaves",
+            "uid": "greaves"
+          },
+          {
+            "card": "Soldier",
+            "toughness": 2,
+            "uid": "c"
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "op": "activate",
+            "sorcery_window": true,
+            "target": "c",
+            "uid": "greaves"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Lightning Greaves",
+          "oracle_text": "Equipped creature has haste and shroud. (It can't be the target of spells or abilities.)\nEquip {0}",
+          "type_line": "Artifact \u2014 Equipment"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Equipped Lightning Greaves attaches at {0} cost cleanly after next_turn",
+      "tracking_note": ""
+    },
+    {
+      "category": "multi_face_cards",
+      "evaluator_kind": "D_spell_resolution",
+      "expected": {
+        "draws": 1
+      },
+      "id": "LD-030",
+      "level": "D_effect_resolution",
+      "polarity": "positive",
+      "rules_rationale": "Casting Depose taps creature and draws 1 card.",
+      "setup": {
+        "hand": [
+          "Depose // Deploy"
+        ],
+        "library": [
+          "Soldier"
+        ],
+        "pool": "CW",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast"
+          },
+          {
+            "op": "resolve"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [
+            {
+              "colors": [],
+              "mana_cost": "{1}{W/U}",
+              "name": "Depose",
+              "oracle_text": "Tap target creature.\nDraw a card.",
+              "type_line": "Instant"
+            },
+            {
+              "colors": [],
+              "mana_cost": "{2}{W}{U}",
+              "name": "Deploy",
+              "oracle_text": "Create two 1/1 colorless Thopter artifact creature tokens with flying, then you gain 1 life for each creature you control.",
+              "type_line": "Instant"
+            }
+          ],
+          "cmc": 6.0,
+          "colors": [
+            "U",
+            "W"
+          ],
+          "keywords": [],
+          "layout": "split",
+          "mana_cost": "{1}{W/U} // {2}{W}{U}",
+          "name": "Depose // Deploy",
+          "oracle_text": "Tap target creature.\nDraw a card.\n//\nCreate two 1/1 colorless Thopter artifact creature tokens with flying, then you gain 1 life for each creature you control.",
+          "type_line": "Instant // Instant"
+        },
+        {
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": null,
+          "name": "Soldier",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Soldier"
+        }
+      ],
+      "support_status": "unsupported_mechanic",
+      "title": "Multi-face Depose // Deploy front face casts in spell_lab without dropping Deploy text (unsupported multi-face)",
+      "tracking_note": ""
+    }
+  ]
+}

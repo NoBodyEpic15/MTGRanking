@@ -1,5 +1,14 @@
 # MTGRanking — Project Plan & Live Progress
 
+## 2026-12-16 — PR #32 Blind Draw Evaluation v1 Complete (`docs/blind-draw-v1-results`)
+
+- Completed joint blind review & frozen adjudication (`90 true / 10 false`, `0` contradictions, `100.0%` binary agreement / `Cohen's κ = 1.0000` across `84` doubly-labeled cards; `R1=844af661...`, `R2=be01aa5f...`, frozen `answers.csv=77c377c8...` strictly outside Git) prior to reading any PR #32 outputs, reproducing `draw_results.json` `76/76` bit-for-bit on the development set.
+- Executed one-shot blind scoring (`N = 100`) on frozen PR #32 (`ecb1ec62`) and audited current `main` (`0739ffb`), documented in [`BLIND_DRAW_V1_RESULTS.md`](docs/validation/BLIND_DRAW_V1_RESULTS.md) and [`BLIND_DRAW_REVIEW_STATUS.md`](docs/validation/BLIND_DRAW_REVIEW_STATUS.md):
+  - `baseline` (`signals.extract_profile`): **`86.0%`** (`TP=76, FP=0, TN=10, FN=14`, **Precision `100.0%`**) at `ecb1ec62`, regressing to **`81.0%`** (`TP=71, FN=19`, `0` FPs) on `0739ffb` (`3` fixed vs. `8` new misses from modal bullets, two-comma conditionals, Saga headers, and `For each` preambles).
+  - `grammar` (`draw_methods.grammar`): **`77.0%`** overall / **`95.1%` attempted accuracy** (`TP=70, FP=0, TN=7, FN=4`, `19` abstentions `+16/-3`, **Precision `100.0%`**).
+  - `ml` (`DrawNB`): **`59.0%`** (`TP=51, FP=2, TN=8, FN=39`); `hybrid` (`grammar` + `DrawNB` fallback): **`80.0%`** (`TP=72, FP=2, TN=8, FN=18`, introducing the only 2 FPs on *Phyrexian Tyranny* and *Psychic Corrosion*).
+- Sensitivity check flipping the 3 boundary cards (*Soul Ransom*, *Vibranium Strike Gauntlets*, *Epiphany Storm*) to `87/13` kept the identical architecture order (`baseline` `89%`/`84%` > `hybrid` `81%` > `grammar` `79%` overall / `97.5%` attempted > `ml` `58%`). Recommended rejecting naive NB fallback, unifying deterministic grammar + keyword extraction cleanly, keeping v1 sealed against tuning, and building a balanced ~`50/50` stratified v2 corpus ([`CODEX_NEXT_ACTIONS.md`](docs/validation/CODEX_NEXT_ACTIONS.md)).
+
 ## 2026-12-16 — Cloud Deployment Readiness, Cold-Start UX & Boardwipe Game Logger (`feat/deploy-readiness-and-wipe-logger`)
 
 - Verified [`engine/Dockerfile`](engine/Dockerfile) builds cleanly on `main` (`df6552e`) and starts `uvicorn app.main:app` with passing `/health`, `/api/v1/samples`, `POST /api/v1/analyze` (`precon_simic`), and CORS preflight (`OPTIONS`) responses.

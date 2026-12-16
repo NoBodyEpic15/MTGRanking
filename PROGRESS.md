@@ -67,6 +67,16 @@ Every deck evaluation answers 3 distinct questions:
 
 ---
 
+## 2026-12-16 — First typed sacrifice choices
+
+- Follow-up to #30. [Updated audit](engine/benchmarks/MECHANICS_AUDIT.md)
+  covers choice groups and actor restrictions. 44 additional matching
+  sacrifice-provider records. Three known misses resolved, eight remain
+  across both diagnostic sets. No rating or simulator changes.
+- Rebuild optional snapshots. Next validate unseen alternative costs and
+  distinguish controller, target player and opponent for draw. Keep the
+  grouped decision intact when implementing payments and death events.
+
 ## 2026-12-16 — Oracle mechanics audit supersedes the earlier pause
 
 - Started from merged main 596d3a0. [Audit, limitations and reproduction](engine/benchmarks/MECHANICS_AUDIT.md).

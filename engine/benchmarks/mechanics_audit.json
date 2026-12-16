@@ -154,7 +154,7 @@
       "cue": "sacrifice_creature",
       "expected": true,
       "name": "Deadly Dispute",
-      "observed": false
+      "observed": true
     },
     {
       "cue": "sacrifice_creature",
@@ -277,7 +277,7 @@
     "sacrifice_creature": {
       "compiled": 0,
       "mention": 1733,
-      "provider": 473,
+      "provider": 517,
       "rank_1_1000_mentions": 47
     }
   },
@@ -673,13 +673,13 @@
       "cue": "sacrifice_creature",
       "expected": true,
       "name": "Buzzard-Wasp Colony",
-      "observed": false
+      "observed": true
     },
     {
       "cue": "sacrifice_creature",
       "expected": true,
       "name": "Disturbing Mirth",
-      "observed": false
+      "observed": true
     },
     {
       "cue": "sacrifice_creature",
@@ -724,7 +724,7 @@
       "back_signal": 441,
       "compiled_effect": 487,
       "front_text": 36271,
-      "front_text_signal": 16833,
+      "front_text_signal": 16842,
       "multiple_faces": 3387,
       "records": 39414
     },
@@ -735,7 +735,7 @@
       "back_signal": 435,
       "compiled_effect": 466,
       "front_text": 32311,
-      "front_text_signal": 15358,
+      "front_text_signal": 15367,
       "multiple_faces": 846,
       "records": 32654
     },
@@ -743,7 +743,7 @@
       "back_signal": 25,
       "compiled_effect": 23,
       "front_text": 992,
-      "front_text_signal": 396,
+      "front_text_signal": 397,
       "multiple_faces": 25,
       "records": 992
     }

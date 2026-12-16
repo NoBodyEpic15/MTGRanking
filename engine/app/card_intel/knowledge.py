@@ -13,7 +13,7 @@ from app.config import get_settings
 
 # Bump for incompatible file format changes. Rule edits invalidate the file automatically.
 FORMAT = 1
-RULES = ("signals.py", "requirements.py", "attributes.py", "knowledge.py")
+RULES = ("signals.py", "requirements.py", "attributes.py", "knowledge.py", "sacrifice.py")
 FIELDS = ("name", "layout", "type_line", "oracle_text", "mana_cost", "cmc", "colors", "keywords")
 
 

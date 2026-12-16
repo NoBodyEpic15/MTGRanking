@@ -1,0 +1,134 @@
+code,name,colors,commander_themes,other_themes,strongest_direct,controls,control_hits,wins,ties,losses
+c20,Arcane Maelstrom,GRU,spellslinger,,28,5,5,5,0,0
+c20,Enhanced Evolution,BGU,mutate,,14,3,0,3,0,0
+c20,Ruthless Regiment,BRW,kindred:human,tokens,28,7,7,7,0,0
+c20,Symbiotic Swarm,BGW,graveyard,,3,4,0,4,0,0
+c20,Timeless Wisdom,RUW,extra_draw|cycling,discard,35,10,10,10,0,0
+znc,Land's Wrath,GRW,landfall|counters,kindred:human,17,8,6,8,0,0
+znc,Sneak Attack,BU,kindred:rogue,,22,5,2,5,0,0
+cmr,Arm for Battle,RW,equipment|auras,,14,4,2,4,0,0
+cmr,Reap the Tides,GU,landfall,,18,5,5,5,0,0
+khc,Elven Empire,BG,kindred:elf,,39,4,1,4,0,0
+khc,Phantom Premonition,UW,foretell,blink,10,3,0,3,0,0
+c21,Lorehold Legacies,RW,artifacts,,40,4,4,4,0,0
+c21,Prismari Performance,RU,spellslinger,,35,3,3,3,0,0
+c21,Quantum Quandrix,GU,tokens,,21,6,6,6,0,0
+c21,Silverquill Statement,BW,,planeswalkers|tokens,0,3,0,0,3,0
+c21,Witherbloom Witchcraft,BG,lifegain,tokens,25,4,4,4,0,0
+afc,Aura of Courage,GUW,equipment|auras,,15,7,0,7,0,0
+afc,Draconic Rage,GR,dice,kindred:dragon,9,3,0,3,0,0
+afc,Dungeons of Death,BUW,dungeons,,5,9,0,9,0,0
+afc,Planar Portal,BR,exile_cast,tokens,6,3,0,3,0,0
+mic,Coven Counters,GW,counters,kindred:human,6,3,0,3,0,0
+mic,Undead Unleashed,BU,kindred:zombie,tokens|aristocrats,20,5,1,4,0,1
+voc,Spirit Squadron,UW,kindred:spirit,,23,3,2,3,0,0
+voc,Vampiric Bloodline,BR,kindred:vampire,artifacts,33,3,1,3,0,0
+nec,Buckle Up,UW,vehicles,artifacts,15,3,0,3,0,0
+ncc,Bedecked Brokers,GUW,,,0,7,0,0,7,0
+ncc,Cabaretti Cacophony,GRW,,tokens,0,8,0,0,8,0
+ncc,Maestros Massacre,BRU,spellslinger,tokens,31,6,6,6,0,0
+ncc,Obscura Operation,BUW,,extra_draw,0,9,0,0,9,0
+ncc,Riveteers Rampage,BGR,blitz,tokens,27,2,2,2,0,0
+clb,Draconic Dissent,RU,kindred:dragon,noncreature,12,3,1,3,0,0
+clb,Exit from Exile,GR,exile_cast,,7,3,0,3,0,0
+clb,Mind Flayarrrs,BU,kindred:horror,extra_draw,31,5,1,5,0,0
+clb,Party Time,BW,party,,39,4,1,4,0,0
+dmc,Legends' Legacy,BRW,legendary_creatures,historic,28,7,7,7,0,0
+dmc,Painbow,BGRUW,multicolored,,36,4,3,4,0,0
+40k,Forces of the Imperium,BUW,,tokens,0,9,0,0,9,0
+40k,Necron Dynasties,B,,artifacts|graveyard,0,1,0,0,1,0
+40k,The Ruinous Powers,BRU,,spellslinger|kindred:demon|tokens,0,6,0,0,6,0
+40k,Tyranid Swarm,GRU,,counters,0,5,0,0,5,0
+brc,Mishra's Burnished Banner,BRU,artifacts,historic|tokens,36,6,6,6,0,0
+brc,Urza's Iron Alliance,BUW,artifacts,,27,9,3,8,1,0
+scd,Chaos Incarnate,BR,,spellslinger,0,2,0,0,2,0
+scd,Draconic Destruction,GR,kindred:dragon,,20,2,0,2,0,0
+scd,First Flight,UW,,,0,3,0,0,3,0
+scd,Grave Danger,BU,kindred:zombie,tokens,26,4,0,4,0,0
+scd,Token Triumph,GW,,landfall,0,3,0,0,3,0
+onc,Corrupting Influence,BGW,poison,,14,4,0,4,0,0
+onc,Rebellion Rising,RW,tokens,,30,4,3,4,0,0
+moc,Call for Backup,GRW,counters,,21,8,6,8,0,0
+moc,Cavalry Charge,BUW,kindred:knight,,32,9,1,9,0,0
+moc,Divine Convocation,RUW,convoke,noncreature|extra_draw,17,10,0,10,0,0
+moc,Growing Threat,BW,kindred:phyrexian|artifacts,tokens,20,4,0,4,0,0
+moc,Tinker Time,GRU,artifacts,landfall,9,5,2,4,0,1
+ltc,Elven Council,GU,kindred:elf,,19,6,3,6,0,0
+ltc,Food and Fellowship,BGW,lifegain,artifacts|tokens,12,4,4,3,0,1
+ltc,Riders of Rohan,RUW,kindred:human,,28,10,9,10,0,0
+ltc,The Hosts of Mordor,BRU,,spellslinger|cycling,0,6,0,0,6,0
+cmm,Eldrazi Unbound,,big_colorless,,15,0,0,0,0,0
+cmm,Enduring Enchantments,BGW,enchantments,landfall,41,4,4,4,0,0
+cmm,Planeswalker Party,RUW,planeswalkers,noncreature,17,10,0,10,0,0
+cmm,Sliver Swarm,BGRUW,kindred:sliver,,40,4,0,4,0,0
+woc,Fae Dominion,BU,kindred:faerie,,27,5,1,5,0,0
+woc,Virtue and Valor,GW,auras,enchantments,20,3,1,3,0,0
+who,Blast from the Past,GUW,historic,legendary_creatures,49,7,7,7,0,0
+who,Masters of Evil,BRU,,artifacts,0,6,1,0,5,1
+who,Paradox Power,GRU,,spellslinger|kindred:human,0,5,1,0,4,1
+who,Timey-Wimey,RUW,,,0,10,0,0,10,0
+lcc,Ahoy Mateys,BRU,kindred:pirate,,34,6,0,6,0,0
+lcc,Blood Rites,BW,kindred:vampire,tokens,35,4,2,4,0,0
+lcc,Explorers of the Deep,GU,kindred:merfolk,counters|kindred:wizard|landfall,32,6,3,6,0,0
+lcc,Veloci-Ramp-Tor,GRW,kindred:dinosaur,,34,8,0,8,0,0
+mkc,Blame Game,RW,,planeswalkers,0,4,0,0,4,0
+mkc,Deadly Disguise,GRW,face_up,,30,8,0,8,0,0
+mkc,Deep Clue Sea,GUW,extra_draw,,16,7,7,6,0,1
+mkc,Revenant Recon,BU,surveil,graveyard,22,5,0,5,0,0
+pip,"Hail, Caesar",BRW,tokens|aristocrats,,17,7,5,6,0,1
+pip,Mutant Menace,BGU,counters,kindred:mutant|landfall,4,3,1,2,0,1
+pip,Science!,RUW,artifacts,energy,40,10,10,10,0,0
+pip,Scrappy Survivors,GRW,auras|equipment,,15,8,2,6,0,2
+otc,Desert Bloom,GRW,desert,landfall,15,8,0,8,0,0
+otc,Grand Larceny,BGU,,,0,3,0,0,3,0
+otc,Most Wanted,BRW,outlaws,artifacts,30,7,5,7,0,0
+otc,Quick Draw,RU,spellslinger,noncreature,30,3,3,3,0,0
+m3c,Creative Energy,RUW,energy,tokens,27,10,1,10,0,0
+m3c,Eldrazi Incursion,BGRUW,kindred:eldrazi,,28,4,0,4,0,0
+m3c,Graveyard Overdrive,BGR,kindred:lhurgoyf,graveyard|tokens,6,2,0,2,0,0
+m3c,Tricky Terrain,GU,,landfall,0,6,0,0,6,0
+blc,Animated Army,GR,animate_artifacts_enchantments,landfall,19,3,3,3,0,0
+blc,Family Matters,RUW,,tokens,0,10,0,0,10,0
+blc,Peace Offering,GUW,,extra_draw|planeswalkers,0,7,2,0,5,2
+blc,Squirreled Away,BG,tokens,artifacts|kindred:squirrel|aristocrats,27,4,4,4,0,0
+dsc,Death Toll,BG,graveyard,tokens,5,4,0,4,0,0
+dsc,Endless Punishment,BR,,,0,3,0,0,3,0
+dsc,Jump Scare!,GU,landfall,face_up,12,6,6,6,0,0
+dsc,Miracle Worker,BUW,enchantments,,25,9,8,9,0,0
+fdc,Calling All Angels,W,kindred:angel,lifegain,29,0,0,0,0,0
+fdc,Keen Engineering,U,artifacts,extra_draw,48,0,0,0,0,0
+fdc,Reign of Dragons,R,kindred:dragon,,18,0,0,0,0,0
+fdc,Tramplesaurus Rex,G,,kindred:dinosaur,0,0,0,0,0,0
+fdc,Wretched Ranks,B,tokens,kindred:zombie,13,1,1,1,0,0
+drc,Eternal Might,BUW,kindred:zombie|extra_draw,discard|tokens|cycling,28,9,9,9,0,0
+drc,Living Energy,GRU,energy,artifacts|blink,22,5,0,5,0,0
+tdc,Abzan Armor,BGW,defender,lifegain|tokens,18,4,0,4,0,0
+tdc,Jeskai Striker,RUW,,noncreature|spellslinger,0,10,0,0,10,0
+tdc,Mardu Surge,BRW,tokens,,25,7,5,7,0,0
+tdc,Sultai Arisen,BGU,graveyard,landfall|tokens,18,3,2,3,0,0
+tdc,Temur Roar,GRU,,kindred:dragon,0,5,1,0,4,1
+fic,Counter Blitz (FINAL FANTASY X),GUW,,counters,0,6,0,0,6,0
+fic,Counter Blitz Collector's Edition (FINAL FANTASY X),GUW,,counters,0,6,0,0,6,0
+fic,Limit Break (FINAL FANTASY VII),GRW,equipment,kindred:soldier,16,7,1,7,0,0
+fic,Limit Break Collector's Edition (FINAL FANTASY VII),GRW,equipment,kindred:soldier,16,7,1,7,0,0
+fic,Revival Trance (FINAL FANTASY VI),BRW,graveyard,,3,6,1,5,1,0
+fic,Revival Trance Collector's Edition (FINAL FANTASY VI),BRW,graveyard,,3,6,1,5,1,0
+fic,Scions & Spellcraft (FINAL FANTASY XIV),BUW,noncreature,spellslinger,40,8,8,6,1,1
+fic,Scions & Spellcraft Collector's Edition (FINAL FANTASY XIV),BUW,noncreature,spellslinger,40,8,8,6,1,1
+ecc,Blight Curse,BGR,,,0,2,0,0,2,0
+ecc,Dance of the Elements,BGRUW,kindred:elemental,landfall,32,4,0,4,0,0
+tmc,Turtle Power!,BGRUW,kindred:turtle,counters,7,4,0,4,0,0
+soc,Lorehold Spirit,RW,kindred:spirit|graveyard,discard,19,4,2,4,0,0
+soc,Prismari Artistry,RU,spellslinger|tokens,noncreature|artifacts,29,3,3,1,1,1
+soc,Quandrix Unlimited,GU,x_spells|counters,spellslinger,29,6,4,6,0,0
+soc,Silverquill Influence,BW,enchantments|auras,,30,4,3,4,0,0
+soc,Witherbloom Pestilence,BG,aristocrats,tokens|lifegain,13,4,3,4,0,0
+msc,Avengers Assemble,RUW,kindred:hero,extra_draw,26,10,0,10,0,0
+msc,Doom Prevails,BRU,,extra_draw|discard,0,6,0,0,6,0
+msc,The Fantastic Four,GRUW,noncreature,,43,0,0,0,0,0
+msc,Wakanda Forever,GW,artifacts,tokens,28,3,3,3,0,0
+frc,Multiverse Reforged,BRUW,polymorph,noncreature,19,0,0,0,0,0
+trc,Federation Fleet,RUW,historic|extra_draw,,33,10,10,9,0,1
+trc,Klingon Fury,BRW,,kindred:warrior,0,7,2,0,5,2
+trc,Landing Party,GUW,,landfall,0,7,0,0,7,0
+trc,We Are the Borg,BUW,artifacts,,27,9,3,8,1,0

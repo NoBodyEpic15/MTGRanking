@@ -56,6 +56,10 @@ SUPPLY = {
     "treasure": r"\bcreate [^.;]{0,60}treasure tokens?\b",
 }
 DEMAND = {
+    "defender": (
+        r"creatures you control can attack as though they didn't have defender|"
+        r"creatures? (?:you control )?with defender (?:you control|can attack)"
+    ),
     **REQUIREMENTS,
     "foretell": r"card you foretell|whenever you foretell",
     "large_colorless": r"colorless spells you cast from your hand with mana value 7 or greater",
@@ -96,10 +100,13 @@ DEMAND = {
     ),
     "sacrifice_artifact": r"whenever you sacrifice (?:an|another) artifact",
     "token": (
-        r"(?<!creature )\btokens? you control (?:get|have|gain)|(?:tokens?|tokens? of a kind) "
+        r"(?<!creature )\btokens? you control (?:get|have|gain)|"
+        r"(?<!creature )(?:tokens?|tokens? of a kind) "
         r"would be created under your control|whenever you create (?:a|one or more) tokens?"
     ),
     "creature_token": (
+        r"(?:number of|for each) creature tokens? you control|"
+        r"creature tokens? would be created under your control|"
         r"creature tokens? you control (?:get|have|gain)|whenever (?:a|one or more) "
         r"creature tokens? you control|populate\b"
     ),
@@ -262,6 +269,10 @@ def _face(data: Mapping[str, Any], commander: bool) -> Profile:
     for original in text.splitlines():
         # Exclude reminder text and quote-granted abilities on other objects.
         lower = re.sub(r'\([^()]*\)|"[^"]*"', "", original.lower().replace("’", "'")).strip()
+        if "creature" in words and re.match(
+            r"^(?:(?:flying|reach|vigilance|first strike), )*defender(?:,|$)", lower
+        ):
+            add("defender", "provides", original, "keyword")
         if "elemental permanent spells you cast" in lower:
             add("kindred:elemental", "uses", original)
         if "whenever you cast a phyrexian creature or artifact creature spell" in lower:
@@ -296,6 +307,8 @@ def _face(data: Mapping[str, Any], commander: bool) -> Profile:
             add("extra_land", "uses", original)
         for channel, pattern in DEMAND_RULES.items():
             if pattern.search(lower):
+                if channel == "creature_token":
+                    found.pop((channel, "uses"), None)
                 add(channel, "uses", original)
         if (
             re.search(

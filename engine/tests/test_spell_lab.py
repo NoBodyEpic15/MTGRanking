@@ -4,7 +4,7 @@ import pytest
 
 from app.card_intel.mechanics import Draw, Spending, describe
 from app.card_intel.spells import compile_spell
-from app.simulator.mechanics_lab import Board, Permanent
+from app.simulator.mechanics_lab import Board, ManaPayment, Permanent
 from app.simulator.spell_lab import State, cast, counter, resolve, use_permanent
 
 
@@ -171,3 +171,21 @@ def test_mandatory_discard_two_treasures_and_no_overdraw_replay():
 )
 def test_unsupported_text_is_not_partially_executed(text):
     assert spell(text) is None
+
+
+@pytest.mark.parametrize("pool,reserve", [("BBRCC", False), ("BBRGU", True)])
+def test_afflict_preserves_dreadbore_mana(pool, reserve):
+    afflict = spell("Target creature gets -1/-1 until end of turn.\nDraw a card.", "{2}{B}")
+    dreadbore = spell("Destroy target creature or planeswalker.", "{B}{R}", kind="Sorcery")
+    original = start(
+        cards=(afflict, dreadbore),
+        objects={"x": BODY, "jace": permanent("Legendary Planeswalker — Jace")},
+        pool=pool,
+    )
+    future = (ManaPayment("{B}{R}", frozenset({"sorcery"})),) if reserve else ()
+    now, _ = cast(original, 0, target="x", reserve_for=future)
+    now, _ = resolve(now)
+    now, _ = cast(now, 0, target="jace", sorcery_window=True)
+    now, _ = resolve(now)
+    assert not now.board.pool and "jace" not in now.board.objects
+    assert original.board.pool == pool

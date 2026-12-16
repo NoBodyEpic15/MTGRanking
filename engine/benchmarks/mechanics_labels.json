@@ -1,0 +1,74 @@
+{
+  "counter": {
+    "Curse of Predation": true,
+    "Foggy Nelson, On Retainer": true,
+    "Goblin Razerunners": true,
+    "Love Song of Night and Day": true,
+    "Michelangelo, Mutant BFF": false,
+    "Mysterious Egg": true,
+    "Orcish Medicine": true,
+    "Repeat Offender": true,
+    "Salt Road Patrol": true,
+    "Stormcrag Elemental": true
+  },
+  "creature_token": {
+    "Autarch Mammoth": true,
+    "Automated Assembly Line": true,
+    "Garruk Relentless // Garruk, the Veil-Cursed": true,
+    "Ghoulcaller Gisa": true,
+    "Molten Birth": true,
+    "Necrogenesis": true,
+    "Necron Monolith": true,
+    "Oketra's Monument": true,
+    "Teval's Judgment": true,
+    "Zurgo Stormrender": true
+  },
+  "draw": {
+    "Borrowing 100,000 Arrows": true,
+    "Coastal Discovery": true,
+    "Cost of Brilliance": true,
+    "Headstone": true,
+    "Horizon of Progress": true,
+    "Insight Engine": true,
+    "Salt Road Packbeast": true,
+    "Sorcerer Class": true,
+    "Think Twice": true,
+    "Vizier of the Anointed": true
+  },
+  "graveyard_return": {
+    "Boggart Birth Rite": true,
+    "Gallifrey Stands": true,
+    "Malevolent Awakening": true,
+    "Mirko, Obsessive Theorist": true,
+    "Omen of the Dead": true,
+    "Professor Zei, Anthropologist": true,
+    "Sandbender Scavengers": true,
+    "Sosuke's Summons": true,
+    "Spit Flame": true,
+    "The Immortal Weapons": true
+  },
+  "life_gain": {
+    "Atlas, Sizable Stooge": true,
+    "Ghost-Lit Redeemer": true,
+    "Honor's Reward": true,
+    "Ill-Gotten Inheritance": true,
+    "Pizza Face, Gastromancer": true,
+    "Retreat to Hagra": true,
+    "Solitary Camel": true,
+    "Sun-Blessed Healer": true,
+    "The Wind Crystal": true,
+    "Vindictive Vampire": true
+  },
+  "sacrifice_creature": {
+    "Blood Fountain": false,
+    "Blood Rites": true,
+    "Buzzard-Wasp Colony": true,
+    "Disturbing Mirth": true,
+    "Ecstatic Awakener // Awoken Demon": true,
+    "Evolving Door": true,
+    "Gravelighter": true,
+    "Phyrexian Warhorse": true,
+    "Piper Wright, Publick Reporter": false,
+    "Thermopod": true
+  }
+}

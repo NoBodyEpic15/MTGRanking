@@ -67,6 +67,18 @@ Every deck evaluation answers 3 distinct questions:
 
 ---
 
+## 2026-12-16 — Oracle mechanics audit supersedes the earlier pause
+
+- Started from merged main 596d3a0. [Audit, limitations and reproduction](engine/benchmarks/MECHANICS_AUDIT.md).
+  All 39,414 records processed. Among 32,654 Commander-legal records, 15,358
+  have text signals and 466 compile at least one extended lab effect.
+  Neither count is a correctness score.
+- 11 missing roles across 31 targeted and 60 sampled checks. Review the labels
+  independently, especially optional sacrifices and indirect providers.
+  Six equipment scenarios are isolated reference cases. No scoring or API change.
+- Next implement typed costs, actor and target choices, then token stats,
+  modifiers and death transitions. Validate on new cases before R5 work.
+
 ## Session paused 2026-12-16 — resume here
 
 - Work saved in draft [#27](https://github.com/NoBodyEpic15/MTGRanking/pull/27)

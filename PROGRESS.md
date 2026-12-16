@@ -72,6 +72,16 @@ Every deck evaluation answers 3 distinct questions:
 
 ---
 
+## 2026-12-16 — Restricted mana lab
+
+- [Replay](engine/benchmarks/MECHANICS_LAB.md) covers 32 faces with
+  recognized spending restrictions. Eight have no unparsed lines.
+- Eligible restricted mana is spent before unrestricted mana on ties.
+  Real Oracle probes verify spell vs ability payment and reject illegal
+  generic costs. Unknown conditions still block action execution.
+- Isolated lab only. Next model mana windows, alternative payment orders
+  and land searches. No changes to the blind evaluation or score.
+
 ## 2026-12-16 — Card understanding benchmark v1
 
 - [Antigravity handoff](docs/validation/ANTIGRAVITY_DRAW.md) and

@@ -35,7 +35,7 @@ def test_front_and_back_stay_separate():
 @pytest.mark.parametrize(
     "line",
     [
-        "{T}: Add {G}. Spend this mana only to cast creature spells.",
+        "{T}: Add {G}. Spend this mana only to cast creature spells of the chosen type.",
         "{T}: Add {G} for each creature you control.",
         "Sacrifice a creature with flying: Draw two cards.",
         "{T}: Draw a card. Activate only once each turn.",

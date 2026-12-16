@@ -2359,6 +2359,316 @@
       "support_status": "known_limitation",
       "title": "All That Glitters compound artifact/enchantment count emits artifact: uses",
       "tracking_note": "DEMAND['artifact'] misses 'for each artifact and/or enchantment you control'"
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "discard",
+        "direction": "uses"
+      },
+      "id": "LA-066",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Bone Miser rewards every controller discard of creature, land, or noncreature nonland cards.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 5.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{4}{B}",
+          "name": "Bone Miser",
+          "oracle_text": "Whenever you discard a creature card, create a 2/2 black Zombie creature token.\nWhenever you discard a land card, add {B}{B}.\nWhenever you discard a noncreature, nonland card, draw a card.",
+          "type_line": "Creature \u2014 Zombie Wizard"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Bone Miser typed controller discard payoffs emit discard: uses",
+      "tracking_note": "discard._TRIGGER requires generic 'a/another card' and misses typed discard triggers"
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "discard",
+        "direction": "uses"
+      },
+      "id": "LA-067",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Waste Not triggers only when opponents discard cards, not the controller's own discard.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Waste Not",
+          "oracle_text": "Whenever an opponent discards a creature card, create a 2/2 black Zombie creature token.\nWhenever an opponent discards a land card, add {B}{B}.\nWhenever an opponent discards a noncreature, nonland card, draw a card.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Waste Not opponent discard payoff does NOT emit controller discard: uses",
+      "tracking_note": ""
+    },
+    {
+      "category": "replacement_effects",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "discard",
+        "direction": "uses"
+      },
+      "id": "LA-068",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Necropotence exiles cards discarded by its controller without returning or turning them into value.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}{B}{B}",
+          "name": "Necropotence",
+          "oracle_text": "Skip your draw step.\nWhenever you discard a card, exile that card from your graveyard.\nPay 1 life: Exile the top card of your library face down. Put that card into your hand at the beginning of your next end step.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Necropotence exile downside does NOT emit positive discard: uses",
+      "tracking_note": ""
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "discard",
+        "direction": "uses"
+      },
+      "id": "LA-069",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Bag of Holding stores discarded cards in exile and later returns all exiled cards to hand (2026 'this artifact' Oracle wording).",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Bag of Holding",
+          "oracle_text": "Whenever you discard a card, exile that card from your graveyard.\n{2}, {T}: Draw a card, then discard a card.\n{4}, {T}, Sacrifice this artifact: Return all cards exiled with this artifact to their owner's hand.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Bag of Holding linked exile-return payoff emits discard: uses",
+      "tracking_note": ""
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "discard",
+        "direction": "uses"
+      },
+      "id": "LA-070",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Containment Construct lets its controller play discarded cards exiled with its trigger during the turn.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Containment Construct",
+          "oracle_text": "Whenever you discard a card, you may exile that card from your graveyard. If you do, you may play that card this turn.",
+          "type_line": "Artifact Creature \u2014 Construct"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Containment Construct exile-and-play discard trigger emits discard: uses",
+      "tracking_note": ""
+    },
+    {
+      "category": "sacrifice_and_death_triggers",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "sacrifice_creature",
+        "direction": "uses"
+      },
+      "id": "LA-071",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Midnight Reaper refills the hand whenever nontoken creatures you control die, including in creature boardwipes.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{B}",
+          "name": "Midnight Reaper",
+          "oracle_text": "Whenever a nontoken creature you control dies, this creature deals 1 damage to you and you draw a card.",
+          "type_line": "Creature \u2014 Zombie Knight"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Midnight Reaper nontoken death draw emits sacrifice_creature: uses",
+      "tracking_note": "DEMAND['sacrifice_creature'] misses 'a nontoken creature you control dies' boardwipe refill triggers"
+    },
+    {
+      "category": "graveyard_and_recursion",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "graveyard_return",
+        "direction": "provides"
+      },
+      "id": "LA-072",
+      "level": "A_oracle_interpretation",
+      "polarity": "positive",
+      "rules_rationale": "Meren of Clan Nel Toth returns creatures from your graveyard to hand or battlefield every end step after a wipe.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 4.0,
+          "colors": [
+            "B",
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{B}{G}",
+          "name": "Meren of Clan Nel Toth",
+          "oracle_text": "Whenever another creature you control dies, you get an experience counter.\nAt the beginning of your end step, choose target creature card in your graveyard. If that card's mana value is less than or equal to the number of experience counters you have, return it to the battlefield. Otherwise, put it into your hand.",
+          "type_line": "Legendary Creature \u2014 Human Shaman"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Meren end-step reanimation emits graveyard_return: provides",
+      "tracking_note": "SUPPLY['graveyard_return'] misses Meren's split target-then-return end-step clause"
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "channel": "discard",
+        "direction": "provides"
+      },
+      "id": "LA-073",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Ward\u2014Discard a card taxes opponents targeting the permanent, not its controller (CR 702.21a).",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [
+            {
+              "colors": [
+                "B"
+              ],
+              "mana_cost": "{2}{B}",
+              "name": "Graveyard Trespasser",
+              "oracle_text": "Ward\u2014Discard a card.\nWhenever this creature enters or attacks, exile up to one target card from a graveyard. If a creature card was exiled this way, each opponent loses 1 life and you gain 1 life.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)",
+              "type_line": "Creature \u2014 Human Werewolf"
+            },
+            {
+              "colors": [
+                "B"
+              ],
+              "mana_cost": "",
+              "name": "Graveyard Glutton",
+              "oracle_text": "Ward\u2014Discard a card.\nWhenever this creature enters or attacks, exile up to two target cards from graveyards. For each creature card exiled this way, each opponent loses 1 life and you gain 1 life.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)",
+              "type_line": "Creature \u2014 Werewolf"
+            }
+          ],
+          "cmc": 3.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Daybound",
+            "Ward"
+          ],
+          "layout": "transform",
+          "mana_cost": "{2}{B}",
+          "name": "Graveyard Trespasser // Graveyard Glutton",
+          "oracle_text": "Ward\u2014Discard a card.\nWhenever this creature enters or attacks, exile up to one target card from a graveyard. If a creature card was exiled this way, each opponent loses 1 life and you gain 1 life.\nDaybound\n//\nWard\u2014Discard a card.",
+          "type_line": "Creature \u2014 Human Werewolf // Creature \u2014 Werewolf"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Graveyard Trespasser Ward\u2014Discard does NOT emit controller discard: provides",
+      "tracking_note": ""
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "A_signal",
+      "expected": {
+        "forbidden_pairs": [
+          [
+            "blink",
+            "provides"
+          ],
+          [
+            "sacrifice_creature",
+            "provides"
+          ],
+          [
+            "draw",
+            "provides"
+          ]
+        ]
+      },
+      "id": "LA-074",
+      "level": "A_oracle_interpretation",
+      "polarity": "negative",
+      "rules_rationale": "Phasing out permanents under Teferi's Protection avoids wipes without triggering LTB, ETB, sacrifice, or draw (CR 702.26d).",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}{W}",
+          "name": "Teferi's Protection",
+          "oracle_text": "Until your next turn, your life total can't change and you gain protection from everything. All permanents you control phase out. Exile Teferi's Protection.",
+          "type_line": "Instant"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Teferi's Protection phasing does NOT emit blink, sacrifice, or draw signals",
+      "tracking_note": ""
     }
   ]
 }

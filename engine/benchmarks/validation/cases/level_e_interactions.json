@@ -2843,6 +2843,327 @@
       "support_status": "known_limitation",
       "title": "Seat of the Synod contributes to All That Glitters artifact/enchantment count",
       "tracking_note": "Compound 'for each artifact and/or enchantment you control' missed by DEMAND['artifact']"
+    },
+    {
+      "category": "graveyard_and_recursion",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "discard",
+        "source": "Faithless Looting",
+        "target": "Necropotence"
+      },
+      "id": "LE-057",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Discarding cards from Faithless Looting while Necropotence is active exiles them permanently as a downside, not a synergy.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "R"
+          ],
+          "keywords": [
+            "Flashback"
+          ],
+          "layout": "normal",
+          "mana_cost": "{R}",
+          "name": "Faithless Looting",
+          "oracle_text": "Draw two cards, then discard two cards.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+          "type_line": "Sorcery"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}{B}{B}",
+          "name": "Necropotence",
+          "oracle_text": "Skip your draw step.\nWhenever you discard a card, exile that card from your graveyard.\nPay 1 life: Exile the top card of your library face down. Put that card into your hand at the beginning of your next end step.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Faithless Looting MUST NOT feed Necropotence discard-exile downside",
+      "tracking_note": ""
+    },
+    {
+      "category": "graveyard_and_recursion",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "discard",
+        "source": "Gamble",
+        "target": "Necropotence"
+      },
+      "id": "LE-058",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Random discard on Gamble triggers Necropotence's exile downside with no payoff.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "R"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{R}",
+          "name": "Gamble",
+          "oracle_text": "Search your library for a card, put that card into your hand, discard a card at random, then shuffle.",
+          "type_line": "Sorcery"
+        },
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{B}{B}{B}",
+          "name": "Necropotence",
+          "oracle_text": "Skip your draw step.\nWhenever you discard a card, exile that card from your graveyard.\nPay 1 life: Exile the top card of your library face down. Put that card into your hand at the beginning of your next end step.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Gamble MUST NOT feed Necropotence discard-exile downside",
+      "tracking_note": ""
+    },
+    {
+      "category": "positive_synergies",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "discard",
+        "source": "Faithless Looting",
+        "target": "Bag of Holding"
+      },
+      "id": "LE-059",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Cards discarded to Faithless Looting are stored by Bag of Holding and later returned to hand together.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "R"
+          ],
+          "keywords": [
+            "Flashback"
+          ],
+          "layout": "normal",
+          "mana_cost": "{R}",
+          "name": "Faithless Looting",
+          "oracle_text": "Draw two cards, then discard two cards.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+          "type_line": "Sorcery"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Bag of Holding",
+          "oracle_text": "Whenever you discard a card, exile that card from your graveyard.\n{2}, {T}: Draw a card, then discard a card.\n{4}, {T}, Sacrifice this artifact: Return all cards exiled with this artifact to their owner's hand.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Faithless Looting feeds Bag of Holding exiled-hand recursion",
+      "tracking_note": ""
+    },
+    {
+      "category": "positive_synergies",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "discard",
+        "source": "Faithless Looting",
+        "target": "Containment Construct"
+      },
+      "id": "LE-060",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Containment Construct lets the controller play cards discarded to Faithless Looting from exile that turn.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "R"
+          ],
+          "keywords": [
+            "Flashback"
+          ],
+          "layout": "normal",
+          "mana_cost": "{R}",
+          "name": "Faithless Looting",
+          "oracle_text": "Draw two cards, then discard two cards.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+          "type_line": "Sorcery"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{2}",
+          "name": "Containment Construct",
+          "oracle_text": "Whenever you discard a card, you may exile that card from your graveyard. If you do, you may play that card this turn.",
+          "type_line": "Artifact Creature \u2014 Construct"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Faithless Looting feeds Containment Construct discard-to-play engine",
+      "tracking_note": ""
+    },
+    {
+      "category": "positive_synergies",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "discard",
+        "source": "Faithless Looting",
+        "target": "Currency Converter"
+      },
+      "id": "LE-061",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Currency Converter converts cards discarded to Faithless Looting into Treasure or 2/2 Rogue tokens.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "R"
+          ],
+          "keywords": [
+            "Flashback"
+          ],
+          "layout": "normal",
+          "mana_cost": "{R}",
+          "name": "Faithless Looting",
+          "oracle_text": "Draw two cards, then discard two cards.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+          "type_line": "Sorcery"
+        },
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}",
+          "name": "Currency Converter",
+          "oracle_text": "Whenever you discard a card, you may exile that card from your graveyard.\n{T}: Put a card exiled with this artifact into its owner's graveyard. If it's a land card, create a Treasure token. If it's a nonland card, create a 2/2 black Rogue creature token.",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Faithless Looting feeds Currency Converter token generation",
+      "tracking_note": ""
+    },
+    {
+      "category": "positive_synergies",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "discard",
+        "source": "Faithless Looting",
+        "target": "Bone Miser"
+      },
+      "id": "LE-062",
+      "level": "E_contextual_interaction",
+      "polarity": "positive",
+      "rules_rationale": "Faithless Looting triggers Bone Miser up to twice for tokens, mana, or extra card draw.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "R"
+          ],
+          "keywords": [
+            "Flashback"
+          ],
+          "layout": "normal",
+          "mana_cost": "{R}",
+          "name": "Faithless Looting",
+          "oracle_text": "Draw two cards, then discard two cards.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+          "type_line": "Sorcery"
+        },
+        {
+          "card_faces": [],
+          "cmc": 5.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{4}{B}",
+          "name": "Bone Miser",
+          "oracle_text": "Whenever you discard a creature card, create a 2/2 black Zombie creature token.\nWhenever you discard a land card, add {B}{B}.\nWhenever you discard a noncreature, nonland card, draw a card.",
+          "type_line": "Creature \u2014 Zombie Wizard"
+        }
+      ],
+      "support_status": "known_limitation",
+      "title": "Faithless Looting triggers Bone Miser typed discard payoffs",
+      "tracking_note": "Bone Miser misses discard: uses due to typed discard clauses"
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "E_synergy_graph",
+      "expected": {
+        "channel": "discard",
+        "source": "Faithless Looting",
+        "target": "Waste Not"
+      },
+      "id": "LE-063",
+      "level": "E_contextual_interaction",
+      "polarity": "negative",
+      "rules_rationale": "Faithless Looting only forces its controller to discard, which never triggers opponent-only Waste Not.",
+      "setup": {},
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "colors": [
+            "R"
+          ],
+          "keywords": [
+            "Flashback"
+          ],
+          "layout": "normal",
+          "mana_cost": "{R}",
+          "name": "Faithless Looting",
+          "oracle_text": "Draw two cards, then discard two cards.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+          "type_line": "Sorcery"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "colors": [
+            "B"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{B}",
+          "name": "Waste Not",
+          "oracle_text": "Whenever an opponent discards a creature card, create a 2/2 black Zombie creature token.\nWhenever an opponent discards a land card, add {B}{B}.\nWhenever an opponent discards a noncreature, nonland card, draw a card.",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Faithless Looting MUST NOT trigger opponent-only Waste Not",
+      "tracking_note": ""
     }
   ]
 }

@@ -77,3 +77,21 @@ censored_reason=none, notes="T7 recast Hakbal+Kumena after T5 Wrath"
    - Predictions are evaluated against the **exact archived `decklist` + `deck_version`**, never a post-hoc updated list.
 4. **One-Shot Blind Evaluation:**
    - Only after Codex freezes a candidate simulator commit (with fixed recovery rules and weights) does Antigravity run the frozen simulator on `holdout` decklists and compare predicted Kaplan–Meier recovery curves, median `own_turns_to_recovery`, and pre-wipe conditioning rates against the logged `holdout` potjes.
+
+---
+
+## 5. Automated Schema Validation & Summary CLI
+
+Validate logged game CSVs and summarize `dev` Kaplan–Meier recovery curves via [`boardwipe_eval.py`](../../engine/benchmarks/validation/boardwipe_eval.py):
+
+```sh
+cd engine
+# Validate CSV headers, allowed enums, recovery/censor invariants, and zero session/game split leakage
+.venv/bin/python -m benchmarks.validation.boardwipe_eval validate ../docs/validation/boardwipe_recovery_log_template.csv
+
+# Compute dev-only Kaplan-Meier cumulative recovery rates, 95% Wilson CIs, and pre-wipe establishment conditioning
+.venv/bin/python -m benchmarks.validation.boardwipe_eval summarize /path/to/boardwipe_logs_dev.csv --split dev
+```
+
+- **Holdout protection:** Selecting `--split holdout` or `--split all` raises a hard error unless `--allow-holdout` is explicitly passed during a frozen one-shot evaluation.
+

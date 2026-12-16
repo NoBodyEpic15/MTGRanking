@@ -19,6 +19,11 @@ Run from `engine/` using `.venv/bin/python`:
 
 # Run against an external / held-out corpus without modifying code
 .venv/bin/python -m benchmarks.validation.runner --cases /path/to/holdout.json --summary
+
+# Validate boardwipe game-log CSV schema/splits, summarize dev KM curves, or run baseline-sim
+.venv/bin/python -m benchmarks.validation.boardwipe_eval validate ../docs/validation/boardwipe_recovery_log_template.csv
+.venv/bin/python -m benchmarks.validation.boardwipe_eval summarize /path/to/boardwipe_logs_dev.csv --split dev
+.venv/bin/python -m benchmarks.validation.boardwipe_eval baseline-sim --iterations 400 --seed 61703
 ```
 
 ---
@@ -44,16 +49,17 @@ Success at one level never assumes success at another. False positives emitted o
 
 ---
 
-## Baseline Benchmark Summary (`8c667a0`, Public Dev Corpus `N = 258`)
+## Baseline Benchmark Summary (`cb685dd`, Public Dev Corpus `N = 274`)
 
-- **Untouched `N = 244` Suite Progression (`a075093` → `8c667a0`, PRs #45–#51):** `TP: 71 → 88`, `FP: 21 → 2`, `TN: 72 → 91`, `FN: 36 → 27`, `ABSTAIN: 23 → 16`, `UNSUPPORTED: 21 → 20` (**Precision:** `77.2% → 97.8%`, **Strict Recall:** `55.9% → 68.8%`, **Attempted Accuracy:** `71.5% → 86.1%`, `0` regressions — `36` previously failing/abstained cases promoted to `TP`/`TN`).
-- **Expanded `N = 258` Overall (`8c667a0`, incl. `LA-051` + `LC-032` fixture fixes & `14` new PR #48/#50/#51 cases):** `TP=94`, `FP=4`, `TN=95`, `FN=29`, `ABSTAIN=16 (+13/-3)`, `UNSUPPORTED=20` | **Precision:** `95.9%` | **Strict Recall:** `69.1%` | **Supported Recall:** `76.4%` | **Attempted Coverage:** `86.1%` | **Attempted Accuracy:** `85.1%`
-- **By Level (`N = 258`):**
-  - `A_oracle_interpretation` (`N=65`): `TP=20, FP=1, TN=27, FN=16, ABSTAIN=1` (`Prec=95.2%`, `Cov=98.5%`, `Acc=73.4%`)
-  - `B_structured_representation` (`N=49`): `TP=23, FP=0, TN=18, FN=0, ABSTAIN=8` (`Prec=100.0%`, `Cov=83.7%`, `Acc=100.0%`)
-  - `C_legal_action` (`N=47`): `TP=17, FP=0, TN=26, FN=2, ABSTAIN=1, UNSUP=1` (`Prec=100.0%`, `Cov=95.7%`, `Acc=95.6%`)
-  - `D_effect_resolution` (`N=41`): `TP=30, FP=0, TN=5, FN=0, ABSTAIN=6` (`Prec=100.0%`, `Cov=85.4%`, `Acc=100.0%`)
-  - `E_contextual_interaction` (`N=56`): `TP=4, FP=3, TN=19, FN=11, UNSUP=19` (`Prec=57.1%`, `Cov=66.1%`, `Acc=62.2%`)
+- **Untouched `N = 244` Suite Progression (`a075093` → `cb685dd`, PRs #45–#52):** `TP: 71 → 88`, `FP: 21 → 2`, `TN: 72 → 91`, `FN: 36 → 27`, `ABSTAIN: 23 → 16`, `UNSUPPORTED: 21 → 20` (`0` regressions).
+- **`8c667a0` → `cb685dd` Progression (`N = 258`, PR #52 + PR #53):** All `258` prior cases remain regression-free (`TP=94`, `FP=4`, `TN=95`, `FN=29`, `ABSTAIN=16 (+13/-3)`, `UNSUPPORTED=20`); PR #52's linked-payoff discard logic verifies cleanly across the expanded cases below.
+- **Expanded `N = 274` Overall (`cb685dd`, incl. `16` new discard-in-context & boardwipe-staple cases `LA-066..074`, `LE-057..063`):** `TP=99`, `FP=4`, `TN=102`, `FN=33`, `ABSTAIN=16 (+13/-3)`, `UNSUPPORTED=20` | **Precision:** `96.1%` | **Strict Recall:** `68.3%` | **Supported Recall:** `75.0%` | **Attempted Coverage:** `86.9%` | **Attempted Accuracy:** `84.5%`
+- **By Level (`N = 274`):**
+  - `A_oracle_interpretation` (`N=74`): `TP=22, FP=1, TN=31, FN=19, ABSTAIN=1` (`Prec=95.7%`, `Strict Rec=52.4%`, `Cov=98.7%`, `Acc=72.6%`)
+  - `B_structured_representation` (`N=49`): `TP=23, FP=0, TN=18, FN=0, ABSTAIN=8` (`Prec=100.0%`, `Strict Rec=74.2%`, `Cov=83.7%`, `Acc=100.0%`)
+  - `C_legal_action` (`N=47`): `TP=17, FP=0, TN=26, FN=2, ABSTAIN=1, UNSUP=1` (`Prec=100.0%`, `Strict Rec=89.5%`, `Cov=95.7%`, `Acc=95.6%`)
+  - `D_effect_resolution` (`N=41`): `TP=30, FP=0, TN=5, FN=0, ABSTAIN=6` (`Prec=100.0%`, `Strict Rec=88.2%`, `Cov=85.4%`, `Acc=100.0%`)
+  - `E_contextual_interaction` (`N=63`): `TP=7, FP=3, TN=22, FN=12, UNSUP=19` (`Prec=70.0%`, `Strict Rec=36.8%`, `Cov=69.8%`, `Acc=65.9%`)
 
 ---
 

@@ -79,3 +79,28 @@ To separate genuine wipe impact from a slow curve or mana drought:
 | **Multiplayer Table Elimination / Game Clock** | **EXPERIMENTAL ONLY** | [`table.py`](../../engine/app/simulator/table.py) approximates 4-seat combat pressure & wipes (`rounds=16`), without noncreature engines, stack, blocking, or commander damage (`table.py:98` / `V2.md`). |
 
 **Summary Verdict:** `SequencedSimulator` + `TriggerPilot` already provide the right paired-seed, commander-tax, color-matched foundation, **but cannot yet validly score `boardwipe_recovery`** without adding: (1) distinct permanent lists (`creatures`, `artifacts_enchantments`, `graveyard`, `exile`), (2) `creature_destroy` vs `creature_exile` vs `nonland_wipe` modes, (3) counter/indestructible/phase-out protection flags, (4) basic death/draw engine rules, and (5) `established_by_W` + `own_turns_to_recovery` evaluation under paired no-wipe controls.
+
+---
+
+## 5. Verified Current `SequencedSimulator` Baseline (`cb685dd`)
+
+Reproducible read-only proxy run via [`boardwipe_eval.py`](../../engine/benchmarks/validation/boardwipe_eval.py):
+
+```sh
+cd engine
+.venv/bin/python -m benchmarks.validation.boardwipe_eval baseline-sim --iterations 400 --seed 61703
+```
+
+> **Proxy Only (`unmeasured_in_current_sim=true`):** Uses current creature/commander board proxy only; ignores noncreature engines, graveyard recursion, rock sweeps, and counter/indestructible protection.
+
+| Deck | Archetype | Established @ T5 | Unest. | Commander Recast | T6 Mana (Ctrl / Wipe) | Proxy Median (Ctrl / Wipe) | Proxy Wipe KM W+1 / W+2 / W+4 | Gap @ W+2 (Ctrl - Wipe) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| `precon_simic_base` | `creature_gowide` | 380/400 | 5.0% | 94.7% | 5.41 / 5.41 | 0 / 1 | 58.2% / 91.6% / 98.7% | +8.4pp |
+| `jace_polymorph_base` | `polymorph_cheat` | 6/400 | 98.5% | 33.3% | 6.42 / 6.19 | 0 / 5 | 16.7% / 16.7% / 33.3% | +83.3pp |
+| `cedh_blue_farm_base` | `noncreature_engine` | 370/400 | 7.5% | 97.8% | 5.64 / 5.64 | 0 / 1 | 77.8% / 87.0% / 95.1% | +13.0pp |
+
+What this baseline empirically proves:
+1. **`jace_polymorph_base` invisibility:** Shows `98.5%` unestablished before turn 5 (`6/400`) because `Pilot` only sees creatures/commanders, not noncreature Polymorph enablers or planeswalkers.
+2. **Untouched mana rocks / noncreature boards:** `T6 Mana (Ctrl / Wipe)` is identical (`5.41 / 5.41` for `precon_simic_base` and `5.64 / 5.64` for `cedh_blue_farm_base`), confirming `Stress(wipes=(5,))` never touches mana rocks or noncreature permanents (so `nonland_wipe` and artifact/enchantment sweep vulnerability cannot be measured yet).
+3. **Commander-recast distortion:** `cedh_blue_farm_base` shows `77.8%` `W+1` recovery under the creature proxy solely because cheap partners (*Tymna*/*Kraum*) recast immediately, even though noncreature value engines (*Rhystic Study*, *Mystic Remora*, rocks) remain unmodeled.
+

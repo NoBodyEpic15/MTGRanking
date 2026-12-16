@@ -90,6 +90,21 @@
       "outcome": "FN",
       "support_status": "known_limitation"
     },
+    "LA-066": {
+      "note": "discard._TRIGGER requires generic 'a/another card' and misses typed discard triggers",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LA-071": {
+      "note": "DEMAND['sacrifice_creature'] misses 'a nontoken creature you control dies' boardwipe refill triggers",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
+    "LA-072": {
+      "note": "SUPPLY['graveyard_return'] misses Meren's split target-then-return end-step clause",
+      "outcome": "FN",
+      "support_status": "known_limitation"
+    },
     "LB-003": {
       "note": "SPENDING only maps singular 'cast an artifact spell'",
       "outcome": "ABSTAIN",
@@ -344,10 +359,15 @@
       "note": "Compound 'for each artifact and/or enchantment you control' missed by DEMAND['artifact']",
       "outcome": "FN",
       "support_status": "known_limitation"
+    },
+    "LE-062": {
+      "note": "Bone Miser misses discard: uses due to typed discard clauses",
+      "outcome": "FN",
+      "support_status": "known_limitation"
     }
   },
-  "baseline_commit": "8c667a0",
-  "case_count": 258,
+  "baseline_commit": "cb685dd",
+  "case_count": 274,
   "max_fp_by_level": {
     "A_oracle_interpretation": 1,
     "B_structured_representation": 0,
@@ -404,6 +424,12 @@
     "LA-061",
     "LA-062",
     "LA-063",
+    "LA-067",
+    "LA-068",
+    "LA-069",
+    "LA-070",
+    "LA-073",
+    "LA-074",
     "LB-001",
     "LB-002",
     "LB-005",
@@ -545,6 +571,12 @@
     "LE-049",
     "LE-050",
     "LE-051",
-    "LE-052"
+    "LE-052",
+    "LE-057",
+    "LE-058",
+    "LE-059",
+    "LE-060",
+    "LE-061",
+    "LE-063"
   ]
 }

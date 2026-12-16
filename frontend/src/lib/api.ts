@@ -7,7 +7,8 @@ import type {
   IntelligenceLinkQueryResponse,
   SampleDeckListResponse,
 } from "../types/api";
-import { getCachedAnalysis, setCachedAnalysis } from "./analysisCache";
+import { getCachedAnalysis, setCachedAnalysis } from "./analysisCache.ts";
+import { isTransientColdStartError } from "./backendHealth.ts";
 
 export interface CachedAnalyzeResult {
   data: DeckAnalyzeResponse;
@@ -61,16 +62,16 @@ async function parseErrorDetail(res: Response): Promise<ImportErrorDetail | null
   return null;
 }
 
-export async function fetchHealth(): Promise<HealthResponse> {
-  const res = await fetch(getApiUrl("/api/health"));
+export async function fetchHealth(signal?: AbortSignal): Promise<HealthResponse> {
+  const res = await fetch(getApiUrl("/api/health"), { signal });
   if (!res.ok) {
     throw new ApiRequestError(res.status, `Health check failed (HTTP ${res.status})`);
   }
   return (await res.json()) as HealthResponse;
 }
 
-export async function fetchSamples(): Promise<SampleDeckListResponse> {
-  const res = await fetch(getApiUrl("/api/v1/samples"));
+export async function fetchSamples(signal?: AbortSignal): Promise<SampleDeckListResponse> {
+  const res = await fetch(getApiUrl("/api/v1/samples"), { signal });
   if (!res.ok) {
     const detail = await parseErrorDetail(res);
     throw new ApiRequestError(
@@ -101,7 +102,7 @@ export async function analyzeDeck(payload: DeckAnalyzeRequest): Promise<DeckAnal
 
 export async function analyzeDeckCached(
   payload: DeckAnalyzeRequest,
-  options?: { forceRefresh?: boolean },
+  options?: { forceRefresh?: boolean; onColdStartRetry?: () => void },
 ): Promise<CachedAnalyzeResult> {
   const now = () =>
     typeof performance !== "undefined" ? performance.now() : Date.now();
@@ -121,7 +122,18 @@ export async function analyzeDeckCached(
   const effectivePayload = options?.forceRefresh
     ? { ...payload, bypass_combo_cache: true }
     : payload;
-  const data = await analyzeDeck(effectivePayload);
+
+  let data: DeckAnalyzeResponse;
+  try {
+    data = await analyzeDeck(effectivePayload);
+  } catch (err) {
+    if (!isTransientColdStartError(err)) {
+      throw err;
+    }
+    options?.onColdStartRetry?.();
+    await new Promise((resolve) => setTimeout(resolve, 3500));
+    data = await analyzeDeck(effectivePayload);
+  }
   setCachedAnalysis(payload, data);
 
   return {

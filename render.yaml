@@ -1,6 +1,7 @@
 services:
   - type: web
     name: mtgranking-api
+    plan: free # Change to 'starter' for always-on zero cold starts
     runtime: docker
     dockerfilePath: ./engine/Dockerfile
     dockerContext: .

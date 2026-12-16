@@ -2,6 +2,15 @@
 
 Deploy MTGRanking across **Supabase** (PostgreSQL + `pg_trgm`), **Render** (or any Docker host for the FastAPI engine), and **Vercel** (React + Vite frontend).
 
+## Quickstart Checklist (10–15 Minutes to Go Live, Free Tier)
+
+1. **Supabase Free (`DATABASE_URL`):** Create a project and copy both connection strings (Direct `:5432` for migrations/sync, Transaction Pooler `:6543` for Render).
+2. **GitHub Actions (`Weekly Scryfall Sync`):** Add `DATABASE_URL` (Direct `:5432`) in **Repo Settings → Secrets and variables → Actions** and run **Weekly Scryfall Sync** once (`limit: 200` test, then blank for full Scryfall catalog).
+3. **Render Free (`render.yaml`):** **New → Blueprint** on `NoBodyEpic15/MTGRanking` (`plan: free`). Set `DATABASE_URL` (Pooler `:6543`) and temporarily set `FRONTEND_ORIGIN=http://localhost:5173`.
+4. **Vercel Free (`frontend/vercel.json`):** Import `NoBodyEpic15/MTGRanking`, set **Root Directory** = `frontend`, and add `VITE_API_BASE_URL=https://<your-render-service>.onrender.com` (no trailing slash).
+5. **Wire CORS Back in Render:** Copy your `https://<your-app>.vercel.app` domain (no trailing slash) into both `FRONTEND_ORIGIN` and `CORS_ORIGINS` on Render and save.
+6. **Cold Starts & Sample Mode:** Render's free tier sleeps after ~15 minutes of inactivity (15–45s wake-up; the frontend header and `Waking server...` banner retry automatically). If `DATABASE_URL` is omitted or empty, `/health` reports `database: "unconfigured"` and the frontend enters **Sample-only** mode so built-in sample decks still work immediately.
+
 ---
 
 ## 1. Supabase PostgreSQL & Weekly Scryfall Sync

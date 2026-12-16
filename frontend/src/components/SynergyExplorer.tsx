@@ -2,12 +2,15 @@ import {
   AlertTriangle,
   ArrowRight,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Crown,
   ExternalLink,
   Filter,
   GitFork,
+  History,
   List,
+  Loader2,
   Network,
   Search,
   ShieldAlert,
@@ -15,29 +18,45 @@ import {
   Swords,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
+import { queryIntelligenceLinks } from "../lib/api";
 import {
   type IntelligenceLink,
+  buildIntelligenceLinkQueryPayload,
   formatArchetypeLabel,
   formatChannelLabel,
   getLinkEvidence,
+  isLiveLinkQueryEligible,
 } from "../lib/intelligence";
 import { buildSynergyIndex, extractTwoHopChains, filterSynergyLinks } from "../lib/synergy";
-import type { DeckAnalyzeResponse } from "../types/api";
+import type { DeckAnalyzeResponse, IntelligenceLinkQueryResponse } from "../types/api";
 import { SynergyGraphCanvas } from "./SynergyGraphCanvas";
+
+const PAGE_SIZE = 200;
 
 interface SynergyExplorerProps {
   data: DeckAnalyzeResponse;
   initialFocusCard?: string | null;
+  isHistoricalSnapshot?: boolean;
   onInspectCard: (cardName: string) => void;
 }
 
 type ExplorerViewMode = "graph" | "list" | "limited";
 
+interface DisplayedTwoHopChain {
+  first: string;
+  bridge: string;
+  third: string;
+  firstChannelLabel: string;
+  secondChannelLabel: string;
+  involvesCommander: boolean;
+}
+
 export function SynergyExplorer({
   data,
   initialFocusCard = null,
+  isHistoricalSnapshot = false,
   onInspectCard,
 }: SynergyExplorerProps) {
   const [viewMode, setViewMode] = useState<ExplorerViewMode>("graph");
@@ -50,33 +69,262 @@ export function SynergyExplorer({
   const [expandedListKeys, setExpandedListKeys] = useState<Record<string, boolean>>({});
   const [listLimit, setListLimit] = useState(25);
 
+  const [pageOffset, setPageOffset] = useState(0);
+  const [livePage, setLivePage] = useState<IntelligenceLinkQueryResponse | null>(null);
+  const [liveLoading, setLiveLoading] = useState(false);
+  const [liveError, setLiveError] = useState<string | null>(null);
+  const requestSeqRef = useRef(0);
+
   useEffect(() => {
     setSelectedCard(initialFocusCard ?? null);
     setSelectedLink(null);
+    setPageOffset(0);
+    setListLimit(25);
     if (initialFocusCard) {
       setViewMode((cur) => (cur === "limited" ? "graph" : cur));
     }
   }, [initialFocusCard, data.deck_hash]);
 
+  useEffect(() => {
+    setArchetypeFilter("all");
+    setChannelFilter("all");
+    setCommanderOnly(false);
+    setSearchQuery("");
+    setExpandedListKeys({});
+  }, [data.deck_hash]);
+
+  useEffect(() => {
+    setPageOffset(0);
+    setSelectedLink(null);
+    setLivePage(null);
+    setLiveLoading(false);
+    setLiveError(null);
+  }, [data.deck_hash, isHistoricalSnapshot]);
+
   const index = useMemo(() => buildSynergyIndex(data), [data]);
-  const links = useMemo(() => data.intelligence?.links ?? [], [data.intelligence]);
+
+  const liveEligibility = useMemo(
+    () => isLiveLinkQueryEligible(data.intelligence, isHistoricalSnapshot),
+    [data.intelligence, isHistoricalSnapshot],
+  );
+
+  useEffect(() => {
+    if (!liveEligibility.eligible) {
+      requestSeqRef.current += 1;
+      setLivePage(null);
+      setLiveLoading(false);
+      setLiveError(null);
+      return;
+    }
+
+    const payload = buildIntelligenceLinkQueryPayload(data.intelligence, {
+      cardName: selectedCard,
+      archetype: archetypeFilter,
+      offset: pageOffset,
+      limit: PAGE_SIZE,
+    });
+
+    if (!payload) {
+      requestSeqRef.current += 1;
+      setLivePage(null);
+      setLiveLoading(false);
+      setLiveError(null);
+      return;
+    }
+
+    const seq = ++requestSeqRef.current;
+    const controller = new AbortController();
+    setLiveLoading(true);
+    setLiveError(null);
+
+    queryIntelligenceLinks(payload, controller.signal)
+      .then((response) => {
+        if (seq !== requestSeqRef.current) return;
+        setLivePage(response);
+        setLiveLoading(false);
+      })
+      .catch((err: unknown) => {
+        if (
+          controller.signal.aborted ||
+          (err instanceof DOMException && err.name === "AbortError")
+        ) {
+          return;
+        }
+        if (seq !== requestSeqRef.current) return;
+        setLivePage(null);
+        setLiveLoading(false);
+        setLiveError(
+          err instanceof Error
+            ? `${err.message}. Falling back to the initial ${index.shownLinks}-link preview.`
+            : `Full graph pagination failed. Falling back to the initial ${index.shownLinks}-link preview.`,
+        );
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [
+    archetypeFilter,
+    data.intelligence,
+    index.shownLinks,
+    liveEligibility.eligible,
+    pageOffset,
+    selectedCard,
+  ]);
+
+  const activeLinks = useMemo(
+    () => (livePage ? livePage.links : (data.intelligence?.links ?? [])),
+    [data.intelligence, livePage],
+  );
+
+  const availableChannels = useMemo(() => {
+    const merged = new Set(index.availableChannels);
+    for (const link of activeLinks) {
+      merged.add(link.channel);
+    }
+    return Array.from(merged).sort();
+  }, [activeLinks, index.availableChannels]);
 
   const filteredLinks = useMemo(
     () =>
-      filterSynergyLinks(links, index, {
+      filterSynergyLinks(activeLinks, index, {
         selectedCard,
         archetype: archetypeFilter,
         channel: channelFilter,
         commanderOnly,
         searchQuery,
       }),
-    [archetypeFilter, channelFilter, commanderOnly, index, links, searchQuery, selectedCard],
+    [activeLinks, archetypeFilter, channelFilter, commanderOnly, index, searchQuery, selectedCard],
   );
 
-  const chains = useMemo(
-    () => extractTwoHopChains(filteredLinks, index.commanderNames, selectedCard, 18),
-    [filteredLinks, index.commanderNames, selectedCard],
-  );
+  const { displayedChains, matchingServerChainCount } = useMemo((): {
+    displayedChains: DisplayedTwoHopChain[];
+    matchingServerChainCount: number;
+  } => {
+    if (!livePage) {
+      const previewChains = extractTwoHopChains(
+        filteredLinks,
+        index.commanderNames,
+        selectedCard,
+        12,
+      );
+      return {
+        displayedChains: previewChains.map((c) => ({
+          first: c.first,
+          bridge: c.bridge,
+          third: c.third,
+          firstChannelLabel: formatChannelLabel(c.firstChannel),
+          secondChannelLabel: formatChannelLabel(c.secondChannel),
+          involvesCommander: c.involvesCommander,
+        })),
+        matchingServerChainCount: previewChains.length,
+      };
+    }
+
+    const commanderLower = new Set(
+      Array.from(index.commanderNames).map((n) => n.trim().toLowerCase()),
+    );
+    const channelsByPair = new Map<string, string[]>();
+    for (const link of activeLinks) {
+      const pairKey = `${link.source.trim().toLowerCase()}->${link.target.trim().toLowerCase()}`;
+      const existing = channelsByPair.get(pairKey) ?? [];
+      if (!existing.includes(link.channel)) {
+        existing.push(link.channel);
+        channelsByPair.set(pairKey, existing);
+      }
+    }
+
+    const focusLower = selectedCard?.trim().toLowerCase() ?? null;
+    const queryLower = searchQuery.trim().toLowerCase();
+
+    const matched: DisplayedTwoHopChain[] = [];
+    for (const [first, bridge, third] of livePage.two_hop_chains) {
+      const fLower = first.trim().toLowerCase();
+      const bLower = bridge.trim().toLowerCase();
+      const tLower = third.trim().toLowerCase();
+      const involvesCommander =
+        commanderLower.has(fLower) || commanderLower.has(bLower) || commanderLower.has(tLower);
+      if (commanderOnly && !involvesCommander) continue;
+
+      const leg1Channels = channelsByPair.get(`${fLower}->${bLower}`) ?? [];
+      const leg2Channels = channelsByPair.get(`${bLower}->${tLower}`) ?? [];
+      if (
+        channelFilter !== "all" &&
+        !leg1Channels.includes(channelFilter) &&
+        !leg2Channels.includes(channelFilter)
+      ) {
+        continue;
+      }
+
+      const firstChannelLabel =
+        leg1Channels.length === 0
+          ? "cross-page link"
+          : leg1Channels.length === 1
+            ? formatChannelLabel(leg1Channels[0])
+            : `${formatChannelLabel(leg1Channels[0])} (+${leg1Channels.length - 1})`;
+      const secondChannelLabel =
+        leg2Channels.length === 0
+          ? "cross-page link"
+          : leg2Channels.length === 1
+            ? formatChannelLabel(leg2Channels[0])
+            : `${formatChannelLabel(leg2Channels[0])} (+${leg2Channels.length - 1})`;
+
+      if (queryLower) {
+        const hitsText =
+          fLower.includes(queryLower) ||
+          bLower.includes(queryLower) ||
+          tLower.includes(queryLower) ||
+          firstChannelLabel.toLowerCase().includes(queryLower) ||
+          secondChannelLabel.toLowerCase().includes(queryLower);
+        if (!hitsText) continue;
+      }
+
+      matched.push({
+        first,
+        bridge,
+        third,
+        firstChannelLabel,
+        secondChannelLabel,
+        involvesCommander,
+      });
+    }
+
+    matched.sort((a, b) => {
+      if (focusLower) {
+        const aFocus =
+          a.first.trim().toLowerCase() === focusLower ||
+          a.bridge.trim().toLowerCase() === focusLower ||
+          a.third.trim().toLowerCase() === focusLower;
+        const bFocus =
+          b.first.trim().toLowerCase() === focusLower ||
+          b.bridge.trim().toLowerCase() === focusLower ||
+          b.third.trim().toLowerCase() === focusLower;
+        if (aFocus !== bFocus) return aFocus ? -1 : 1;
+      }
+      if (a.involvesCommander !== b.involvesCommander) {
+        return a.involvesCommander ? -1 : 1;
+      }
+      return (
+        a.first.localeCompare(b.first) ||
+        a.bridge.localeCompare(b.bridge) ||
+        a.third.localeCompare(b.third)
+      );
+    });
+
+    return {
+      displayedChains: matched.slice(0, 12),
+      matchingServerChainCount: matched.length,
+    };
+  }, [
+    activeLinks,
+    channelFilter,
+    commanderOnly,
+    filteredLinks,
+    index.commanderNames,
+    livePage,
+    searchQuery,
+    selectedCard,
+  ]);
 
   const selectedNode = useMemo(() => {
     if (!selectedCard) return null;
@@ -94,12 +342,12 @@ export function SynergyExplorer({
     ...data.combos.four_plus_card_combos,
   ];
 
+  const hasClientSubFilters = Boolean(
+    channelFilter !== "all" || commanderOnly || searchQuery.trim(),
+  );
+
   const hasActiveFilters = Boolean(
-    selectedCard ||
-      archetypeFilter !== "all" ||
-      channelFilter !== "all" ||
-      commanderOnly ||
-      searchQuery.trim(),
+    selectedCard || archetypeFilter !== "all" || hasClientSubFilters,
   );
 
   function resetFilters() {
@@ -109,12 +357,21 @@ export function SynergyExplorer({
     setChannelFilter("all");
     setCommanderOnly(false);
     setSearchQuery("");
+    setPageOffset(0);
     setListLimit(25);
   }
 
   function focusCard(name: string | null) {
     setSelectedCard(name);
     setSelectedLink(null);
+    setPageOffset(0);
+    setListLimit(25);
+  }
+
+  function changeArchetypeFilter(value: string) {
+    setArchetypeFilter(value);
+    setSelectedLink(null);
+    setPageOffset(0);
     setListLimit(25);
   }
 
@@ -123,6 +380,11 @@ export function SynergyExplorer({
   }
 
   const commanderList = Array.from(index.commanderNames);
+  const currentPage = Math.floor(pageOffset / PAGE_SIZE) + 1;
+  const totalPages = livePage ? Math.max(1, Math.ceil(livePage.total_matching_links / PAGE_SIZE)) : 1;
+  const pageRangeStart =
+    livePage && livePage.total_matching_links > 0 ? Math.min(pageOffset + 1, livePage.total_matching_links) : 0;
+  const pageRangeEnd = livePage ? Math.min(pageOffset + livePage.links.length, livePage.total_matching_links) : 0;
 
   return (
     <div className="space-y-6">
@@ -202,12 +464,16 @@ export function SynergyExplorer({
               2. Potential Mechanical Synergy
             </p>
             <p className="mt-1 font-semibold text-white">
-              {data.intelligence
-                ? `${index.shownLinks}${index.isTruncated ? ` / ${index.totalLinks}` : ""} links`
-                : "Unavailable"}
+              {livePage
+                ? `${livePage.links.length} shown · ${livePage.total_matching_links} matching`
+                : data.intelligence
+                  ? `${index.shownLinks}${index.isTruncated ? ` / ${index.totalLinks}` : ""} links`
+                  : "Unavailable"}
             </p>
             <p className="mt-0.5 text-[11px] text-slate-400">
-              Provides → Uses Oracle/type channel links.
+              {livePage
+                ? `Page ${currentPage} of ${totalPages} (${index.totalLinks} deck total) · Provides → Uses.`
+                : "Provides → Uses Oracle/type channel links."}
             </p>
           </div>
 
@@ -237,8 +503,110 @@ export function SynergyExplorer({
           </div>
         </div>
 
-        {/* Truncation Banner */}
-        {index.isTruncated && (
+        {/* Historical Snapshot Lock / Live Pagination / Partial Preview Banners */}
+        {isHistoricalSnapshot && index.isTruncated ? (
+          <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-sky-500/35 bg-sky-500/10 px-4 py-2.5 text-xs text-sky-100">
+            <History className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
+            <span>
+              <strong>Historical Snapshot Preview:</strong> Saved historical snapshots preserve
+              only their captured <strong>{index.shownLinks}</strong> of{" "}
+              <strong>{index.totalLinks}</strong> preview links and never issue live server queries.
+              Use <strong>Re-analyze Live</strong> above to paginate the full deck with the active
+              engine.
+            </span>
+          </div>
+        ) : liveError ? (
+          <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+            <span>
+              <strong>Live Pagination Fallback:</strong> {liveError} Visible counts and graphs
+              reflect this preview subset only.
+            </span>
+          </div>
+        ) : liveEligibility.eligible ? (
+          <div className="mt-4 flex flex-col gap-2.5 rounded-lg border border-sky-500/35 bg-sky-500/10 px-4 py-2.5 text-xs text-sky-100 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2.5">
+              {liveLoading ? (
+                <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-sky-300" />
+              ) : (
+                <Network className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
+              )}
+              <div>
+                <span className="font-semibold text-white">Live Paginated Graph:</span>{" "}
+                {liveLoading ? (
+                  <span>
+                    Fetching server links {pageOffset + 1}–{pageOffset + PAGE_SIZE} of{" "}
+                    {index.totalLinks}…
+                  </span>
+                ) : livePage ? (
+                  livePage.total_matching_links === 0 ? (
+                    <span>
+                      0 matching links on server for the current focus/strategy filters (deck total:{" "}
+                      {index.totalLinks}).
+                    </span>
+                  ) : (
+                    <span>
+                      Showing{" "}
+                      <strong>
+                        {pageRangeStart}–{pageRangeEnd}
+                      </strong>{" "}
+                      of <strong>{livePage.total_matching_links}</strong> matching links (Page{" "}
+                      <strong>{currentPage}</strong> of <strong>{totalPages}</strong>
+                      {livePage.total_matching_links < index.totalLinks
+                        ? ` · ${index.totalLinks} deck total`
+                        : ""}
+                      ).
+                      {hasClientSubFilters && (
+                        <span className="text-sky-200">
+                          {" "}
+                          {filteredLinks.length} on this page match channel/commander/search
+                          filters.
+                        </span>
+                      )}
+                    </span>
+                  )
+                ) : (
+                  <span>
+                    Preparing live paginated view ({index.totalLinks} total links on server).
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedLink(null);
+                  setListLimit(25);
+                  setPageOffset((prev) => Math.max(0, prev - PAGE_SIZE));
+                }}
+                disabled={liveLoading || pageOffset === 0}
+                className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-[#0b1019] px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-sky-400 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                Previous Page
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedLink(null);
+                  setListLimit(25);
+                  setPageOffset((prev) => prev + PAGE_SIZE);
+                }}
+                disabled={
+                  liveLoading ||
+                  !livePage ||
+                  pageOffset + PAGE_SIZE >= livePage.total_matching_links
+                }
+                className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-[#0b1019] px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-sky-400 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next Page
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        ) : index.isTruncated ? (
           <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
             <span>
@@ -248,7 +616,7 @@ export function SynergyExplorer({
               reflect this preview subset only.
             </span>
           </div>
-        )}
+        ) : null}
 
         {/* Unavailable Intelligence Banner */}
         {!data.intelligence ? (
@@ -266,20 +634,20 @@ export function SynergyExplorer({
           <>
             {/* Filter Bar */}
             <div className="mt-4 space-y-3 rounded-lg border border-slate-800 bg-[#0b1019] p-3.5">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
                   <Filter className="h-3 w-3" />
                   Focus &amp; Filters:
                 </span>
 
-                <label className="relative flex min-w-[180px] flex-1 items-center sm:max-w-xs">
+                <label className="relative flex w-full min-w-0 flex-1 items-center sm:min-w-[180px] sm:max-w-xs">
                   <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-500" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Filter card name or channel..."
-                    className="w-full rounded-md border border-slate-700 bg-[#0f1520] py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500/60 focus:outline-none"
+                    className="w-full min-w-0 rounded-md border border-slate-700 bg-[#0f1520] py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500/60 focus:outline-none"
                   />
                 </label>
 
@@ -287,13 +655,14 @@ export function SynergyExplorer({
                   aria-label="Select focus card"
                   value={selectedCard ?? ""}
                   onChange={(e) => focusCard(e.target.value || null)}
-                  className="rounded-md border border-slate-700 bg-[#0f1520] px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500/60 focus:outline-none"
+                  className="w-full min-w-0 max-w-full rounded-md border border-slate-700 bg-[#0f1520] px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500/60 focus:outline-none sm:w-auto sm:max-w-[260px]"
                 >
                   <option value="">All Cards (Network Overview)</option>
                   {index.nodes.map((n) => (
                     <option key={n.name} value={n.name}>
                       {n.isCommander ? "★ " : ""}
-                      {n.name} ({n.totalPreviewLinks} links)
+                      {n.name} ({n.totalPreviewLinks}{" "}
+                      {index.isTruncated ? "in preview" : "links"})
                     </option>
                   ))}
                 </select>
@@ -301,8 +670,8 @@ export function SynergyExplorer({
                 <select
                   aria-label="Filter by strategy archetype"
                   value={archetypeFilter}
-                  onChange={(e) => setArchetypeFilter(e.target.value)}
-                  className="rounded-md border border-slate-700 bg-[#0f1520] px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500/60 focus:outline-none"
+                  onChange={(e) => changeArchetypeFilter(e.target.value)}
+                  className="w-full min-w-0 max-w-full rounded-md border border-slate-700 bg-[#0f1520] px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500/60 focus:outline-none sm:w-auto sm:max-w-[220px]"
                 >
                   <option value="all">All Strategies</option>
                   {index.availableArchetypes.map((arch) => (
@@ -316,10 +685,10 @@ export function SynergyExplorer({
                   aria-label="Filter by mechanical channel"
                   value={channelFilter}
                   onChange={(e) => setChannelFilter(e.target.value)}
-                  className="rounded-md border border-slate-700 bg-[#0f1520] px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500/60 focus:outline-none"
+                  className="w-full min-w-0 max-w-full rounded-md border border-slate-700 bg-[#0f1520] px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500/60 focus:outline-none sm:w-auto sm:max-w-[220px]"
                 >
                   <option value="all">All Channels</option>
-                  {index.availableChannels.map((ch) => (
+                  {availableChannels.map((ch) => (
                     <option key={ch} value={ch}>
                       {formatChannelLabel(ch)}
                     </option>
@@ -809,17 +1178,28 @@ export function SynergyExplorer({
                 Potential 2-Hop Mechanical Chains
               </h3>
             </div>
-            <span className="font-mono text-[10px] text-slate-400">Not confirmed combos</span>
+            <span className="font-mono text-[10px] text-slate-400">
+              {livePage
+                ? `${matchingServerChainCount}${livePage.chains_truncated ? "+" : ""} chains · Not confirmed combos`
+                : "Not confirmed combos"}
+            </span>
           </div>
 
-          {chains.length === 0 ? (
+          {livePage?.chains_truncated && (
+            <p className="mt-3 rounded border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[11px] text-amber-200">
+              Server capped cross-page 2-hop chains at 200 for this page. Filter by card or strategy
+              for narrower chains.
+            </p>
+          )}
+
+          {displayedChains.length === 0 ? (
             <p className="mt-3 text-xs text-slate-400">
-              No 3-card directed mechanical chains (A → B → C) found within the current preview
-              links.
+              No 3-card directed mechanical chains (A → B → C) found within the current{" "}
+              {livePage ? "page and cross-page links" : "preview links"}.
             </p>
           ) : (
             <div className="mt-3 space-y-2">
-              {chains.slice(0, 8).map((chain, idx) => (
+              {displayedChains.slice(0, 8).map((chain, idx) => (
                 <div
                   key={`${chain.first}-${chain.bridge}-${chain.third}-${idx}`}
                   className="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-800 bg-[#0b1019] px-3 py-2 text-xs"
@@ -832,7 +1212,7 @@ export function SynergyExplorer({
                     {chain.first}
                   </button>
                   <span className="font-mono text-[10px] text-slate-400">
-                    —{formatChannelLabel(chain.firstChannel)}→
+                    —{chain.firstChannelLabel}→
                   </span>
                   <button
                     type="button"
@@ -842,7 +1222,7 @@ export function SynergyExplorer({
                     {chain.bridge}
                   </button>
                   <span className="font-mono text-[10px] text-slate-400">
-                    —{formatChannelLabel(chain.secondChannel)}→
+                    —{chain.secondChannelLabel}→
                   </span>
                   <button
                     type="button"
@@ -851,6 +1231,9 @@ export function SynergyExplorer({
                   >
                     {chain.third}
                   </button>
+                  <span className="ml-auto rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 font-mono text-[9px] text-slate-400">
+                    Potential 2-hop chain
+                  </span>
                 </div>
               ))}
             </div>

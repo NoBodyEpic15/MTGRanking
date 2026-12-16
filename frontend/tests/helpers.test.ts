@@ -16,7 +16,14 @@ import {
   saveSnapshot,
   suggestNextVersionName,
 } from "../src/lib/historyStorage.ts";
-import { getLinkEvidence } from "../src/lib/intelligence.ts";
+import {
+  buildIntelligenceLinkQueryPayload,
+  formatArchetypeLabel,
+  formatChannelLabel,
+  getChannelArchetype,
+  getLinkEvidence,
+  isLiveLinkQueryEligible,
+} from "../src/lib/intelligence.ts";
 import {
   buildSafeReportFilename,
   formatDeckAnalysisMarkdown,
@@ -656,4 +663,128 @@ test("reportExport formats single-deck and comparison Markdown honestly and hist
   assert.ok(filledUsage.bytesUsed > 500);
   assert.equal(filledUsage.snapshotCount, 1);
   assert.equal(filledUsage.warningLevel, "ok");
+});
+
+test("R3 intelligence link query helpers enforce backend bounds, skip unresolved cards, and lock historical snapshots", () => {
+  const base = makeFixtureResponse();
+  const truncatedIntel = {
+    ...base.intelligence!,
+    total_links: 487,
+    skipped: ["Bogus Missing Card"],
+    profiles: [
+      { name: "Talrand, Sky Summoner", commander: true, signals: [] },
+      { name: "Sol Ring", commander: false, signals: [] },
+      { name: "Sol Ring", commander: false, signals: [] },
+      { name: "Hullbreaker Horror", commander: false, signals: [] },
+    ],
+  };
+
+  assert.deepEqual(isLiveLinkQueryEligible(truncatedIntel, true), {
+    eligible: false,
+    reason: "historical_snapshot",
+  });
+  assert.deepEqual(isLiveLinkQueryEligible(null, false), {
+    eligible: false,
+    reason: "missing_intelligence",
+  });
+  assert.deepEqual(isLiveLinkQueryEligible(base.intelligence!, false), {
+    eligible: false,
+    reason: "complete_in_preview",
+  });
+  assert.deepEqual(isLiveLinkQueryEligible(truncatedIntel, false), {
+    eligible: true,
+    reason: "ready",
+  });
+
+  const payload = buildIntelligenceLinkQueryPayload(truncatedIntel, {
+    cardName: "sol ring",
+    archetype: "all",
+    offset: -10,
+    limit: 200,
+  });
+  assert.deepEqual(payload, {
+    commanders: ["Talrand, Sky Summoner"],
+    mainboard: ["Sol Ring", "Hullbreaker Horror"],
+    card_name: "Sol Ring",
+    archetype: null,
+    offset: 0,
+    limit: 200,
+  });
+
+  const scopedPayload = buildIntelligenceLinkQueryPayload(truncatedIntel, {
+    cardName: null,
+    archetype: "tokens",
+    offset: 200,
+    limit: 999,
+  });
+  assert.deepEqual(scopedPayload, {
+    commanders: ["Talrand, Sky Summoner"],
+    mainboard: ["Sol Ring", "Hullbreaker Horror"],
+    card_name: null,
+    archetype: "tokens",
+    offset: 200,
+    limit: 500,
+  });
+
+  // Card outside resolved profiles returns null rather than triggering HTTP 422.
+  assert.equal(
+    buildIntelligenceLinkQueryPayload(truncatedIntel, { cardName: "Bogus Missing Card" }),
+    null,
+  );
+
+  // Oversized decks (>100 resolved names) or >2 commanders are rejected pre-flight.
+  const hugeProfiles = Array.from({ length: 101 }, (_, idx) => ({
+    name: `Card ${idx + 1}`,
+    commander: idx === 0,
+    signals: [],
+  }));
+  const oversizedIntel = { ...truncatedIntel, profiles: hugeProfiles };
+  assert.deepEqual(isLiveLinkQueryEligible(oversizedIntel, false), {
+    eligible: false,
+    reason: "exceeds_deck_limit",
+  });
+});
+
+test("intelligence formatting and R4 card inspector handle PR #35 sacrifice metadata and channel-archetype parity", () => {
+  assert.equal(formatChannelLabel("defender"), "Defender");
+  assert.equal(formatChannelLabel("sacrifice_enchantment"), "Sacrifice Enchantment");
+  assert.equal(formatChannelLabel("sacrifice_land"), "Sacrifice Land");
+  assert.equal(formatChannelLabel("party_role:wizard"), "Party Role: Wizard");
+  assert.equal(formatArchetypeLabel("defender"), "Defender / Toughness Attack");
+
+  // Maintain 1-to-1 parity with backend strategy.py FAMILY mapping.
+  assert.equal(getChannelArchetype("sacrifice_creature"), "aristocrats");
+  assert.equal(getChannelArchetype("sacrifice_land"), "sacrifice_land");
+  assert.equal(getChannelArchetype("defender"), "defender");
+
+  const fixture = makeFixtureResponse();
+  fixture.intelligence = {
+    ...fixture.intelligence!,
+    profiles: [
+      {
+        name: "Sol Ring",
+        commander: false,
+        signals: [],
+        sacrifice_choices: [
+          {
+            actor: "controller",
+            timing: "activate",
+            kinds: ["creature", "artifact"],
+            another: true,
+            optional: false,
+            prefix: "Sacrifice another creature or artifact:",
+            evidence: "Sacrifice another creature or artifact: Draw a card.",
+          },
+        ],
+        unparsed_sacrifices: ["As an additional cost, sacrifice an artifact or pay {2}."],
+      },
+      ...fixture.intelligence!.profiles.slice(1),
+    ],
+  };
+
+  const inspected = buildCardInspectorData(fixture, "Sol Ring");
+  assert.equal(inspected.v3Attributes?.sacrificeChoices.length, 1);
+  assert.equal(inspected.v3Attributes?.sacrificeChoices[0]?.actor, "controller");
+  assert.deepEqual(inspected.v3Attributes?.sacrificeChoices[0]?.kinds, ["creature", "artifact"]);
+  assert.equal(inspected.v3Attributes?.unparsedSacrifices.length, 1);
 });

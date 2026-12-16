@@ -1,0 +1,751 @@
+{
+  "challenges": [
+    {
+      "cue": "counter",
+      "expected": false,
+      "name": "Branching Evolution",
+      "observed": false
+    },
+    {
+      "cue": "counter",
+      "expected": false,
+      "name": "Hardened Scales",
+      "observed": false
+    },
+    {
+      "cue": "counter",
+      "expected": false,
+      "name": "Inspiring Call",
+      "observed": false
+    },
+    {
+      "cue": "counter",
+      "expected": true,
+      "name": "Oran-Rief, the Vastwood",
+      "observed": true
+    },
+    {
+      "cue": "counter",
+      "expected": true,
+      "name": "Snakeskin Veil",
+      "observed": true
+    },
+    {
+      "cue": "counter",
+      "expected": true,
+      "name": "Travel Preparations",
+      "observed": true
+    },
+    {
+      "cue": "creature_token",
+      "expected": false,
+      "name": "Academy Manufactor",
+      "observed": false
+    },
+    {
+      "cue": "creature_token",
+      "expected": false,
+      "name": "Anointed Procession",
+      "observed": false
+    },
+    {
+      "cue": "creature_token",
+      "expected": true,
+      "name": "Dragon Fodder",
+      "observed": true
+    },
+    {
+      "cue": "creature_token",
+      "expected": true,
+      "name": "Krenko, Mob Boss",
+      "observed": true
+    },
+    {
+      "cue": "creature_token",
+      "expected": false,
+      "name": "Parallel Lives",
+      "observed": false
+    },
+    {
+      "cue": "creature_token",
+      "expected": true,
+      "name": "Raise the Alarm",
+      "observed": true
+    },
+    {
+      "cue": "creature_token",
+      "expected": false,
+      "name": "Smothering Tithe",
+      "observed": false
+    },
+    {
+      "cue": "creature_token",
+      "expected": true,
+      "name": "Sram's Expertise",
+      "observed": true
+    },
+    {
+      "cue": "draw",
+      "expected": true,
+      "name": "Brainstorm",
+      "observed": true
+    },
+    {
+      "cue": "draw",
+      "expected": true,
+      "name": "Concentrate",
+      "observed": true
+    },
+    {
+      "cue": "draw",
+      "expected": true,
+      "name": "Divination",
+      "observed": true
+    },
+    {
+      "cue": "draw",
+      "expected": true,
+      "name": "Harmonize",
+      "observed": true
+    },
+    {
+      "cue": "draw",
+      "expected": true,
+      "name": "Inspiration",
+      "observed": false
+    },
+    {
+      "cue": "draw",
+      "expected": false,
+      "name": "Narset, Parter of Veils",
+      "observed": false
+    },
+    {
+      "cue": "draw",
+      "expected": true,
+      "name": "Skullclamp",
+      "observed": true
+    },
+    {
+      "cue": "draw",
+      "expected": false,
+      "name": "Spirit of the Labyrinth",
+      "observed": false
+    },
+    {
+      "cue": "draw",
+      "expected": false,
+      "name": "Underworld Dreams",
+      "observed": false
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": true,
+      "name": "Ashnod's Altar",
+      "observed": true
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": false,
+      "name": "Blood Artist",
+      "observed": false
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": true,
+      "name": "Deadly Dispute",
+      "observed": false
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": false,
+      "name": "Dictate of Erebos",
+      "observed": false
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": false,
+      "name": "Grave Pact",
+      "observed": false
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": true,
+      "name": "Village Rites",
+      "observed": true
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": true,
+      "name": "Viscera Seer",
+      "observed": true
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": false,
+      "name": "Zulaport Cutthroat",
+      "observed": false
+    }
+  ],
+  "equipment_example": {
+    "compiled": false,
+    "provider": true,
+    "reference": {
+      "anthem": {
+        "draws": 0,
+        "events": [
+          "equip"
+        ],
+        "mana_left": 0
+      },
+      "exile_replacement": {
+        "draws": 0,
+        "events": [
+          "equip",
+          "zero_toughness",
+          "exile"
+        ],
+        "mana_left": 0
+      },
+      "no_mana": {
+        "draws": 0,
+        "events": [
+          "unaffordable"
+        ],
+        "mana_left": 0
+      },
+      "one_toughness": {
+        "draws": 2,
+        "events": [
+          "equip",
+          "zero_toughness",
+          "dies",
+          "draw"
+        ],
+        "mana_left": 0
+      },
+      "outlet_after_anthem": {
+        "draws": 2,
+        "events": [
+          "equip",
+          "sacrifice",
+          "dies",
+          "draw"
+        ],
+        "mana_left": 0
+      },
+      "two_toughness": {
+        "draws": 0,
+        "events": [
+          "equip"
+        ],
+        "mana_left": 0
+      }
+    }
+  },
+  "legal_front_cues": {
+    "counter": {
+      "compiled": 0,
+      "mention": 3273,
+      "provider": 2004,
+      "rank_1_1000_mentions": 44
+    },
+    "creature_token": {
+      "compiled": 234,
+      "mention": 2718,
+      "provider": 2301,
+      "rank_1_1000_mentions": 46
+    },
+    "draw": {
+      "compiled": 100,
+      "mention": 4442,
+      "provider": 3018,
+      "rank_1_1000_mentions": 164
+    },
+    "graveyard_return": {
+      "compiled": 0,
+      "mention": 1197,
+      "provider": 1075,
+      "rank_1_1000_mentions": 24
+    },
+    "life_gain": {
+      "compiled": 114,
+      "mention": 1800,
+      "provider": 1490,
+      "rank_1_1000_mentions": 49
+    },
+    "sacrifice_creature": {
+      "compiled": 0,
+      "mention": 1733,
+      "provider": 473,
+      "rank_1_1000_mentions": 47
+    }
+  },
+  "missing_review_labels": 0,
+  "review": {
+    "counter": [
+      "Mysterious Egg",
+      "Michelangelo, Mutant BFF",
+      "Goblin Razerunners",
+      "Curse of Predation",
+      "Salt Road Patrol",
+      "Repeat Offender",
+      "Stormcrag Elemental",
+      "Orcish Medicine",
+      "Love Song of Night and Day",
+      "Foggy Nelson, On Retainer"
+    ],
+    "creature_token": [
+      "Molten Birth",
+      "Necron Monolith",
+      "Zurgo Stormrender",
+      "Ghoulcaller Gisa",
+      "Necrogenesis",
+      "Teval's Judgment",
+      "Autarch Mammoth",
+      "Oketra's Monument",
+      "Automated Assembly Line",
+      "Garruk Relentless // Garruk, the Veil-Cursed"
+    ],
+    "draw": [
+      "Horizon of Progress",
+      "Headstone",
+      "Cost of Brilliance",
+      "Borrowing 100,000 Arrows",
+      "Vizier of the Anointed",
+      "Insight Engine",
+      "Salt Road Packbeast",
+      "Coastal Discovery",
+      "Think Twice",
+      "Sorcerer Class"
+    ],
+    "graveyard_return": [
+      "Omen of the Dead",
+      "The Immortal Weapons",
+      "Mirko, Obsessive Theorist",
+      "Professor Zei, Anthropologist",
+      "Sandbender Scavengers",
+      "Gallifrey Stands",
+      "Spit Flame",
+      "Sosuke's Summons",
+      "Boggart Birth Rite",
+      "Malevolent Awakening"
+    ],
+    "life_gain": [
+      "Solitary Camel",
+      "Pizza Face, Gastromancer",
+      "Retreat to Hagra",
+      "Atlas, Sizable Stooge",
+      "Honor's Reward",
+      "Ill-Gotten Inheritance",
+      "Ghost-Lit Redeemer",
+      "Sun-Blessed Healer",
+      "Vindictive Vampire",
+      "The Wind Crystal"
+    ],
+    "sacrifice_creature": [
+      "Buzzard-Wasp Colony",
+      "Piper Wright, Publick Reporter",
+      "Blood Rites",
+      "Phyrexian Warhorse",
+      "Disturbing Mirth",
+      "Thermopod",
+      "Gravelighter",
+      "Ecstatic Awakener // Awoken Demon",
+      "Blood Fountain",
+      "Evolving Door"
+    ]
+  },
+  "reviewed": [
+    {
+      "cue": "counter",
+      "expected": true,
+      "name": "Curse of Predation",
+      "observed": true
+    },
+    {
+      "cue": "counter",
+      "expected": true,
+      "name": "Foggy Nelson, On Retainer",
+      "observed": true
+    },
+    {
+      "cue": "counter",
+      "expected": true,
+      "name": "Goblin Razerunners",
+      "observed": true
+    },
+    {
+      "cue": "counter",
+      "expected": true,
+      "name": "Love Song of Night and Day",
+      "observed": true
+    },
+    {
+      "cue": "counter",
+      "expected": false,
+      "name": "Michelangelo, Mutant BFF",
+      "observed": false
+    },
+    {
+      "cue": "counter",
+      "expected": true,
+      "name": "Mysterious Egg",
+      "observed": true
+    },
+    {
+      "cue": "counter",
+      "expected": true,
+      "name": "Orcish Medicine",
+      "observed": false
+    },
+    {
+      "cue": "counter",
+      "expected": true,
+      "name": "Repeat Offender",
+      "observed": true
+    },
+    {
+      "cue": "counter",
+      "expected": true,
+      "name": "Salt Road Patrol",
+      "observed": false
+    },
+    {
+      "cue": "counter",
+      "expected": true,
+      "name": "Stormcrag Elemental",
+      "observed": false
+    },
+    {
+      "cue": "creature_token",
+      "expected": true,
+      "name": "Autarch Mammoth",
+      "observed": true
+    },
+    {
+      "cue": "creature_token",
+      "expected": true,
+      "name": "Automated Assembly Line",
+      "observed": true
+    },
+    {
+      "cue": "creature_token",
+      "expected": true,
+      "name": "Garruk Relentless // Garruk, the Veil-Cursed",
+      "observed": true
+    },
+    {
+      "cue": "creature_token",
+      "expected": true,
+      "name": "Ghoulcaller Gisa",
+      "observed": true
+    },
+    {
+      "cue": "creature_token",
+      "expected": true,
+      "name": "Molten Birth",
+      "observed": true
+    },
+    {
+      "cue": "creature_token",
+      "expected": true,
+      "name": "Necrogenesis",
+      "observed": true
+    },
+    {
+      "cue": "creature_token",
+      "expected": true,
+      "name": "Necron Monolith",
+      "observed": true
+    },
+    {
+      "cue": "creature_token",
+      "expected": true,
+      "name": "Oketra's Monument",
+      "observed": true
+    },
+    {
+      "cue": "creature_token",
+      "expected": true,
+      "name": "Teval's Judgment",
+      "observed": true
+    },
+    {
+      "cue": "creature_token",
+      "expected": true,
+      "name": "Zurgo Stormrender",
+      "observed": false
+    },
+    {
+      "cue": "draw",
+      "expected": true,
+      "name": "Borrowing 100,000 Arrows",
+      "observed": true
+    },
+    {
+      "cue": "draw",
+      "expected": true,
+      "name": "Coastal Discovery",
+      "observed": true
+    },
+    {
+      "cue": "draw",
+      "expected": true,
+      "name": "Cost of Brilliance",
+      "observed": false
+    },
+    {
+      "cue": "draw",
+      "expected": true,
+      "name": "Headstone",
+      "observed": true
+    },
+    {
+      "cue": "draw",
+      "expected": true,
+      "name": "Horizon of Progress",
+      "observed": true
+    },
+    {
+      "cue": "draw",
+      "expected": true,
+      "name": "Insight Engine",
+      "observed": true
+    },
+    {
+      "cue": "draw",
+      "expected": true,
+      "name": "Salt Road Packbeast",
+      "observed": true
+    },
+    {
+      "cue": "draw",
+      "expected": true,
+      "name": "Sorcerer Class",
+      "observed": true
+    },
+    {
+      "cue": "draw",
+      "expected": true,
+      "name": "Think Twice",
+      "observed": true
+    },
+    {
+      "cue": "draw",
+      "expected": true,
+      "name": "Vizier of the Anointed",
+      "observed": true
+    },
+    {
+      "cue": "graveyard_return",
+      "expected": true,
+      "name": "Boggart Birth Rite",
+      "observed": true
+    },
+    {
+      "cue": "graveyard_return",
+      "expected": true,
+      "name": "Gallifrey Stands",
+      "observed": true
+    },
+    {
+      "cue": "graveyard_return",
+      "expected": true,
+      "name": "Malevolent Awakening",
+      "observed": true
+    },
+    {
+      "cue": "graveyard_return",
+      "expected": true,
+      "name": "Mirko, Obsessive Theorist",
+      "observed": true
+    },
+    {
+      "cue": "graveyard_return",
+      "expected": true,
+      "name": "Omen of the Dead",
+      "observed": true
+    },
+    {
+      "cue": "graveyard_return",
+      "expected": true,
+      "name": "Professor Zei, Anthropologist",
+      "observed": true
+    },
+    {
+      "cue": "graveyard_return",
+      "expected": true,
+      "name": "Sandbender Scavengers",
+      "observed": false
+    },
+    {
+      "cue": "graveyard_return",
+      "expected": true,
+      "name": "Sosuke's Summons",
+      "observed": true
+    },
+    {
+      "cue": "graveyard_return",
+      "expected": true,
+      "name": "Spit Flame",
+      "observed": true
+    },
+    {
+      "cue": "graveyard_return",
+      "expected": true,
+      "name": "The Immortal Weapons",
+      "observed": true
+    },
+    {
+      "cue": "life_gain",
+      "expected": true,
+      "name": "Atlas, Sizable Stooge",
+      "observed": true
+    },
+    {
+      "cue": "life_gain",
+      "expected": true,
+      "name": "Ghost-Lit Redeemer",
+      "observed": true
+    },
+    {
+      "cue": "life_gain",
+      "expected": true,
+      "name": "Honor's Reward",
+      "observed": true
+    },
+    {
+      "cue": "life_gain",
+      "expected": true,
+      "name": "Ill-Gotten Inheritance",
+      "observed": true
+    },
+    {
+      "cue": "life_gain",
+      "expected": true,
+      "name": "Pizza Face, Gastromancer",
+      "observed": true
+    },
+    {
+      "cue": "life_gain",
+      "expected": true,
+      "name": "Retreat to Hagra",
+      "observed": true
+    },
+    {
+      "cue": "life_gain",
+      "expected": true,
+      "name": "Solitary Camel",
+      "observed": true
+    },
+    {
+      "cue": "life_gain",
+      "expected": true,
+      "name": "Sun-Blessed Healer",
+      "observed": true
+    },
+    {
+      "cue": "life_gain",
+      "expected": true,
+      "name": "The Wind Crystal",
+      "observed": true
+    },
+    {
+      "cue": "life_gain",
+      "expected": true,
+      "name": "Vindictive Vampire",
+      "observed": true
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": false,
+      "name": "Blood Fountain",
+      "observed": false
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": true,
+      "name": "Blood Rites",
+      "observed": true
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": true,
+      "name": "Buzzard-Wasp Colony",
+      "observed": false
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": true,
+      "name": "Disturbing Mirth",
+      "observed": false
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": true,
+      "name": "Ecstatic Awakener // Awoken Demon",
+      "observed": true
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": true,
+      "name": "Evolving Door",
+      "observed": true
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": true,
+      "name": "Gravelighter",
+      "observed": false
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": true,
+      "name": "Phyrexian Warhorse",
+      "observed": true
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": false,
+      "name": "Piper Wright, Publick Reporter",
+      "observed": false
+    },
+    {
+      "cue": "sacrifice_creature",
+      "expected": true,
+      "name": "Thermopod",
+      "observed": true
+    }
+  ],
+  "sha256": "181fcaf0969f9d4c8035e4c0b02a5715e567b0f37484d0d9d587c76833a1420f",
+  "totals": {
+    "all": {
+      "back_signal": 441,
+      "compiled_effect": 487,
+      "front_text": 36271,
+      "front_text_signal": 16833,
+      "multiple_faces": 3387,
+      "records": 39414
+    },
+    "input": {
+      "rows": 39414
+    },
+    "legal": {
+      "back_signal": 435,
+      "compiled_effect": 466,
+      "front_text": 32311,
+      "front_text_signal": 15358,
+      "multiple_faces": 846,
+      "records": 32654
+    },
+    "rank_1_1000": {
+      "back_signal": 25,
+      "compiled_effect": 23,
+      "front_text": 992,
+      "front_text_signal": 396,
+      "multiple_faces": 25,
+      "records": 992
+    }
+  }
+}

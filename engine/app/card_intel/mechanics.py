@@ -1,7 +1,7 @@
 """Experimental, face-local rules with exact evidence. No game state or predictions."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 from .sacrifice import Sacrifice, parse_sacrifice
@@ -20,9 +20,34 @@ class Cost:
 
 
 @dataclass(frozen=True)
+class Spending:
+    spells: tuple[str, ...] = ()
+    abilities: tuple[str, ...] = ()
+
+    def permits(self, kinds: set[str], *, activation: bool) -> bool:
+        allowed = self.abilities if activation else self.spells
+        return "*" in allowed or bool(kinds.intersection(allowed))
+
+
+ARTIFACT = Spending(("artifact",), ("artifact",))
+SPENDING = {
+    "cast a creature spell": Spending(("creature",)),
+    "cast creature spells": Spending(("creature",)),
+    "cast an artifact spell": Spending(("artifact",)),
+    "cast an instant or sorcery spell": Spending(("instant", "sorcery")),
+    "activate abilities": Spending(abilities=("*",)),
+    "activate abilities of artifacts": Spending(abilities=("artifact",)),
+    "cast artifact spells or activate abilities of artifacts": ARTIFACT,
+    "cast an artifact spell or activate an ability of an artifact source": ARTIFACT,
+    "cast an artifact spell or activate an ability": Spending(("artifact",), ("*",)),
+}
+
+
+@dataclass(frozen=True)
 class Mana:
     symbols: str
     restriction: Literal["fixed", "any_color", "identity", "choose_one"] = "fixed"
+    spending: Spending | None = None
 
 
 @dataclass(frozen=True)
@@ -64,6 +89,13 @@ class Face:
 
 
 def effect_of(action: str):
+    base, sep, restriction = action.partition(" Spend this mana only to ")
+    if sep:
+        if not restriction.endswith("."):
+            return None
+        spending = SPENDING.get(restriction[:-1])
+        effect = effect_of(base)
+        return replace(effect, spending=spending) if spending and isinstance(effect, Mana) else None
     fixed = re.fullmatch(r"Add ((?:\{[WUBRGC]\})+)\.", action)
     if fixed:
         return Mana("".join(re.findall(r"[WUBRGC]", fixed[1])))

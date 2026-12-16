@@ -3,7 +3,7 @@
 import re
 from dataclasses import dataclass, replace
 
-from app.card_intel.mechanics import COLORS, Attach, Draw, Face, Mana, Modifier
+from app.card_intel.mechanics import COLORS, MANA, Attach, Draw, Face, Mana, Modifier, Spending
 
 
 @dataclass(frozen=True)
@@ -28,6 +28,7 @@ class Board:
     identity: str = ""
     draws: int = 0
     exile_instead: bool = False
+    restricted: tuple[tuple[str, Spending], ...] = ()
 
 
 def enter(board: Board, uid: str, face: Face, *, toughness: int | None = None) -> Board:
@@ -49,26 +50,54 @@ def next_turn(board: Board) -> Board:
     return replace(
         board,
         pool="",
+        restricted=(),
         objects={uid: replace(p, tapped=False, sick=False) for uid, p in board.objects.items()},
     )
 
 
-def pay(pool: str, cost: str) -> str:
-    """Concrete mana units. Spend colored and explicit colorless before generic."""
-    if any(unit not in COLORS + "C" for unit in pool):
+def _pay(board: Board, cost: str, kinds: set[str], *, activation: bool) -> Board:
+    """Only eligible units can cover generic costs. Prefer restricted units on ties."""
+    if cost and not re.fullmatch(MANA, cost):
+        raise ValueError("Unsupported mana cost")
+    eligible = []
+    locked = []
+    for unit, rule in board.restricted:
+        group = eligible if rule.permits(kinds, activation=activation) else locked
+        group.append((unit, rule))
+    eligible.extend((unit, None) for unit in board.pool)
+    if any(len(u) != 1 or u not in COLORS + "C" for u, _ in eligible):
         raise ValueError("Unrecognized mana unit")
-    remaining = list(pool)
     generic = 0
     for pip in re.findall(r"\{([^}]+)\}", cost):
         if pip.isdigit():
             generic += int(pip)
-        elif pip in remaining:
-            remaining.remove(pip)
+            continue
+        for i, (unit, _) in enumerate(eligible):
+            if unit == pip:
+                eligible.pop(i)
+                break
         else:
             raise ValueError("Missing required mana type")
-    if len(remaining) < generic:
+    if len(eligible) < generic:
         raise ValueError("Insufficient generic mana")
-    return "".join(remaining[generic:])
+    rest = eligible[generic:]
+    return replace(
+        board,
+        pool="".join(u for u, r in rest if r is None),
+        restricted=tuple(locked + [pair for pair in rest if pair[1] is not None]),
+    )
+
+
+def pay(pool: str, cost: str) -> str:
+    return _pay(Board({}, pool=pool), cost, set(), activation=False).pool
+
+
+def pay_printed_mana(board: Board, spell: Face) -> Board:
+    """Pay only the printed mana component. No assertion about cast legality."""
+    kinds = set(spell.type_line.lower().partition("—")[0].split())
+    if not spell.mana_cost or "land" in kinds or not kinds:
+        raise ValueError("Expected spell with a printed cost")
+    return _pay(board, spell.mana_cost, kinds, activation=False)
 
 
 def generated(effect: Mana, identity: str, color: str | None) -> str:
@@ -123,7 +152,7 @@ def activate(
         raise ValueError("Unexpected color")
     if not isinstance(effect, Attach) and target is not None:
         raise ValueError("Unexpected target")
-    pool = pay(board.pool, cost.mana)
+    paid = _pay(board, cost.mana, obj.kinds, activation=True)
     events = []
     draws = board.draws
     if cost.tap:
@@ -164,7 +193,12 @@ def activate(
         leave(sacrifice)
     if isinstance(effect, Mana):
         produced = generated(effect, board.identity, color)
-        pool += produced
+        if effect.spending:
+            paid = replace(
+                paid, restricted=paid.restricted + tuple((u, effect.spending) for u in produced)
+            )
+        else:
+            paid = replace(paid, pool=paid.pool + produced)
         events.append("add:" + produced)
     for uid, permanent in list(objects.items()):
         if "creature" not in permanent.kinds:
@@ -186,4 +220,4 @@ def activate(
     for count in pending:
         draws += count
         events.append("draw")
-    return replace(board, objects=objects, pool=pool, draws=draws), tuple(events)
+    return replace(paid, objects=objects, draws=draws), tuple(events)

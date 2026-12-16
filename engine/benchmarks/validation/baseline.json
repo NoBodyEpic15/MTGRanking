@@ -80,26 +80,6 @@
       "outcome": "ABSTAIN",
       "support_status": "known_limitation"
     },
-    "LA-028": {
-      "note": "signals.py:347 projects target_player into controller provides/uses",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
-    "LA-029": {
-      "note": "signals.py:347 includes each_player",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
-    "LA-030": {
-      "note": "signals.py:347 includes any_player",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
-    "LA-031": {
-      "note": "sacrifice.py:79 only checks 'any player may activate'",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
     "LA-033": {
       "note": "Keyword action Investigate invisible without reminder/keyword map",
       "outcome": "FN",
@@ -160,6 +140,16 @@
       "outcome": "FN",
       "support_status": "known_bug"
     },
+    "LA-057": {
+      "note": "Known bug in PR #40: sacrifice.opponents_only requires literal word 'only', missing 'Any opponent may activate'.",
+      "outcome": "FP",
+      "support_status": "known_bug"
+    },
+    "LA-061": {
+      "note": "Known gap: sacrifice.py requires shared leading article, dropping 'or another <kind>' into unparsed_sacrifices.",
+      "outcome": "ABSTAIN",
+      "support_status": "known_bug"
+    },
     "LB-003": {
       "note": "SPENDING only maps singular 'cast an artifact spell'",
       "outcome": "ABSTAIN",
@@ -205,11 +195,6 @@
       "outcome": "ABSTAIN",
       "support_status": "known_bug"
     },
-    "LB-026": {
-      "note": "sacrifice.py:79 missing negative opponent activation check",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
     "LB-032": {
       "note": "Permanent-level triggered abilities beyond equipped_dies are unmodeled.",
       "outcome": "ABSTAIN",
@@ -224,6 +209,11 @@
       "note": "Global static P/T anthem is unmodeled in mechanics.py.",
       "outcome": "ABSTAIN",
       "support_status": "unsupported_mechanic"
+    },
+    "LB-048": {
+      "note": "Known bug in PR #40 sacrifice.opponents_only regex.",
+      "outcome": "FP",
+      "support_status": "known_bug"
     },
     "LC-006": {
       "note": "Greedy FIFO _pay burns G first and crashes on Elves",
@@ -275,6 +265,21 @@
       "outcome": "ABSTAIN",
       "support_status": "unsupported_mechanic"
     },
+    "LC-040": {
+      "note": "Bug in PR #39: mechanics_lab.enter() omitted 'planeswalker' while targeting.py added it to PERMANENTS.",
+      "outcome": "FN",
+      "support_status": "known_bug"
+    },
+    "LC-041": {
+      "note": "Bug in PR #39: mechanics_lab.enter() omitted 'battle' while targeting.py added it to PERMANENTS.",
+      "outcome": "FN",
+      "support_status": "known_bug"
+    },
+    "LC-044": {
+      "note": "Shared _pay() FIFO generic consumption burns B/R before C, causing Dreadbore cast to fail.",
+      "outcome": "FN",
+      "support_status": "known_bug"
+    },
     "LD-011": {
       "note": "mechanics_lab.py:170 overwrites objects[source] using stale obj without tapped=True",
       "outcome": "ABSTAIN",
@@ -309,6 +314,11 @@
       "note": "Casting Depose taps creature and draws 1 card.",
       "outcome": "ABSTAIN",
       "support_status": "unsupported_mechanic"
+    },
+    "LD-038": {
+      "note": "Known PR #39 limitation: use_permanent() runs atomic mechanics_lab.activate() which draws immediately instead of pushing Draw(2) onto state.stack.",
+      "outcome": "FN",
+      "support_status": "known_limitation"
     },
     "LE-002": {
       "note": "No Equipment-to-1-toughness-token synergy channel",
@@ -405,11 +415,6 @@
       "outcome": "FP",
       "support_status": "known_bug"
     },
-    "LE-025": {
-      "note": "target_player projects creature_token: uses",
-      "outcome": "FP",
-      "support_status": "known_bug"
-    },
     "LE-026": {
       "note": "Real sample bug in cedh_blue_farm",
       "outcome": "FP",
@@ -494,18 +499,23 @@
       "note": "card_intel currently has no conflict / anti-synergy edge representation",
       "outcome": "UNSUPPORTED",
       "support_status": "unsupported_mechanic"
+    },
+    "LE-050": {
+      "note": "Known bug in PR #40: sacrifice.opponents_only only catches 'Only ... opponent(s)', leaving 'Any opponent may activate' on controller links.",
+      "outcome": "FP",
+      "support_status": "known_bug"
     }
   },
   "baseline_commit": "38caacd",
-  "case_count": 204,
+  "case_count": 244,
   "max_fp_by_level": {
-    "A_oracle_interpretation": 13,
+    "A_oracle_interpretation": 10,
     "B_structured_representation": 1,
     "C_legal_action": 2,
     "D_effect_resolution": 0,
     "E_contextual_interaction": 8
   },
-  "max_fp_total": 24,
+  "max_fp_total": 21,
   "must_pass_ids": [
     "LA-004",
     "LA-005",
@@ -518,6 +528,10 @@
     "LA-024",
     "LA-025",
     "LA-027",
+    "LA-028",
+    "LA-029",
+    "LA-030",
+    "LA-031",
     "LA-032",
     "LA-034",
     "LA-035",
@@ -530,6 +544,10 @@
     "LA-050",
     "LA-054",
     "LA-055",
+    "LA-056",
+    "LA-058",
+    "LA-059",
+    "LA-060",
     "LB-001",
     "LB-002",
     "LB-006",
@@ -546,6 +564,7 @@
     "LB-021",
     "LB-022",
     "LB-023",
+    "LB-026",
     "LB-027",
     "LB-028",
     "LB-029",
@@ -553,6 +572,18 @@
     "LB-031",
     "LB-034",
     "LB-035",
+    "LB-037",
+    "LB-038",
+    "LB-039",
+    "LB-040",
+    "LB-041",
+    "LB-042",
+    "LB-043",
+    "LB-044",
+    "LB-045",
+    "LB-046",
+    "LB-047",
+    "LB-049",
     "LC-001",
     "LC-002",
     "LC-003",
@@ -578,6 +609,14 @@
     "LC-030",
     "LC-034",
     "LC-035",
+    "LC-036",
+    "LC-037",
+    "LC-038",
+    "LC-039",
+    "LC-042",
+    "LC-043",
+    "LC-045",
+    "LC-046",
     "LD-001",
     "LD-002",
     "LD-003",
@@ -601,16 +640,25 @@
     "LD-024",
     "LD-025",
     "LD-028",
+    "LD-031",
+    "LD-032",
+    "LD-033",
+    "LD-034",
+    "LD-035",
+    "LD-036",
+    "LD-037",
     "LE-001",
     "LE-012",
     "LE-018",
     "LE-019",
     "LE-020",
+    "LE-025",
     "LE-029",
     "LE-030",
     "LE-031",
     "LE-032",
     "LE-033",
-    "LE-034"
+    "LE-034",
+    "LE-049"
   ]
 }

@@ -1807,6 +1807,1184 @@
       "support_status": "supported",
       "title": "Reanimation Flashback/Graveyard cast legality unsupported in spell_lab",
       "tracking_note": ""
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "C_spell_legality",
+      "expected": {
+        "error_substring": "Illegal battlefield target"
+      },
+      "id": "LC-036",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "CR 115.1a / 601.2c: Noncreature Artifact is an illegal target for Dreadbore ('creature or planeswalker').",
+      "setup": {
+        "hand": [
+          "Dreadbore"
+        ],
+        "initial_objects": [
+          {
+            "card": "Artifact Relic",
+            "uid": "a"
+          }
+        ],
+        "pool": "BR",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "sorcery_window": true,
+            "target": "a"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "B",
+            "R"
+          ],
+          "colors": [
+            "B",
+            "R"
+          ],
+          "edhrec_rank": 4729,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/a/5/a5134828-5876-4d17-b0bb-f7e80e54c100.jpg?1783913290",
+            "normal": "https://cards.scryfall.io/normal/front/a/5/a5134828-5876-4d17-b0bb-f7e80e54c100.jpg?1783913290",
+            "small": "https://cards.scryfall.io/small/front/a/5/a5134828-5876-4d17-b0bb-f7e80e54c100.jpg?1783913290"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "not_legal",
+            "paupercommander": "not_legal",
+            "penny": "legal",
+            "pioneer": "legal",
+            "predh": "not_legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{B}{R}",
+          "name": "Dreadbore",
+          "name_normalized": "dreadbore",
+          "oracle_id": "d685799f-cc1a-40d6-9df6-d05b8b1f5b13",
+          "oracle_tags": [],
+          "oracle_text": "Destroy target creature or planeswalker.",
+          "prices": {
+            "eur": "0.46",
+            "eur_foil": "0.73",
+            "tix": "0.06",
+            "usd": "0.88",
+            "usd_etched": null,
+            "usd_foil": "0.89"
+          },
+          "type_line": "Sorcery"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{2}",
+          "name": "Artifact Relic",
+          "oracle_text": "",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Dreadbore rejects Artifact permanent lacking creature/planeswalker type"
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "C_spell_legality",
+      "expected": {
+        "error_substring": "Illegal battlefield target"
+      },
+      "id": "LC-037",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "CR 115.1a: 'Nonland permanent' excludes lands even when permanent list includes land.",
+      "setup": {
+        "hand": [
+          "Disperse"
+        ],
+        "initial_objects": [
+          {
+            "card": "Island Probe",
+            "uid": "l"
+          }
+        ],
+        "pool": "CU",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "target": "l"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "U"
+          ],
+          "colors": [
+            "U"
+          ],
+          "edhrec_rank": 12798,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/2/f/2ff7c89c-41dc-4ac3-bbce-38ab86f435ea.jpg?1783934590",
+            "normal": "https://cards.scryfall.io/normal/front/2/f/2ff7c89c-41dc-4ac3-bbce-38ab86f435ea.jpg?1783934590",
+            "small": "https://cards.scryfall.io/small/front/2/f/2ff7c89c-41dc-4ac3-bbce-38ab86f435ea.jpg?1783934590"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "legal",
+            "predh": "legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{1}{U}",
+          "name": "Disperse",
+          "name_normalized": "disperse",
+          "oracle_id": "9d8fe3f8-5027-4f9e-999e-e277caa96478",
+          "oracle_tags": [],
+          "oracle_text": "Return target nonland permanent to its owner's hand.",
+          "prices": {
+            "eur": "0.03",
+            "eur_foil": "0.35",
+            "tix": "0.03",
+            "usd": "0.16",
+            "usd_etched": null,
+            "usd_foil": "0.48"
+          },
+          "type_line": "Instant"
+        },
+        {
+          "cmc": 0.0,
+          "name": "Island Probe",
+          "oracle_text": "",
+          "type_line": "Basic Land \u2014 Island"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Disperse rejects Land permanent (nonland exclusion)"
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "C_spell_legality",
+      "expected": {
+        "error_substring": "Unexpected target"
+      },
+      "id": "LC-038",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "Divination takes no targets; supplying one violates cast legality without spending mana.",
+      "setup": {
+        "hand": [
+          "Divination"
+        ],
+        "initial_objects": [
+          {
+            "card": "Runeclaw Bear",
+            "toughness": 2,
+            "uid": "b"
+          }
+        ],
+        "pool": "CCU",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "sorcery_window": true,
+            "target": "b"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "color_identity": [
+            "U"
+          ],
+          "colors": [
+            "U"
+          ],
+          "edhrec_rank": 6379,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/c/b/cb3b35b8-f321-46d8-a441-6b9a6efa9021.jpg?1783934590",
+            "normal": "https://cards.scryfall.io/normal/front/c/b/cb3b35b8-f321-46d8-a441-6b9a6efa9021.jpg?1783934590",
+            "small": "https://cards.scryfall.io/small/front/c/b/cb3b35b8-f321-46d8-a441-6b9a6efa9021.jpg?1783934590"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "legal",
+            "predh": "legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{2}{U}",
+          "name": "Divination",
+          "name_normalized": "divination",
+          "oracle_id": "273b339c-964b-4a18-8eb5-ceb8abcdfd9e",
+          "oracle_tags": [],
+          "oracle_text": "Draw two cards.",
+          "prices": {
+            "eur": "0.10",
+            "eur_foil": "0.36",
+            "tix": "0.03",
+            "usd": "0.22",
+            "usd_etched": null,
+            "usd_foil": "0.15"
+          },
+          "type_line": "Sorcery"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{1}{G}",
+          "name": "Runeclaw Bear",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Bear"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Untargeted Divination rejects supplied target cleanly before payment"
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "C_spell_legality",
+      "expected": {
+        "error_substring": "Missing battlefield target"
+      },
+      "id": "LC-039",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "CR 601.2c: Targeted spell cannot be cast legally with target=None.",
+      "setup": {
+        "hand": [
+          "Naturalize"
+        ],
+        "initial_objects": [
+          {
+            "card": "Artifact Relic",
+            "uid": "a"
+          }
+        ],
+        "pool": "CG",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "G"
+          ],
+          "colors": [
+            "G"
+          ],
+          "edhrec_rank": 2493,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/3/9/390c40ba-2464-44ae-8d67-93c72ab3c425.jpg?1783934532",
+            "normal": "https://cards.scryfall.io/normal/front/3/9/390c40ba-2464-44ae-8d67-93c72ab3c425.jpg?1783934532",
+            "small": "https://cards.scryfall.io/small/front/3/9/390c40ba-2464-44ae-8d67-93c72ab3c425.jpg?1783934532"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "legal",
+            "predh": "legal",
+            "premodern": "legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{1}{G}",
+          "name": "Naturalize",
+          "name_normalized": "naturalize",
+          "oracle_id": "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728",
+          "oracle_tags": [],
+          "oracle_text": "Destroy target artifact or enchantment.",
+          "prices": {
+            "eur": "0.06",
+            "eur_foil": "0.59",
+            "tix": "0.03",
+            "usd": "0.15",
+            "usd_etched": null,
+            "usd_foil": "0.40"
+          },
+          "type_line": "Instant"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{2}",
+          "name": "Artifact Relic",
+          "oracle_text": "",
+          "type_line": "Artifact"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Naturalize rejects cast without required battlefield target"
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {},
+      "id": "LC-040",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "CR 110.1 / targeting.PERMANENTS: Planeswalkers are permanents and should enter via enter() cleanly.",
+      "setup": {
+        "steps": [
+          {
+            "card": "Vanilla Planeswalker",
+            "op": "enter",
+            "uid": "pw"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "cmc": 3.0,
+          "mana_cost": "{1}{U}{U}",
+          "name": "Vanilla Planeswalker",
+          "oracle_text": "",
+          "type_line": "Legendary Planeswalker \u2014 Jace"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "mechanics_lab.enter accepts modeled Planeswalker permanent on battlefield",
+      "tracking_note": "Bug in PR #39: mechanics_lab.enter() omitted 'planeswalker' while targeting.py added it to PERMANENTS."
+    },
+    {
+      "category": "activated_and_triggered",
+      "evaluator_kind": "C_lab_legality",
+      "expected": {},
+      "id": "LC-041",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "CR 310 / targeting.PERMANENTS: Battles are permanents and should enter via enter() cleanly.",
+      "setup": {
+        "steps": [
+          {
+            "card": "Vanilla Battle",
+            "op": "enter",
+            "uid": "bt"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "cmc": 4.0,
+          "mana_cost": "{3}{G}",
+          "name": "Vanilla Battle",
+          "oracle_text": "",
+          "type_line": "Battle \u2014 Siege"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "mechanics_lab.enter accepts modeled Battle permanent on battlefield",
+      "tracking_note": "Bug in PR #39: mechanics_lab.enter() omitted 'battle' while targeting.py added it to PERMANENTS."
+    },
+    {
+      "category": "counters_and_stat_mods",
+      "evaluator_kind": "C_spell_legality",
+      "expected": {
+        "error_substring": "cleanup"
+      },
+      "id": "LC-042",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "CR 514.2: Temporary +1/+0 expires during cleanup; next_turn enforces cleanup before untapping.",
+      "setup": {
+        "hand": [
+          "Defiant Strike"
+        ],
+        "initial_objects": [
+          {
+            "card": "Runeclaw Bear",
+            "toughness": 2,
+            "uid": "b"
+          }
+        ],
+        "library": [
+          "Island Probe"
+        ],
+        "pool": "W",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "target": "b"
+          },
+          {
+            "op": "resolve"
+          },
+          {
+            "op": "next_turn"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "color_identity": [
+            "W"
+          ],
+          "colors": [
+            "W"
+          ],
+          "edhrec_rank": 5843,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/9/4/9473c9bc-458e-4879-8abb-9b43be85e4be.jpg?1783908812",
+            "normal": "https://cards.scryfall.io/normal/front/9/4/9473c9bc-458e-4879-8abb-9b43be85e4be.jpg?1783908812",
+            "small": "https://cards.scryfall.io/small/front/9/4/9473c9bc-458e-4879-8abb-9b43be85e4be.jpg?1783908812"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "legal",
+            "predh": "not_legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{W}",
+          "name": "Defiant Strike",
+          "name_normalized": "defiant strike",
+          "oracle_id": "f8c2d9c5-6fe6-4698-9972-83cdd625d94b",
+          "oracle_tags": [],
+          "oracle_text": "Target creature gets +1/+0 until end of turn.\nDraw a card.",
+          "prices": {
+            "eur": "0.21",
+            "eur_foil": null,
+            "tix": null,
+            "usd": "0.27",
+            "usd_etched": null,
+            "usd_foil": null
+          },
+          "type_line": "Instant"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{1}{G}",
+          "name": "Runeclaw Bear",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Bear"
+        },
+        {
+          "cmc": 0.0,
+          "name": "Island Probe",
+          "oracle_text": "",
+          "type_line": "Basic Land \u2014 Island"
+        }
+      ],
+      "support_status": "supported",
+      "title": "next_turn refuses to advance past resolved Defiant Strike before spell_lab cleanup()"
+    },
+    {
+      "category": "alternative_costs",
+      "evaluator_kind": "C_spell_legality",
+      "expected": {
+        "error_substring": "Illegal sacrifice"
+      },
+      "id": "LC-043",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "CR 601.2h: Only a creature satisfies Bone Splinters' additional sacrifice cost.",
+      "setup": {
+        "hand": [
+          "Bone Splinters"
+        ],
+        "initial_objects": [
+          {
+            "card": "Runeclaw Bear",
+            "toughness": 2,
+            "uid": "b"
+          },
+          {
+            "card": "Blank Enchantment",
+            "uid": "e"
+          }
+        ],
+        "pool": "B",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "sacrifices": [
+              "e"
+            ],
+            "sorcery_window": true,
+            "target": "b"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 1.0,
+          "color_identity": [
+            "B"
+          ],
+          "colors": [
+            "B"
+          ],
+          "edhrec_rank": 6129,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/1/0/106b5c96-d1bd-433d-955e-ace0b60d3bc3.jpg?1783921336",
+            "normal": "https://cards.scryfall.io/normal/front/1/0/106b5c96-d1bd-433d-955e-ace0b60d3bc3.jpg?1783921336",
+            "small": "https://cards.scryfall.io/small/front/1/0/106b5c96-d1bd-433d-955e-ace0b60d3bc3.jpg?1783921336"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "legal",
+            "predh": "legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{B}",
+          "name": "Bone Splinters",
+          "name_normalized": "bone splinters",
+          "oracle_id": "0c936582-d4c0-4da8-bc7e-49da5a433939",
+          "oracle_tags": [],
+          "oracle_text": "As an additional cost to cast this spell, sacrifice a creature.\nDestroy target creature.",
+          "prices": {
+            "eur": "0.08",
+            "eur_foil": "0.11",
+            "tix": "0.03",
+            "usd": "0.19",
+            "usd_etched": null,
+            "usd_foil": "0.19"
+          },
+          "type_line": "Sorcery"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{1}{G}",
+          "name": "Runeclaw Bear",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Bear"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{1}{W}",
+          "name": "Blank Enchantment",
+          "oracle_text": "",
+          "type_line": "Enchantment"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Bone Splinters rejects sacrificing an Enchantment to pay creature sacrifice cost"
+    },
+    {
+      "category": "mana_and_ramp",
+      "evaluator_kind": "C_spell_legality",
+      "expected": {},
+      "id": "LC-044",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "CR 118.3: Player chooses to spend CC+B on Afflict, retaining BR for Dreadbore.",
+      "setup": {
+        "hand": [
+          "Afflict",
+          "Dreadbore"
+        ],
+        "initial_objects": [
+          {
+            "card": "Runeclaw Bear",
+            "toughness": 2,
+            "uid": "b"
+          },
+          {
+            "card": "Vanilla Planeswalker",
+            "uid": "j"
+          }
+        ],
+        "library": [
+          "Island Probe"
+        ],
+        "pool": "BBRCC",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "sorcery_window": true,
+            "target": "b"
+          },
+          {
+            "op": "resolve"
+          },
+          {
+            "index": 0,
+            "op": "cast",
+            "sorcery_window": true,
+            "target": "j"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "color_identity": [
+            "B"
+          ],
+          "colors": [
+            "B"
+          ],
+          "edhrec_rank": 19952,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/2/0/20f18447-2853-469b-b3b3-20d6bcafa6e7.jpg?1783943043",
+            "normal": "https://cards.scryfall.io/normal/front/2/0/20f18447-2853-469b-b3b3-20d6bcafa6e7.jpg?1783943043",
+            "small": "https://cards.scryfall.io/small/front/2/0/20f18447-2853-469b-b3b3-20d6bcafa6e7.jpg?1783943043"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "not_legal",
+            "commander": "legal",
+            "competitivebrawl": "not_legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "not_legal",
+            "historic": "not_legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "not_legal",
+            "predh": "legal",
+            "premodern": "legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "not_legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{2}{B}",
+          "name": "Afflict",
+          "name_normalized": "afflict",
+          "oracle_id": "471f6ad3-cf01-42dd-a519-ea8e13039fea",
+          "oracle_tags": [],
+          "oracle_text": "Target creature gets -1/-1 until end of turn.\nDraw a card.",
+          "prices": {
+            "eur": "0.05",
+            "eur_foil": "0.36",
+            "tix": "0.04",
+            "usd": "0.32",
+            "usd_etched": null,
+            "usd_foil": "0.50"
+          },
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "B",
+            "R"
+          ],
+          "colors": [
+            "B",
+            "R"
+          ],
+          "edhrec_rank": 4729,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/a/5/a5134828-5876-4d17-b0bb-f7e80e54c100.jpg?1783913290",
+            "normal": "https://cards.scryfall.io/normal/front/a/5/a5134828-5876-4d17-b0bb-f7e80e54c100.jpg?1783913290",
+            "small": "https://cards.scryfall.io/small/front/a/5/a5134828-5876-4d17-b0bb-f7e80e54c100.jpg?1783913290"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "not_legal",
+            "paupercommander": "not_legal",
+            "penny": "legal",
+            "pioneer": "legal",
+            "predh": "not_legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{B}{R}",
+          "name": "Dreadbore",
+          "name_normalized": "dreadbore",
+          "oracle_id": "d685799f-cc1a-40d6-9df6-d05b8b1f5b13",
+          "oracle_tags": [],
+          "oracle_text": "Destroy target creature or planeswalker.",
+          "prices": {
+            "eur": "0.46",
+            "eur_foil": "0.73",
+            "tix": "0.06",
+            "usd": "0.88",
+            "usd_etched": null,
+            "usd_foil": "0.89"
+          },
+          "type_line": "Sorcery"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{1}{G}",
+          "name": "Runeclaw Bear",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Bear"
+        },
+        {
+          "cmc": 3.0,
+          "mana_cost": "{1}{U}{U}",
+          "name": "Vanilla Planeswalker",
+          "oracle_text": "",
+          "type_line": "Legendary Planeswalker \u2014 Jace"
+        },
+        {
+          "cmc": 0.0,
+          "name": "Island Probe",
+          "oracle_text": "",
+          "type_line": "Basic Land \u2014 Island"
+        }
+      ],
+      "support_status": "known_bug",
+      "title": "Afflict ({2}{B}) then Dreadbore ({B}{R}) succeeds from pool='BBRCC'",
+      "tracking_note": "Shared _pay() FIFO generic consumption burns B/R before C, causing Dreadbore cast to fail."
+    },
+    {
+      "category": "conditional_abilities",
+      "evaluator_kind": "C_spell_legality",
+      "expected": {
+        "error_substring": "empty stack"
+      },
+      "id": "LC-045",
+      "level": "C_legal_action",
+      "polarity": "negative",
+      "rules_rationale": "CR 307.1: Casting a sorcery requires an empty stack in a main phase.",
+      "setup": {
+        "hand": [
+          "Afflict",
+          "Dreadbore"
+        ],
+        "initial_objects": [
+          {
+            "card": "Runeclaw Bear",
+            "toughness": 2,
+            "uid": "b"
+          },
+          {
+            "card": "Vanilla Planeswalker",
+            "uid": "j"
+          }
+        ],
+        "pool": "BBRCC",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "sorcery_window": true,
+            "target": "b"
+          },
+          {
+            "index": 0,
+            "op": "cast",
+            "sorcery_window": true,
+            "target": "j"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 3.0,
+          "color_identity": [
+            "B"
+          ],
+          "colors": [
+            "B"
+          ],
+          "edhrec_rank": 19952,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/2/0/20f18447-2853-469b-b3b3-20d6bcafa6e7.jpg?1783943043",
+            "normal": "https://cards.scryfall.io/normal/front/2/0/20f18447-2853-469b-b3b3-20d6bcafa6e7.jpg?1783943043",
+            "small": "https://cards.scryfall.io/small/front/2/0/20f18447-2853-469b-b3b3-20d6bcafa6e7.jpg?1783943043"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "not_legal",
+            "commander": "legal",
+            "competitivebrawl": "not_legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "not_legal",
+            "historic": "not_legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "legal",
+            "pioneer": "not_legal",
+            "predh": "legal",
+            "premodern": "legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "not_legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{2}{B}",
+          "name": "Afflict",
+          "name_normalized": "afflict",
+          "oracle_id": "471f6ad3-cf01-42dd-a519-ea8e13039fea",
+          "oracle_tags": [],
+          "oracle_text": "Target creature gets -1/-1 until end of turn.\nDraw a card.",
+          "prices": {
+            "eur": "0.05",
+            "eur_foil": "0.36",
+            "tix": "0.04",
+            "usd": "0.32",
+            "usd_etched": null,
+            "usd_foil": "0.50"
+          },
+          "type_line": "Instant"
+        },
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "B",
+            "R"
+          ],
+          "colors": [
+            "B",
+            "R"
+          ],
+          "edhrec_rank": 4729,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/a/5/a5134828-5876-4d17-b0bb-f7e80e54c100.jpg?1783913290",
+            "normal": "https://cards.scryfall.io/normal/front/a/5/a5134828-5876-4d17-b0bb-f7e80e54c100.jpg?1783913290",
+            "small": "https://cards.scryfall.io/small/front/a/5/a5134828-5876-4d17-b0bb-f7e80e54c100.jpg?1783913290"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "legal",
+            "commander": "legal",
+            "competitivebrawl": "legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "legal",
+            "historic": "legal",
+            "legacy": "legal",
+            "modern": "legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "not_legal",
+            "paupercommander": "not_legal",
+            "penny": "legal",
+            "pioneer": "legal",
+            "predh": "not_legal",
+            "premodern": "not_legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{B}{R}",
+          "name": "Dreadbore",
+          "name_normalized": "dreadbore",
+          "oracle_id": "d685799f-cc1a-40d6-9df6-d05b8b1f5b13",
+          "oracle_tags": [],
+          "oracle_text": "Destroy target creature or planeswalker.",
+          "prices": {
+            "eur": "0.46",
+            "eur_foil": "0.73",
+            "tix": "0.06",
+            "usd": "0.88",
+            "usd_etched": null,
+            "usd_foil": "0.89"
+          },
+          "type_line": "Sorcery"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{1}{G}",
+          "name": "Runeclaw Bear",
+          "oracle_text": "",
+          "type_line": "Creature \u2014 Bear"
+        },
+        {
+          "cmc": 3.0,
+          "mana_cost": "{1}{U}{U}",
+          "name": "Vanilla Planeswalker",
+          "oracle_text": "",
+          "type_line": "Legendary Planeswalker \u2014 Jace"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Sorcery Dreadbore cannot be cast while Afflict is still on stack"
+    },
+    {
+      "category": "removal_and_protection",
+      "evaluator_kind": "C_spell_legality",
+      "expected": {
+        "pool": "",
+        "stack_len": 1
+      },
+      "id": "LC-046",
+      "level": "C_legal_action",
+      "polarity": "positive",
+      "rules_rationale": "Aura Blast resolves generic+white mana and legal enchantment target cleanly.",
+      "setup": {
+        "hand": [
+          "Aura Blast"
+        ],
+        "initial_objects": [
+          {
+            "card": "Blank Enchantment",
+            "uid": "e"
+          }
+        ],
+        "library": [
+          "Island Probe"
+        ],
+        "pool": "CW",
+        "steps": [
+          {
+            "index": 0,
+            "op": "cast",
+            "target": "e"
+          }
+        ]
+      },
+      "source_cards": [
+        {
+          "card_faces": [],
+          "cmc": 2.0,
+          "color_identity": [
+            "W"
+          ],
+          "colors": [
+            "W"
+          ],
+          "edhrec_rank": 13979,
+          "front_face_name": null,
+          "image_uris": {
+            "art_crop": "https://cards.scryfall.io/art_crop/front/0/9/090f5ad6-e10e-49b3-8643-51a4e792517c.jpg?1783945631",
+            "normal": "https://cards.scryfall.io/normal/front/0/9/090f5ad6-e10e-49b3-8643-51a4e792517c.jpg?1783945631",
+            "small": "https://cards.scryfall.io/small/front/0/9/090f5ad6-e10e-49b3-8643-51a4e792517c.jpg?1783945631"
+          },
+          "keywords": [],
+          "layout": "normal",
+          "legalities": {
+            "alchemy": "not_legal",
+            "brawl": "not_legal",
+            "commander": "legal",
+            "competitivebrawl": "not_legal",
+            "duel": "legal",
+            "future": "not_legal",
+            "gladiator": "not_legal",
+            "historic": "not_legal",
+            "legacy": "legal",
+            "modern": "not_legal",
+            "oathbreaker": "legal",
+            "oldschool": "not_legal",
+            "pauper": "legal",
+            "paupercommander": "legal",
+            "penny": "not_legal",
+            "pioneer": "not_legal",
+            "predh": "legal",
+            "premodern": "legal",
+            "standard": "not_legal",
+            "standardbrawl": "not_legal",
+            "timeless": "not_legal",
+            "tlr": "legal",
+            "vintage": "legal"
+          },
+          "mana_cost": "{1}{W}",
+          "name": "Aura Blast",
+          "name_normalized": "aura blast",
+          "oracle_id": "4e3c3bdc-667d-42ec-b960-159a39c53cb3",
+          "oracle_tags": [],
+          "oracle_text": "Destroy target enchantment.\nDraw a card.",
+          "prices": {
+            "eur": "0.30",
+            "eur_foil": "1.72",
+            "tix": "0.04",
+            "usd": "0.19",
+            "usd_etched": null,
+            "usd_foil": "3.26"
+          },
+          "type_line": "Instant"
+        },
+        {
+          "cmc": 2.0,
+          "mana_cost": "{1}{W}",
+          "name": "Blank Enchantment",
+          "oracle_text": "",
+          "type_line": "Enchantment"
+        },
+        {
+          "cmc": 0.0,
+          "name": "Island Probe",
+          "oracle_text": "",
+          "type_line": "Basic Land \u2014 Island"
+        }
+      ],
+      "support_status": "supported",
+      "title": "Aura Blast legally casts targeting controlled Enchantment at instant timing"
     }
   ]
 }

@@ -1,15 +1,10 @@
 # MTGRanking — Project Plan & Live Progress
 
-## 2026-12-16 — PR #40 Sacrifice Actor Polish, Decklist Filters, Docs Sync & CI Validation Output (`feat/frontend-pr40-polish-and-decklist-filters`)
-- **Card Inspector (`frontend/src/lib/cardInspector.ts`, `frontend/src/components/CardInspectorDrawer.tsx`):**
-  - Added [`describeSacrificeActor`](frontend/src/lib/cardInspector.ts) mapping all 8 PR #40 sacrifice actors (`controller`, `each_opponent`, `target_opponent`, `each_player`, `target_player`, `any_player`, `opponents_only`, `each_other`) to clear visual badges, actor explanations, and controller-link eligibility status.
-  - Surfaced PR #40 actor badges and explanations directly inside `CardInspectorDrawer` alongside parsed timing, kinds, `optional`, `another permanent`, and Oracle evidence.
-- **Decklist Explorer (`frontend/src/lib/cards.ts`, `frontend/src/components/DecklistExplorer.tsx`, `frontend/src/App.tsx`):**
-  - Added pure filtering helpers ([`filterDecklistCards`](frontend/src/lib/cards.ts), `isDecklistLand`, `matchesCmcBucket`) and UI quick-filter chips (`Combos`, `Game Changers`, `Unresolved`) plus Mana Value buckets (`0–1`, `2`, `3`, `4`, `5`, `6+`, `Lands`) and `Reset filters`.
-  - Rendered amber `GC` badges in both Grid thumbnails and Grouped Roles rows.
-- **Documentation & CI Visibility (`docs/ARCHITECTURE_ROADMAP.md`, `docs/BACKEND_CAPABILITY_REQUESTS.md`, `.github/workflows/ci.yml`):**
-  - Synced R1–R4 live-verified status across architecture roadmap and backend capability request docs (preserving R5 deferred boundary).
-  - Added `python -m benchmarks.validation.runner --summary --check-baseline` to the CI `engine-tests` workflow so Level A–E regression checks fail loudly on CI while non-regression suite summary remains visible.
+## 2026-12-16 — Independent Validation of PR #39/#40 & Suite Expansion (`feat/validate-pr39-pr40-and-targeting-suite`)
+
+- Measured PR #40 (`a96eda8`) against the frozen `38caacd` `N = 204` baseline: all `6/6` tracked sacrifice-attribution false positives (`LA-028`, `LA-029`, `LA-030`, `LA-031`, `LB-026`, `LE-025`) flipped directly `FP → TN` (`Precision: 70.4% → 76.0%`, `Attempted Accuracy: 65.2% → 68.9%`), with zero regressions.
+- Extended [`engine/benchmarks/validation/`](engine/benchmarks/validation/) (`evaluator.py`, `cases/level_*.json`, `baseline.json`, `README.md`) from `204` → `244` non-holdout real-Oracle cases covering PR #39 targeting compilation/recheck/cleanup and PR #40 actor attribution (`TP=71`, `FP=21`, `TN=72`, `FN=36`, `ABSTAIN=23`, `UNSUPPORTED=21`, `Precision=77.2%`, `Attempted Accuracy=71.5%`).
+- Published [`PR39_PR40_REVIEW.md`](docs/validation/PR39_PR40_REVIEW.md) and updated [`CODEX_NEXT_ACTIONS.md`](docs/validation/CODEX_NEXT_ACTIONS.md) (`a075093`): flagged `"Any opponent may activate this ability"` + asymmetric `"another"` in `sacrifice.py`, `mechanics_lab.enter()` rejecting `Planeswalker` and `Battle` despite `targeting.PERMANENTS`, `_pay()` FIFO mana failure on `Afflict -> Dreadbore` (`BBRCC`), and `use_permanent()` skipping `Draw(2)` stack queuing on *Skullclamp*.
 
 ## 2026-12-16 — Independent Review of PR #33/#35/#36 & Next-Action Backlog (`docs/validation-mechanics-engine-review`)
 

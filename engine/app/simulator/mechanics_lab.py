@@ -38,7 +38,7 @@ class Board:
 
 def enter(board: Board, uid: str, face: Face, *, toughness: int | None = None) -> Board:
     """Place an already resolved permanent. No casting cost or land-drop checks."""
-    if uid in board.objects or face.unknown:
+    if uid in board.objects or face.blocking_text:
         raise ValueError("Duplicate ID or unmodeled text")
     obj = Permanent(face, toughness, tapped=any(a.kind == "entry" for a in face.abilities))
     if not obj.kinds.intersection(PERMANENTS):
@@ -114,7 +114,7 @@ def _pay(
     Planning uses the current pool only. It never grants permission to cast a spell,
     activate an ability, or spend hypothetical mana generated later.
     """
-    if any(p.face.unknown for p in board.objects.values()):
+    if any(p.face.blocking_text for p in board.objects.values()):
         raise ValueError("Unmodeled board text")
     units = list(board.restricted) + [(unit, None) for unit in board.pool]
     if any(len(unit) != 1 or unit not in COLORS + "C" for unit, _ in units):
@@ -231,7 +231,7 @@ def activate(
 ) -> tuple[Board, tuple[str, ...]]:
     """All objects controlled by pilot. A rejected action never changes the input."""
     objects = board.objects.copy()
-    if any(p.face.unknown for p in objects.values()):
+    if any(p.face.blocking_text for p in objects.values()):
         raise ValueError("Unmodeled board text")
     if source not in objects or not 0 <= index < len(objects[source].face.abilities):
         raise ValueError("Unknown source or ability")

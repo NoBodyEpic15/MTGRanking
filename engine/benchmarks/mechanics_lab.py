@@ -131,6 +131,7 @@ def audit(path):
                         counts["restricted_faces"] += 1
                         counts["restricted_without_unparsed_lines"] += int(not face.unknown)
                     counts["mana_faces_without_unparsed_lines"] += int(not face.unknown)
+                    counts["mana_faces_without_blocking_text"] += int(not face.blocking_text)
     with path.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     return dict(sha256=digest, counts=counts, probes=exercise(cards))

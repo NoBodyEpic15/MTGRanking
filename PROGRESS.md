@@ -124,6 +124,13 @@ Every deck evaluation answers 3 distinct questions:
 - Isolated lab only. Next model mana windows, alternative payment orders
   and land searches. No changes to the blind evaluation or score.
 
+## 2026-12-16 — Permit isolated actions alongside inert combat keywords
+
+- First clause-influence slice on top of the mana planning branch. The lab records standalone combat keywords as unparsed while allowing unrelated noncombat actions. Standard basic-land mana and Equip reminders are recognized.
+- Oracle replay across 33,500 legal faces found 351 mana faces without blocking text, up from 325. Verified Forest and Birds of Paradise on the same board, including summoning sickness. Kept Swiftfoot Boots and unmodeled cost modifiers behind the guard.
+- Public validation passes with zero regressions. Offline pytest passed with 305 tests and three skips.
+- Next model which individual actions unknown local abilities can affect. Keep broad rule modifiers blocked. Multi-face support remains a separate backlog item.
+
 ## 2026-12-16 — Card understanding benchmark v1
 
 - [Antigravity handoff](docs/validation/ANTIGRAVITY_DRAW.md) and

@@ -152,3 +152,47 @@ def test_no_manual_trigger_or_illegal_equip():
         with pytest.raises(ValueError, match="sorcery"):
             activate(board, "e", 0, target=target, sorcery_window=window)
     assert board.pool == "C" and "c" in board.objects
+
+
+def test_basic_land_and_mana_creature_can_share_a_board():
+    forest = describe({
+        "name": "Forest", "type_line": "Basic Land — Forest", "oracle_text": "({T}: Add {G}.)",
+    })[0]
+    bird = describe({
+        "name": "Birds of Paradise", "type_line": "Creature — Bird",
+        "oracle_text": "Flying\n{T}: Add one mana of any color.",
+    })[0]
+    start = enter(Board({}), "forest", forest)
+    start = enter(start, "birds", bird, toughness=1)
+    assert bird.unknown == ("Flying",) and not bird.blocking_text
+    paid, _ = activate(start, "forest", 0)
+    assert paid.pool == "G"
+    with pytest.raises(ValueError, match="Cannot tap"):
+        activate(paid, "birds", 0, color="U")
+    after, _ = activate(next_turn(paid), "birds", 0, color="U")
+    assert after.pool == "U"
+
+
+def test_equip_reminder_does_not_hide_unmodeled_equipment_effect():
+    equip = "Equip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)"
+    gear = describe({
+        "name": "Shuko", "type_line": "Artifact — Equipment",
+        "oracle_text": "Equipped creature gets +1/+0.\n" + equip,
+    })[0]
+    assert not gear.unknown and gear.abilities[1].evidence == equip
+    boots = describe({
+        "name": "Swiftfoot Boots", "type_line": "Artifact — Equipment",
+        "oracle_text": "Equipped creature has hexproof and haste.\n" + equip,
+    })[0]
+    with pytest.raises(ValueError, match="unmodeled text"):
+        enter(Board({}), "boots", boots)
+
+
+def test_other_effects_still_block_with_recognized_mana_and_keywords():
+    rock = describe({
+        "name": "Probe", "type_line": "Artifact Creature",
+        "oracle_text": "Flying, vigilance\n{T}: Add {C}.\nSpells you cast cost {1} more to cast.",
+    })[0]
+    assert rock.blocking_text == ("Spells you cast cost {1} more to cast.",)
+    with pytest.raises(ValueError, match="Unmodeled board text"):
+        activate(Board({"rock": Permanent(rock, 1)}), "rock", 0)

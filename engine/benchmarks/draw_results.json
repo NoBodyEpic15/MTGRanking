@@ -1,0 +1,362 @@
+{
+  "disagreements": {
+    "Alms Collector": {
+      "baseline": true,
+      "expected": false,
+      "grammar": false,
+      "hybrid": false,
+      "ml": false
+    },
+    "Baleful Mastery": {
+      "baseline": false,
+      "expected": false,
+      "grammar": false,
+      "hybrid": false,
+      "ml": true
+    },
+    "Baleful Strix": {
+      "baseline": true,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": false
+    },
+    "Blue Sun's Zenith": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Chains of Mephistopheles": {
+      "baseline": false,
+      "expected": false,
+      "grammar": null,
+      "hybrid": false,
+      "ml": false
+    },
+    "Chasm Skulker": {
+      "baseline": false,
+      "expected": false,
+      "grammar": null,
+      "hybrid": false,
+      "ml": false
+    },
+    "Consecrated Sphinx": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Cost of Brilliance": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Deadly Dispute": {
+      "baseline": true,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": false
+    },
+    "Dictate of Kruphix": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Dovin's Veto": {
+      "baseline": false,
+      "expected": false,
+      "grammar": false,
+      "hybrid": false,
+      "ml": true
+    },
+    "Elvish Visionary": {
+      "baseline": true,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": false
+    },
+    "Faerie Mastermind": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Fascination": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Fate Unraveler": {
+      "baseline": false,
+      "expected": false,
+      "grammar": null,
+      "hybrid": false,
+      "ml": false
+    },
+    "Font of Mythos": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Forced Fruition": {
+      "baseline": false,
+      "expected": false,
+      "grammar": null,
+      "hybrid": true,
+      "ml": true
+    },
+    "Howling Mine": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Inspiration": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Master of the Feast": {
+      "baseline": false,
+      "expected": false,
+      "grammar": false,
+      "hybrid": false,
+      "ml": true
+    },
+    "Mikokoro, Center of the Sea": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Niv-Mizzet, Parun": {
+      "baseline": true,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": false
+    },
+    "Ob Nixilis, the Hate-Twisted": {
+      "baseline": false,
+      "expected": true,
+      "grammar": null,
+      "hybrid": true,
+      "ml": true
+    },
+    "Ominous Seas": {
+      "baseline": true,
+      "expected": false,
+      "grammar": null,
+      "hybrid": false,
+      "ml": false
+    },
+    "Opportunity": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Orcish Bowmasters": {
+      "baseline": false,
+      "expected": false,
+      "grammar": null,
+      "hybrid": false,
+      "ml": false
+    },
+    "Prosperity": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Psychosis Crawler": {
+      "baseline": false,
+      "expected": false,
+      "grammar": null,
+      "hybrid": false,
+      "ml": false
+    },
+    "Sheoldred, the Apocalypse": {
+      "baseline": false,
+      "expected": false,
+      "grammar": null,
+      "hybrid": true,
+      "ml": true
+    },
+    "Sign in Blood": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Smothering Tithe": {
+      "baseline": false,
+      "expected": false,
+      "grammar": null,
+      "hybrid": false,
+      "ml": false
+    },
+    "Sol Ring": {
+      "baseline": false,
+      "expected": false,
+      "grammar": false,
+      "hybrid": false,
+      "ml": true
+    },
+    "Spiteful Visions": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Stroke of Genius": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Teferi's Ageless Insight": {
+      "baseline": true,
+      "expected": false,
+      "grammar": false,
+      "hybrid": false,
+      "ml": false
+    },
+    "Teferi's Puzzle Box": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Temple Bell": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Thought Reflection": {
+      "baseline": true,
+      "expected": false,
+      "grammar": false,
+      "hybrid": false,
+      "ml": false
+    },
+    "Underworld Dreams": {
+      "baseline": false,
+      "expected": false,
+      "grammar": null,
+      "hybrid": true,
+      "ml": true
+    },
+    "Vision Skeins": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Wall of Omens": {
+      "baseline": true,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": false
+    },
+    "Welcoming Vampire": {
+      "baseline": true,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": false
+    },
+    "Wheel of Fortune": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    },
+    "Windfall": {
+      "baseline": false,
+      "expected": true,
+      "grammar": true,
+      "hybrid": true,
+      "ml": true
+    }
+  },
+  "metrics": {
+    "baseline": {
+      "correct": 51,
+      "fn": 21,
+      "fp": 4,
+      "precision": 0.8621,
+      "recall": 0.5435,
+      "tn": 26,
+      "total": 76,
+      "tp": 25,
+      "unknown_negative": 0,
+      "unknown_positive": 0
+    },
+    "grammar": {
+      "correct": 65,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.9783,
+      "tn": 20,
+      "total": 76,
+      "tp": 45,
+      "unknown_negative": 10,
+      "unknown_positive": 1
+    },
+    "hybrid": {
+      "correct": 73,
+      "fn": 0,
+      "fp": 3,
+      "precision": 0.9388,
+      "recall": 1.0,
+      "tn": 27,
+      "total": 76,
+      "tp": 46,
+      "unknown_negative": 0,
+      "unknown_positive": 0
+    },
+    "ml": {
+      "correct": 63,
+      "fn": 6,
+      "fp": 7,
+      "precision": 0.8511,
+      "recall": 0.8696,
+      "tn": 23,
+      "total": 76,
+      "tp": 40,
+      "unknown_negative": 0,
+      "unknown_positive": 0
+    }
+  }
+}

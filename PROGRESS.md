@@ -104,6 +104,11 @@ Every deck evaluation answers 3 distinct questions:
 - [Updated audit](engine/benchmarks/INTELLIGENCE.md) finds commander themes in 103 of 133 precons. Original support exceeds substituted support in 507 of 695 comparisons. Broad themes also match 272 substitutions.
 - Next investigate the 24 lower-support comparisons, missing command-zone conditions and independent theme labels before using these signals for ranking.
 
+## 2026-12-15 — Reusable printed card knowledge
+
+- Added bounded profile reuse and an optional offline snapshot on top of R4. [Build, verification and timings](engine/benchmarks/CARD_KNOWLEDGE.md) cover all 39,414 Oracle records. No bulk files in Git.
+- Keep the optional file disabled until memory and first-load latency are measured. No scoring or UI change.
+
 ## 2026-12-15 — R4 inspector attributes
 
 - Added front-face mana, timing, tap-cost relevance, restriction excerpts and isolated reverse-face signals using the existing TypeScript fields.

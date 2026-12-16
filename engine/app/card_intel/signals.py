@@ -7,6 +7,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 from app.card_intel.attributes import Attributes, attributes
+from app.card_intel.knowledge import serialized_profile
 from app.card_intel.requirements import ACTIONS, REQUIREMENTS, eligible
 
 Direction = Literal["provides", "uses"]
@@ -201,6 +202,14 @@ TOKEN = re.compile(r"\bcreate (?!a copy of target spell)[^.;]{0,100}?\btokens?\b
 
 
 def profile(data: Mapping[str, Any], commander: bool = False) -> Profile:
+    # Rehydrate per call so mutations and command-zone flags never leak across decks.
+    result = Profile.model_validate_json(serialized_profile(data))
+    result.commander = commander
+    return result
+
+
+def extract_profile(data: Mapping[str, Any]) -> Profile:
+    commander = False
     faces = data.get("card_faces") or []
     if data.get("layout") in {"modal_dfc", "transform"} and len(faces) == 2:
         if all(isinstance(f, dict) and f.get("type_line") for f in faces):

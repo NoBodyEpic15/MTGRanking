@@ -21,19 +21,21 @@ python -m pytest -q tests/test_mechanics_lab.py
 [Recorded output](mechanics_lab.json) includes the compressed file hash.
 32,654 Commander-legal records yielded 33,500 faces. Of those, 388 had at
 least one recognized line and no unknown lines. Another 1,838 were partially
-recognized. A mana ability was found on 1,432 faces. 351 have no blocking
-text for the lab's current actions, up from 325. This includes 16 with a
-standalone combat keyword still recorded as unparsed. These counts measure
-coverage. The trigger study overlaps this population.
+recognized. A mana ability was found on 1,432 faces. 374 have no blocking
+text for the lab's current actions, up from 351 after admitting specific
+optional activations. These counts measure coverage. The trigger study overlaps this population.
 
 The face parser recognizes the intrinsic mana of a basic land whose printed
 face is empty or contains the matching mana reminder. It also recognizes
 the standard Equip reminder. Standalone combat keywords stay in the
 unparsed text for inspection and allow modeled actions in this combat-free
 lab. Replacement effects, target restrictions, cost modifiers, haste and
-unknown local abilities continue to block affected boards under the
-existing safety guard.
-
+other unknown abilities continue to block affected boards under the
+existing safety guard. Whole scry activations and mana activations that
+include self-damage may remain unused while a separate modeled action runs.
+The optional abilities stay visible as unparsed and cannot be executed.
+For example, Adarkar Wastes can add colorless mana, and its colored mana
+plus damage remains outside this model.
 
 ## Reading the traces
 
@@ -60,14 +62,14 @@ Use enter for an already resolved permanent. Use activate with a source ID
 and zero-based ability index. Supply a legal sorcery window for equip.
 The caller supplies current positive toughness before equipment, sickness
 for existing objects, target legality beyond the checked types, and any
-external sacrifice restrictions. Unknown lines block activation for the
-whole board. Rejected actions preserve the original board.
+external sacrifice restrictions. Unknown text outside the documented cases blocks activation for the whole
+board. Rejected actions preserve the original board.
 
-Generic costs consume the earliest remaining pool units. There is no search
-for better payment order. The lab uses one mana window until the caller clears
-the pool or advances to next_turn. No cast costs, combat, changing control,
-full priority stack, automatic basic land abilities, conditional entry rules,
-general layers or library depletion are modeled. Power is stored for later.
+A caller can reserve currently available mana for explicit future costs.
+The lab uses one mana window until the caller clears the pool or advances
+to next_turn. Cast legality is handled by the separate spell lab. Combat,
+changing control, full priority, conditional entry rules, general layers
+and library depletion are outside this lab. Power is stored for later.
 Draws count requested cards. The lab does not move actual cards into hand.
 The exile switch is a scenario assumption. All chosen actions resolve without
 responses. This limited evaluator must stay out of scoring.

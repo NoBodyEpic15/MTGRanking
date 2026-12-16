@@ -197,7 +197,7 @@ def depart(objects, leaving, exile, events, pending, *, bounce=False):
                         if a.kind == "equipped_dies"
                     )
                 if key in objects:
-                    objects[key] = replace(equipment, attached_to=None)
+                    objects[key] = replace(objects[key], attached_to=None)
 
 
 def check_toughness(board, objects, events, pending):
@@ -218,7 +218,15 @@ def check_toughness(board, objects, events, pending):
             depart(objects, (uid,), board.exile_instead, events, pending)
 
 
-def activate(
+@dataclass(frozen=True)
+class Activation:
+    board: Board
+    events: tuple[str, ...]
+    triggers: tuple[Draw, ...]
+    effect: Draw | None
+
+
+def apply_activation(
     board: Board,
     source: str,
     index: int,
@@ -228,8 +236,8 @@ def activate(
     color: str | None = None,
     sorcery_window: bool = False,
     reserve_for: tuple[ManaPayment, ...] = (),
-) -> tuple[Board, tuple[str, ...]]:
-    """All objects controlled by pilot. A rejected action never changes the input."""
+) -> Activation:
+    """Apply costs, mana and resolved equipment effects. Expose pending draw effects."""
     objects = board.objects.copy()
     if any(p.face.blocking_text for p in objects.values()):
         raise ValueError("Unmodeled board text")
@@ -258,7 +266,6 @@ def activate(
         raise ValueError("Unexpected target")
     paid = _pay(board, cost.mana, obj.kinds, activation=True, reserve_for=reserve_for)
     events = []
-    draws = board.draws
     if cost.tap:
         objects[source] = replace(obj, tapped=True)
         events.append("tap")
@@ -288,9 +295,17 @@ def activate(
             paid = replace(paid, pool=paid.pool + produced)
         events.append("add:" + produced)
     check_toughness(board, objects, events, pending)
-    if isinstance(effect, Draw):
-        pending.append(effect.count)
-    for count in pending:
-        draws += count
-        events.append("draw")
-    return replace(paid, objects=objects, draws=draws), tuple(events)
+    return Activation(
+        replace(paid, objects=objects),
+        tuple(events),
+        tuple(Draw(count) for count in pending),
+        effect if isinstance(effect, Draw) else None,
+    )
+
+
+def activate(board: Board, source: str, index: int, **kwargs) -> tuple[Board, tuple[str, ...]]:
+    """Resolve the action and draws in the standalone, atomic lab."""
+    action = apply_activation(board, source, index, **kwargs)
+    draws = action.triggers + ((action.effect,) if action.effect is not None else ())
+    total = action.board.draws + sum(effect.count for effect in draws)
+    return replace(action.board, draws=total), action.events + ("draw",) * len(draws)

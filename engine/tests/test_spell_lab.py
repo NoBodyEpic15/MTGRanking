@@ -189,3 +189,34 @@ def test_afflict_preserves_dreadbore_mana(pool, reserve):
     now, _ = resolve(now)
     assert not now.board.pool and "jace" not in now.board.objects
     assert original.board.pool == pool
+
+
+@pytest.mark.parametrize("exile", [False, True])
+def test_mana_ability_pays_immediately_but_equipment_draw_is_a_trigger(exile):
+    altar = permanent("Artifact", "Sacrifice a creature: Add {C}{C}.")
+    start_state = start(cards=(), objects={"x": BODY, "gear": GEAR, "altar": altar},
+                        pool="", exile_instead=exile)
+    pending, events = use_permanent(start_state, "altar", 0, sacrifice="x")
+    assert pending.board.pool == "CC" and "x" not in pending.board.objects
+    assert pending.library == LIBRARY and pending.board.draws == 0
+    assert pending.board.objects["gear"].attached_to is None
+    if exile:
+        assert pending.exile == (BODY.face,) and not pending.stack and "trigger" not in events
+    else:
+        assert pending.graveyard == (BODY.face,) and pending.stack == (Draw(2),)
+        after, events = resolve(pending)
+        assert events == ("resolve_trigger", "draw")
+        assert after.hand == LIBRARY[:2] and after.board.draws == 2
+
+
+def test_sacrifice_trigger_resolves_before_activated_draw():
+    outlet = permanent("Artifact", "{1}, Sacrifice a creature: Draw a card.")
+    original = start(cards=(), objects={"x": BODY, "gear": GEAR, "outlet": outlet}, pool="C")
+    pending, events = use_permanent(original, "outlet", 0, sacrifice="x")
+    assert events[-2:] == ("activate", "trigger")
+    assert pending.stack[-1] == Draw(2) and len(pending.stack) == 2
+    assert pending.library == LIBRARY and not pending.board.pool
+    after_trigger, events = resolve(pending)
+    assert events == ("resolve_trigger", "draw") and after_trigger.hand == LIBRARY[:2]
+    after_outlet, events = resolve(after_trigger)
+    assert events == ("resolve_ability", "draw") and after_outlet.hand == LIBRARY[:3]

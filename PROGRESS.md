@@ -89,6 +89,11 @@ Every deck evaluation answers 3 distinct questions:
 - [Updated audit](engine/benchmarks/INTELLIGENCE.md) finds commander themes in 103 of 133 precons. Original support exceeds substituted support in 507 of 695 comparisons. Broad themes also match 272 substitutions.
 - Next investigate the 24 lower-support comparisons, missing command-zone conditions and independent theme labels before using these signals for ranking.
 
+## 2026-12-15 — R4 inspector attributes
+
+- Added front-face mana, timing, tap-cost relevance, restriction excerpts and isolated reverse-face signals using the existing TypeScript fields.
+- [Oracle audit](engine/benchmarks/PROFILE_ATTRIBUTES.md) describes coverage and remaining gaps. Only use these attributes for inspection pending further validation.
+
 ## 2026-12-15 — Explainable Deck Analysis & Reusable Card Inspector (`feat/explainable-dashboard-and-card-inspector`)
 
 - Added reusable [`MetricExplainer`](frontend/src/components/MetricExplainer.tsx) popovers (measuring criteria, rationale, formula, evidence, and limitations) across hero score/bracket cards, analytical pillars, Card Intelligence signals, and unopposed simulation telemetry without inventing metrics or duplicating scoring coefficients.

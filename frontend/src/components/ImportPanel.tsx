@@ -1,6 +1,8 @@
 import {
   AlertTriangle,
+  ChevronUp,
   ClipboardPaste,
+  FolderInput,
   Link2,
   Loader2,
   Play,
@@ -43,6 +45,11 @@ interface ImportPanelProps {
   onAnalyzeSample: (sampleId: string) => void;
   forcePasteTrigger: number;
   restoredDraft?: RestoredDeckDraft | null;
+  collapsed?: boolean;
+  hasActiveDeck?: boolean;
+  activeDeckTitle?: string | null;
+  onExpand?: () => void;
+  onCollapse?: () => void;
 }
 
 export function ImportPanel({
@@ -57,6 +64,11 @@ export function ImportPanel({
   onAnalyzeSample,
   forcePasteTrigger,
   restoredDraft,
+  collapsed = false,
+  hasActiveDeck = false,
+  activeDeckTitle = null,
+  onExpand,
+  onCollapse,
 }: ImportPanelProps) {
   const [mode, setMode] = useState<"url" | "text">("url");
   const [urlInput, setUrlInput] = useState("");
@@ -134,53 +146,88 @@ export function ImportPanel({
     setTimeout(() => textareaRef.current?.focus(), 40);
   }
 
+  if (collapsed && !errorBanner) {
+    return (
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-[#0f1520] px-4 py-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="shrink-0 rounded border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-amber-300">
+            Active Deck
+          </span>
+          <span className="truncate text-sm font-medium text-slate-100">
+            {activeDeckTitle || "Current Commander Deck"}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={onExpand}
+          disabled={isAnalyzing}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#151d2b] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-amber-500/50 hover:text-amber-200 disabled:opacity-50"
+        >
+          <FolderInput className="h-3.5 w-3.5 text-amber-400" />
+          Analyze Another Deck
+        </button>
+      </section>
+    );
+  }
+
   return (
     <section className="rounded-xl border border-slate-800/90 bg-[#0f1520] p-5 sm:p-6">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="max-w-2xl">
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-amber-400">
-            Deck Evaluation Workbench
+            Deck Import
           </p>
           <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-white sm:text-2xl">
-            Analyze any Commander deck with context-aware rules
+            Analyze any Commander deck
           </h2>
           <p className="mt-1 text-sm text-slate-400">
-            Paste an Archidekt or Moxfield link, drop a plain-text decklist, or test a calibrated
-            sample build below.
+            Paste an Archidekt or Moxfield link, drop in a decklist, or try a sample deck below.
           </p>
         </div>
 
-        <div className="inline-flex max-w-full flex-wrap self-start rounded-lg border border-slate-800 bg-[#080c12] p-1">
-          <button
-            type="button"
-            onClick={() => {
-              onClearError();
-              setMode("url");
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
-              mode === "url"
-                ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/35"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <Link2 className="h-3.5 w-3.5" />
-            Archidekt / Moxfield URL
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onClearError();
-              setMode("text");
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
-              mode === "text"
-                ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/35"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <ClipboardPaste className="h-3.5 w-3.5" />
-            Paste Decklist
-          </button>
+        <div className="flex flex-wrap items-center gap-2 self-start">
+          <div className="inline-flex max-w-full flex-wrap rounded-lg border border-slate-800 bg-[#080c12] p-1">
+            <button
+              type="button"
+              onClick={() => {
+                onClearError();
+                setMode("url");
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                mode === "url"
+                  ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/35"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <Link2 className="h-3.5 w-3.5" />
+              Archidekt / Moxfield URL
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onClearError();
+                setMode("text");
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                mode === "text"
+                  ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/35"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <ClipboardPaste className="h-3.5 w-3.5" />
+              Paste Decklist
+            </button>
+          </div>
+          {hasActiveDeck && onCollapse && (
+            <button
+              type="button"
+              onClick={onCollapse}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-[#151d2b] px-2.5 py-2 text-xs font-medium text-slate-300 transition hover:border-slate-500 hover:text-white"
+            >
+              <ChevronUp className="h-3.5 w-3.5" />
+              Hide
+            </button>
+          )}
         </div>
       </div>
 
@@ -309,7 +356,7 @@ export function ImportPanel({
       <div className="mt-5 border-t border-slate-800/80 pt-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
-            One-Click Calibrated Samples (Works Offline)
+            Try a Sample Deck (Works Offline)
           </span>
           {samplesLoading && (
             <span className="text-xs text-slate-500">Loading sample decks...</span>

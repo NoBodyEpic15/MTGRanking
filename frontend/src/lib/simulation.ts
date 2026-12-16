@@ -202,7 +202,7 @@ export const GOLDFISH_V1_ASSUMPTIONS: {
   ],
   notModeled: [
     "Unopposed solitaire only — zero opponent interaction, counterspells, targeted removal, or board wipes.",
-    "Does not check colored mana pips or fetchland color sequencing during simulated turns (hypergeometric fixing is calculated analytically).",
+    "Does not check colored mana pips or fetchland color sequencing during simulated turns (color odds are calculated separately in the Color Fixing panel).",
     "Does not execute card-draw spells, tutors, rituals, X-cost scaling, or MDFC land back faces in v1.",
     "Does not model combat damage, commander damage, multiplayer pod dynamics, or live combo assembly (Combo Assembly Turn = Unknown).",
     "Per-turn reach checkpoints (e.g., By T4 / By T5), waiting turns, and 95% Wilson confidence intervals are not yet exported on the live API.",

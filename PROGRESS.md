@@ -67,6 +67,30 @@ Every deck evaluation answers 3 distinct questions:
 
 ---
 
+## Session paused 2026-12-16 — resume here
+
+- Work saved in draft [#27](https://github.com/NoBodyEpic15/MTGRanking/pull/27)
+  on `feat/two-turn-mana-and-entry-events`, based on #26. Implementation
+  commit `70623a51`. No merge performed. Wait for joint review.
+- Local checks passed. Branch tests 131 passed, 3 skipped. Temporary combined
+  workspace 170 passed, 3 skipped. Ruff and calibration passed. The previous
+  trigger study reproduced byte for byte. GitHub CI was still running when
+  work stopped. Check the latest head and any new Antigravity changes first.
+- Resume with the protection experiment below. No implementation started
+  for that experiment. Keep the timing results experimental.
+
+## Two-turn land planning — Antigravity handoff
+
+- Draft on top of #26. Offline only. API, dashboard and power weights unchanged.
+- [Protocol and two paired runs](engine/benchmarks/HORIZON.md) across 142 precons.
+  Earlier commander casts (+3.46 and +3.55 percentage points by T4) largely
+  converge by T8. Interaction counts stay flat. Avoid a scoring bonus.
+- Regression checks from engine include `python -m pytest -q` and
+  `python -m benchmarks.calibrate --check`. Run Ruff from the repo root.
+- Next compare holding protection against spending out under identical
+  targeted removal, creature wipe and no-disruption starts. Track recovery
+  and tempo cost before using this pilot outside the lab.
+
 ## Sequencing lab — follow-up for Antigravity
 
 - [Study, commands and limitations](engine/benchmarks/TRIGGER_STUDY.md). New offline TriggerPilot records cast order, source paths and effect amounts. Optional lookahead reserves mana for up to three spells. Existing dashboard, ratings and API remain unchanged.

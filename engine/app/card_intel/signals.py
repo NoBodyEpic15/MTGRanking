@@ -41,8 +41,6 @@ SUPPLY = {
     "mutate": r"^mutate ",
     "cycling": r"^(?:basic land|[a-z]+)?cycling (?:\{|—)",
     "discard": r"\bdiscard (?:a|an|two|three|your hand|one or more)\b",
-    "draw": r"\bdraw (?:a card|two cards|three cards|cards equal|x cards|that many cards)",
-    "life_gain": r"\bgain (?:\d+|x|that much) life\b|\blifelink\b",
     "self_mill": r"\b(?:you )?mill (?:\d+|one|two|three|four|five|x|that many) cards?\b",
     "graveyard_return": r"\breturn [^.;]{0,80}from your graveyard to (?:the battlefield|your hand)",
     "counter": r"\bput [^.;]{0,45}\+1/\+1 counters? on\b",
@@ -76,7 +74,10 @@ DEMAND = {
         r"reveal cards from the top of your library until you reveal a creature or "
         r"planeswalker"
     ),
-    "cycling": r"\byou cycle\b|cycling cost|whenever you (?:cycle or discard|discard or cycle)",
+    "cycling": (
+        r"\byou cycle\b(?! this (?:card|creature|enchantment)\b)|cycling cost|"
+        r"whenever you (?:cycle or discard|discard or cycle)"
+    ),
     "draw": r"\b(?:whenever|if|when) you draw (?:your second|a card|one or more|two or more)",
     "discard": (
         r"\b(?:whenever|if|when) you discard (?:a card|one or more cards)|whenever "
@@ -195,10 +196,35 @@ TRIBAL_CONTEXT = re.compile(
     + r")\b(?= spell|,| that| entered| creature card| card from your hand)"
 )
 OTHER = re.compile(
-    r"\b(?:target (?:player|opponent)|each opponent|that player|they|an "
-    r"opponent|opponents?) (?:may "
+    r"\b(?:target (?:player|opponent)|each (?:opponent|player)|that (?:player|opponent)|"
+    r"they|an opponent|opponents?) (?:may "
     r")?(?:creates?|draws?|discards?|gains?|mills?|sacrifices?|puts?|rolls?|surveils?)\b"
 )
+# Resource production needs a verb in the resolving instruction. A matching
+# noun inside a description (e.g. "a creature with lifelink") is insufficient.
+_RESOURCE_ACTIONS = {
+    "draw": (
+        r"draw (?:a card|(?:two|three|four|five|six|seven|eight|nine|ten|x|that many|"
+        r"up to (?:two|three|x|that many)) cards?|cards equal)\b"
+    ),
+    "life_gain": r"gain (?:(?:\d+|x|that much) life|life equal)\b",
+}
+RESOURCE_RULES = {
+    channel: (
+        re.compile(r"(?:^|\bthen |\band )(?:you )?(?:may )?" + action),
+        re.compile(r"(?:^|\b(?:and|then) )you (?:may )?" + action),
+    )
+    for channel, action in _RESOURCE_ACTIONS.items()
+}
+LIFELINK_KEYWORD = re.compile(r"^[a-z ,'-]*\blifelink\b[a-z ,'-]*$")
+OWN_LIFELINK = re.compile(
+    r"^(?:this creature has lifelink\b|"
+    r"creatures you control (?:have|gain) (?:[a-z]+(?:, | and ))*lifelink\b)"
+)
+EFFECT_PREFIX = re.compile(r"^(?:[^,]*? — )?(?:when|whenever|if|at the beginning)\b[^,]*,\s*")
+REPLACEMENT = re.compile(r"\bwould\b[^.]*\binstead\b")
+CHOICE_ACTION = re.compile(r"\bor (?:you )?(?:may )?(?:draw|gain|put|create)\b")
+
 TOKEN = re.compile(r"\bcreate (?!a copy of target spell)[^.;]{0,100}?\btokens?\b")
 
 
@@ -290,6 +316,11 @@ def _face(data: Mapping[str, Any], commander: bool) -> Profile:
             r"^(?:(?:flying|reach|vigilance|first strike), )*defender(?:,|$)", lower
         ):
             add("defender", "provides", original, "keyword")
+        # Keyword lines may combine lifelink with other printed keywords.
+        if "creature" in words and LIFELINK_KEYWORD.fullmatch(lower) and (
+            lower == "lifelink" or "lifelink" in {k.lower() for k in data.get("keywords") or []}
+        ):
+            add("life_gain", "provides", original, "keyword")
         if "elemental permanent spells you cast" in lower:
             add("kindred:elemental", "uses", original)
         if "whenever you cast a phyrexian creature or artifact creature spell" in lower:
@@ -362,14 +393,23 @@ def _face(data: Mapping[str, Any], commander: bool) -> Profile:
                 add("artifact_token", "uses", original)
                 add("artifact", "uses", original)
         for sentence in re.split(r"\.\s+|; ", lower):
-            if OTHER.search(sentence) or "can't " in sentence or "instead of" in sentence:
+            if REPLACEMENT.search(sentence) or "can't " in sentence or "instead of" in sentence:
                 continue
-            # A trigger is a requirement, not an action the trigger itself provides.
-            if re.search(r"\b(?:opponent|player) (?:you choose )?(?:may )?create", sentence):
+            instruction = sentence.split(":", 1)[-1].strip()
+            instruction = instruction.replace("noncreature, nonland", "noncreature nonland")
+            effect = EFFECT_PREFIX.sub("", instruction)
+            if OWN_LIFELINK.match(effect):
+                add("life_gain", "provides", original)
+            if CHOICE_ACTION.search(effect):
                 continue
-            effect = re.sub(
-                r"^(?:[^,]*? — )?(?:when|whenever|if|at the beginning)\b[^,]*,\s*", "", sentence
-            )
+            other = OTHER.search(effect)
+            for channel, (implicit, explicit) in RESOURCE_RULES.items():
+                if (explicit if other else implicit).search(effect):
+                    add(channel, "provides", original)
+            if other:
+                continue
+            if re.search(r"\b(?:opponent|player) (?:you choose )?(?:may )?create", effect):
+                continue
             if "would create" in sentence or "would be created" in sentence:
                 continue
             if "counter" in sentence and "would be put" in sentence:

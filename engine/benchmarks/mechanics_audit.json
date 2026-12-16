@@ -245,45 +245,45 @@
   },
   "legal_front_cues": {
     "counter": {
-      "card_provider": 2004,
+      "card_provider": 2006,
       "compiled": 0,
       "mention": 3273,
-      "provider": 2004,
+      "provider": 2006,
       "rank_1_1000_mentions": 44
     },
     "creature_token": {
-      "card_provider": 2301,
+      "card_provider": 2307,
       "compiled": 234,
       "mention": 2718,
-      "provider": 2301,
+      "provider": 2307,
       "rank_1_1000_mentions": 46
     },
     "draw": {
-      "card_provider": 3313,
+      "card_provider": 3027,
       "compiled": 100,
       "mention": 4442,
-      "provider": 3017,
+      "provider": 2732,
       "rank_1_1000_mentions": 164
     },
     "graveyard_return": {
-      "card_provider": 1075,
+      "card_provider": 1074,
       "compiled": 0,
       "mention": 1197,
-      "provider": 1075,
+      "provider": 1074,
       "rank_1_1000_mentions": 24
     },
     "life_gain": {
-      "card_provider": 1504,
+      "card_provider": 1379,
       "compiled": 114,
       "mention": 1800,
-      "provider": 1490,
+      "provider": 1307,
       "rank_1_1000_mentions": 49
     },
     "sacrifice_creature": {
-      "card_provider": 430,
+      "card_provider": 435,
       "compiled": 0,
       "mention": 1733,
-      "provider": 407,
+      "provider": 412,
       "rank_1_1000_mentions": 47
     }
   },
@@ -730,7 +730,7 @@
       "back_signal": 441,
       "compiled_effect": 487,
       "front_text": 36271,
-      "front_text_signal": 16811,
+      "front_text_signal": 16164,
       "multiple_faces": 3387,
       "records": 39414
     },
@@ -741,7 +741,7 @@
       "back_signal": 435,
       "compiled_effect": 466,
       "front_text": 32311,
-      "front_text_signal": 15343,
+      "front_text_signal": 14773,
       "multiple_faces": 846,
       "records": 32654
     },
@@ -749,7 +749,7 @@
       "back_signal": 25,
       "compiled_effect": 23,
       "front_text": 992,
-      "front_text_signal": 398,
+      "front_text_signal": 390,
       "multiple_faces": 25,
       "records": 992
     }

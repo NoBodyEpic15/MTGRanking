@@ -26,6 +26,7 @@ class Sacrifice:
     optional: bool
     prefix: str
     evidence: str
+    other_only_kinds: tuple[Kind, ...] = ()
 
     @property
     def controller_can_participate(self) -> bool:
@@ -38,16 +39,20 @@ class Sacrifice:
         The caller checks timing, payment of other costs and trigger conditions.
         For opponent clauses the caller supplies the opponent's permanents.
         """
+        allowed = set(self.kinds)
+        self_allowed = set() if self.another else allowed.difference(self.other_only_kinds)
         return {
             uid
             for uid, types in available.items()
-            if (not self.another or uid != source_id)
-            and any(t.lower() in self.kinds for t in types)
+            if any(t.lower() in (self_allowed if uid == source_id else allowed) for t in types)
         }
 
 
 KIND = r"artifact|creature|enchantment|land"
-ACTION = rf"(?P<article>another|an?) (?P<first>{KIND})(?: or (?P<second>{KIND}))?"
+ACTION = (
+    rf"(?P<article>another|an?) (?P<first>{KIND})"
+    rf"(?: or (?:(?P<second_article>another|an?) )?(?P<second>{KIND}))?"
+)
 # Match only a complete cost or instruction. A trailing qualifier can change eligibility.
 PATTERNS = (
     ("cast", r"As an additional cost to cast this spell, sacrifice ", r"\."),
@@ -80,7 +85,8 @@ RULES = tuple(
 def opponents_only(line: str) -> bool:
     return bool(
         re.search(
-            r"\bonly (?:(?:your |an )?opponents?) (?:may|can) activate this ability\b",
+            r"\b(?:only (?:your |an )?opponents?|any opponent) "
+            r"(?:may|can) activate this ability\b",
             line,
             re.I,
         )
@@ -90,7 +96,13 @@ def opponents_only(line: str) -> bool:
 def parse_sacrifice(line: str) -> Sacrifice | None:
     for timing, pattern in RULES:
         if match := pattern.match(line.strip()):
-            kinds = tuple(k.lower() for k in match.group("first", "second") if k)
+            alternatives = [(match["first"].lower(), match["article"].lower())]
+            if match["second"]:
+                article = match["second_article"] or match["article"]
+                alternatives.append((match["second"].lower(), article.lower()))
+            kinds = tuple(dict.fromkeys(kind for kind, _ in alternatives))
+            self_allowed = {kind for kind, article in alternatives if article != "another"}
+            another = not self_allowed
             actor = timing if timing.startswith(("each_", "target_")) else "controller"
             if timing == "activate":
                 if opponents_only(line):
@@ -103,10 +115,11 @@ def parse_sacrifice(line: str) -> Sacrifice | None:
                 if timing.startswith(("each_", "target_")) or timing == "own"
                 else timing,
                 kinds,
-                match["article"].lower() == "another",
+                another,
                 timing in {"kicker", "resolution"},
                 match["prefix"],
                 line,
+                tuple(kind for kind in kinds if kind not in self_allowed) if not another else (),
             )
     return None
 

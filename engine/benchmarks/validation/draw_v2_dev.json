@@ -1,0 +1,4221 @@
+{
+  "version": "2.0.0",
+  "rubric": "Can the front face directly cause its controller to draw at least one card in any legal situation? Include self-targeting, symmetric, optional, and conditional draws plus direct draw keywords (Cycling, Connive, Blitz). Exclude opponent-only draws, draw triggers/punishers without draw effects, draw restrictions, replacement-only effects, typecycling, impulse/put-into-hand effects, back-face-only draws, and abilities on separate generated tokens (Clue/Blood).",
+  "strata": {
+    "pos_direct_unconditional": {
+      "label": true,
+      "description": "Direct unconditional draw spells or ETB draws for the controller."
+    },
+    "pos_modal_and_saga": {
+      "label": true,
+      "description": "Modal spells (bullet/Spree) with a draw mode, or Sagas with a draw chapter."
+    },
+    "pos_multi_clause_conditional": {
+      "label": true,
+      "description": "Multi-comma conditional/intervening-if triggers or 'For each ..., draw' effects."
+    },
+    "pos_symmetric_and_targeted": {
+      "label": true,
+      "description": "Symmetric 'each player draws' or extra draw on each player's draw step."
+    },
+    "pos_keyword_draw": {
+      "label": true,
+      "description": "Direct front-face draw keywords: plain Cycling, Connive, and Blitz."
+    },
+    "pos_costed_activated_or_alt_draw": {
+      "label": true,
+      "description": "Costed activated abilities requiring mana, life, tap, sacrifice, or counters to draw."
+    },
+    "neg_opponent_only_draw": {
+      "label": false,
+      "description": "Front face causes only opponent(s) to draw, never the controller."
+    },
+    "neg_draw_punish_and_reaction": {
+      "label": false,
+      "description": "Mentions 'draws a card' only in a trigger condition; effect does not draw."
+    },
+    "neg_draw_restriction_and_replacement": {
+      "label": false,
+      "description": "Pure draw restrictions or replacement-only effects with zero direct draw."
+    },
+    "neg_generated_token_draw": {
+      "label": false,
+      "description": "Generates Clue/Blood tokens whose draw belongs to a separate token object."
+    },
+    "neg_hand_put_impulse_or_backface": {
+      "label": false,
+      "description": "Look/put-into-hand, impulse exile, pure typecycling, or back-face-only draw."
+    },
+    "neg_draw_step_or_non_draw_text": {
+      "label": false,
+      "description": "Lexical 'draw', 'draw step', or 'drawn' traps with zero controller card draw."
+    }
+  },
+  "cases": [
+    {
+      "id": "DV2-001",
+      "oracle_id": "b65f20de-52fa-4904-bbfe-7ba53ccd8ae5",
+      "name": "Flow of Knowledge",
+      "stratum": "pos_direct_unconditional",
+      "label": true,
+      "front_sha256": "0ff2202f7fd33ac83b9ba725796a45f9ea40f7c9396a7e86d68d015fd2629ff6",
+      "rationale": "Sorcery draws a card for each Island controlled (can be >=1).",
+      "card": {
+        "oracle_id": "b65f20de-52fa-4904-bbfe-7ba53ccd8ae5",
+        "name": "Flow of Knowledge",
+        "name_normalized": "flow of knowledge",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{4}{U}",
+        "cmc": 5.0,
+        "type_line": "Instant",
+        "oracle_text": "Draw a card for each Island you control, then discard two cards.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 3721,
+        "prices": {
+          "usd": "0.25",
+          "usd_foil": "0.89",
+          "usd_etched": null,
+          "eur": "0.21",
+          "eur_foil": "0.23",
+          "tix": "0.03"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/5/e/5ea316f3-4a68-4cd4-a388-da9d0455d0a9.jpg?1783920111",
+          "normal": "https://cards.scryfall.io/normal/front/5/e/5ea316f3-4a68-4cd4-a388-da9d0455d0a9.jpg?1783920111",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/5/e/5ea316f3-4a68-4cd4-a388-da9d0455d0a9.jpg?1783920111"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-002",
+      "oracle_id": "d646e42b-5635-4798-b633-29c093b66a55",
+      "name": "Inspiring Overseer",
+      "stratum": "pos_direct_unconditional",
+      "label": true,
+      "front_sha256": "797d8ce54bc4af2c11c223744a287e4772324cd0ffb2509a39ce493067161b7f",
+      "rationale": "Front-face ETB gains 1 life and draws a card for controller.",
+      "card": {
+        "oracle_id": "d646e42b-5635-4798-b633-29c093b66a55",
+        "name": "Inspiring Overseer",
+        "name_normalized": "inspiring overseer",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Creature — Angel Cleric",
+        "oracle_text": "Flying\nWhen this creature enters, you gain 1 life and draw a card.",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "legalities": {
+          "standard": "legal",
+          "future": "legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 1654,
+        "prices": {
+          "usd": "0.24",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.06",
+          "eur_foil": null,
+          "tix": null
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/7/9/79016cf3-6eea-4b21-9ff3-f187d606e19a.jpg?1787563124",
+          "normal": "https://cards.scryfall.io/normal/front/7/9/79016cf3-6eea-4b21-9ff3-f187d606e19a.jpg?1787563124",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/7/9/79016cf3-6eea-4b21-9ff3-f187d606e19a.jpg?1787563124"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-003",
+      "oracle_id": "c715e525-fc3a-4cab-94a0-04e0a22a5013",
+      "name": "Urban Evolution",
+      "stratum": "pos_direct_unconditional",
+      "label": true,
+      "front_sha256": "51d95e2d7dd9a28fe686115703b12f574081170fc4f4d4fe757b41d20f369615",
+      "rationale": "Sorcery unconditionally draws three cards.",
+      "card": {
+        "oracle_id": "c715e525-fc3a-4cab-94a0-04e0a22a5013",
+        "name": "Urban Evolution",
+        "name_normalized": "urban evolution",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{3}{G}{U}",
+        "cmc": 5.0,
+        "type_line": "Sorcery",
+        "oracle_text": "Draw three cards. You may play an additional land this turn.",
+        "colors": [
+          "G",
+          "U"
+        ],
+        "color_identity": [
+          "G",
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 2558,
+        "prices": {
+          "usd": "0.31",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.21",
+          "eur_foil": null,
+          "tix": null
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/8/5/85df7b1b-7cd6-499d-aa9d-5599a79a3512.jpg?1783923221",
+          "normal": "https://cards.scryfall.io/normal/front/8/5/85df7b1b-7cd6-499d-aa9d-5599a79a3512.jpg?1783923221",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/8/5/85df7b1b-7cd6-499d-aa9d-5599a79a3512.jpg?1783923221"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-004",
+      "oracle_id": "24d0f5e7-0d9e-4b76-900e-a7274e80312d",
+      "name": "Mulldrifter",
+      "stratum": "pos_direct_unconditional",
+      "label": true,
+      "front_sha256": "1a4287c1f096f3298eedade0142efdcc38e3e84e5d61d6a42bcf68cf61553b1a",
+      "rationale": "Front-face ETB triggers unconditional draw of two cards.",
+      "card": {
+        "oracle_id": "24d0f5e7-0d9e-4b76-900e-a7274e80312d",
+        "name": "Mulldrifter",
+        "name_normalized": "mulldrifter",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{4}{U}",
+        "cmc": 5.0,
+        "type_line": "Creature — Elemental",
+        "oracle_text": "Flying\nWhen this creature enters, draw two cards.\nEvoke {2}{U} (You may cast this spell for its evoke cost. If you do, it's sacrificed when it enters.)",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Flying",
+          "Evoke"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 611,
+        "prices": {
+          "usd": "0.34",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.43",
+          "eur_foil": null,
+          "tix": "0.23"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/3/d/3de308cc-14ac-407e-99e7-568572ecd0e7.jpg?1783904564",
+          "normal": "https://cards.scryfall.io/normal/front/3/d/3de308cc-14ac-407e-99e7-568572ecd0e7.jpg?1783904564",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/3/d/3de308cc-14ac-407e-99e7-568572ecd0e7.jpg?1783904564"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-005",
+      "oracle_id": "f84d1291-1f82-4b67-a26e-b79624b4ce1d",
+      "name": "Cloudblazer",
+      "stratum": "pos_direct_unconditional",
+      "label": true,
+      "front_sha256": "8bb4c3cc6f2cb742662cdfaacda7bbfdb45469f0795bb6e428885e0c72544a13",
+      "rationale": "Front-face ETB gains 2 life and draws two cards for controller.",
+      "card": {
+        "oracle_id": "f84d1291-1f82-4b67-a26e-b79624b4ce1d",
+        "name": "Cloudblazer",
+        "name_normalized": "cloudblazer",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{3}{W}{U}",
+        "cmc": 5.0,
+        "type_line": "Creature — Human Scout",
+        "oracle_text": "Flying\nWhen this creature enters, you gain 2 life and draw two cards.",
+        "colors": [
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "U",
+          "W"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "legalities": {
+          "standard": "legal",
+          "future": "legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 3714,
+        "prices": {
+          "usd": "0.25",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.12",
+          "eur_foil": null,
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/a/9/a9c966ab-0d92-4fa7-8a91-1f77089d8fc7.jpg?1783908913",
+          "normal": "https://cards.scryfall.io/normal/front/a/9/a9c966ab-0d92-4fa7-8a91-1f77089d8fc7.jpg?1783908913",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/a/9/a9c966ab-0d92-4fa7-8a91-1f77089d8fc7.jpg?1783908913"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-006",
+      "oracle_id": "4137a22c-f793-4e27-a9b2-72740a6e2121",
+      "name": "Abzan Charm",
+      "stratum": "pos_modal_and_saga",
+      "label": true,
+      "front_sha256": "69571c3b88fcf572a0971aacf6174ad4051171aba9c0cdbb38357ba3cc557f3c",
+      "rationale": "Modal bullet directly draws two cards for controller.",
+      "card": {
+        "oracle_id": "4137a22c-f793-4e27-a9b2-72740a6e2121",
+        "name": "Abzan Charm",
+        "name_normalized": "abzan charm",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{W}{B}{G}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "oracle_text": "Choose one —\n• Exile target creature with power 3 or greater.\n• You draw two cards and you lose 2 life.\n• Distribute two +1/+1 counters among one or two target creatures.",
+        "colors": [
+          "B",
+          "G",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "G",
+          "W"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 4647,
+        "prices": {
+          "usd": "0.29",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.20",
+          "eur_foil": null,
+          "tix": "0.16"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/b/d/bd5b386e-e71e-492d-8456-6cd178ef5b3d.jpg?1783921419",
+          "normal": "https://cards.scryfall.io/normal/front/b/d/bd5b386e-e71e-492d-8456-6cd178ef5b3d.jpg?1783921419",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/b/d/bd5b386e-e71e-492d-8456-6cd178ef5b3d.jpg?1783921419"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-007",
+      "oracle_id": "aa9a45a5-0250-465b-962e-f2d45dea26f9",
+      "name": "Scroll of Isildur",
+      "stratum": "pos_modal_and_saga",
+      "label": true,
+      "front_sha256": "4db9b414d6e189268d06ef761b511ecfb6c1fe5be3291b51103bafa473b35240",
+      "rationale": "Saga chapter III draws for each tapped creature opp controls.",
+      "card": {
+        "oracle_id": "aa9a45a5-0250-465b-962e-f2d45dea26f9",
+        "name": "Scroll of Isildur",
+        "name_normalized": "scroll of isildur",
+        "front_face_name": null,
+        "layout": "saga",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Enchantment — Saga",
+        "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Gain control of up to one target artifact for as long as you control this Saga. The Ring tempts you.\nII — Tap up to two target creatures. Put a stun counter on each of them.\nIII — Draw a card for each tapped creature target opponent controls.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 5472,
+        "prices": {
+          "usd": "0.48",
+          "usd_foil": "0.48",
+          "usd_etched": null,
+          "eur": "0.51",
+          "eur_foil": "0.69",
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/1/9/195821f4-ba3d-4412-930f-f3656b319dfd.jpg?1783916311",
+          "normal": "https://cards.scryfall.io/normal/front/1/9/195821f4-ba3d-4412-930f-f3656b319dfd.jpg?1783916311",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/1/9/195821f4-ba3d-4412-930f-f3656b319dfd.jpg?1783916311"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-008",
+      "oracle_id": "a3e51a35-09df-4189-b131-08a21e6a557d",
+      "name": "Cryptic Command",
+      "stratum": "pos_modal_and_saga",
+      "label": true,
+      "front_sha256": "f225619799e13e9f64c2d1a0dde53eaaa3722fa11dae9cb8fcadd20dfbd990b5",
+      "rationale": "Modal bullet choice includes drawing a card for controller.",
+      "card": {
+        "oracle_id": "a3e51a35-09df-4189-b131-08a21e6a557d",
+        "name": "Cryptic Command",
+        "name_normalized": "cryptic command",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{1}{U}{U}{U}",
+        "cmc": 4.0,
+        "type_line": "Instant",
+        "oracle_text": "Choose two —\n• Counter target spell.\n• Return target permanent to its owner's hand.\n• Tap all creatures your opponents control.\n• Draw a card.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 1560,
+        "prices": {
+          "usd": "6.19",
+          "usd_foil": "8.56",
+          "usd_etched": null,
+          "eur": "3.98",
+          "eur_foil": "6.56",
+          "tix": "0.85"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/3/0/30f6fca9-003b-4f6b-9d6e-1e88adda4155.jpg?1783935549",
+          "normal": "https://cards.scryfall.io/normal/front/3/0/30f6fca9-003b-4f6b-9d6e-1e88adda4155.jpg?1783935549",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/3/0/30f6fca9-003b-4f6b-9d6e-1e88adda4155.jpg?1783935549"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-009",
+      "oracle_id": "bc475376-54eb-4846-9cfc-5fa2e7908905",
+      "name": "The Bath Song",
+      "stratum": "pos_modal_and_saga",
+      "label": true,
+      "front_sha256": "7460b9427c74f077cb163a06649887f724e999e05d979e8f8f1bf8b562a777f2",
+      "rationale": "Saga chapters I and II directly draw two cards.",
+      "card": {
+        "oracle_id": "bc475376-54eb-4846-9cfc-5fa2e7908905",
+        "name": "The Bath Song",
+        "name_normalized": "the bath song",
+        "front_face_name": null,
+        "layout": "saga",
+        "mana_cost": "{3}{U}",
+        "cmc": 4.0,
+        "type_line": "Enchantment — Saga",
+        "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI, II — Draw two cards, then discard a card.\nIII — Shuffle any number of target cards from your graveyard into your library. Add {U}{U}.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 5065,
+        "prices": {
+          "usd": "0.28",
+          "usd_foil": "0.32",
+          "usd_etched": null,
+          "eur": "0.14",
+          "eur_foil": "0.23",
+          "tix": "0.03"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/f/b/fb11c04f-6f17-4da4-bbf6-0bd09de6e544.jpg?1783916322",
+          "normal": "https://cards.scryfall.io/normal/front/f/b/fb11c04f-6f17-4da4-bbf6-0bd09de6e544.jpg?1783916322",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/f/b/fb11c04f-6f17-4da4-bbf6-0bd09de6e544.jpg?1783916322"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-010",
+      "oracle_id": "85cbb035-25df-43bb-ae06-ab098f448b02",
+      "name": "Archmage's Charm",
+      "stratum": "pos_modal_and_saga",
+      "label": true,
+      "front_sha256": "1a29cd6f66f32f2abffa2539454870b1e107c7a332dac5a553b4fdd22f2d234f",
+      "rationale": "Modal bullet 'Target player draws two cards' can target controller.",
+      "card": {
+        "oracle_id": "85cbb035-25df-43bb-ae06-ab098f448b02",
+        "name": "Archmage's Charm",
+        "name_normalized": "archmage's charm",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{U}{U}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "oracle_text": "Choose one —\n• Counter target spell.\n• Target player draws two cards.\n• Gain control of target nonland permanent with mana value 1 or less.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 1739,
+        "prices": {
+          "usd": "1.96",
+          "usd_foil": "3.22",
+          "usd_etched": null,
+          "eur": "1.80",
+          "eur_foil": "4.82",
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/5/7/57b852b6-4388-4a41-a5c0-bba37a5c1451.jpg?1783933150",
+          "normal": "https://cards.scryfall.io/normal/front/5/7/57b852b6-4388-4a41-a5c0-bba37a5c1451.jpg?1783933150",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/5/7/57b852b6-4388-4a41-a5c0-bba37a5c1451.jpg?1783933150"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-011",
+      "oracle_id": "cbcb6d9a-6ae5-4bcd-8013-2b657553764a",
+      "name": "Mangara, the Diplomat",
+      "stratum": "pos_multi_clause_conditional",
+      "label": true,
+      "front_sha256": "d50c3a82ea28cca0b34a273423727a08e0059dedefc775a8b3586ebff9ea8ed8",
+      "rationale": "Intervening-if attack trigger and second-spell trigger draw a card.",
+      "card": {
+        "oracle_id": "cbcb6d9a-6ae5-4bcd-8013-2b657553764a",
+        "name": "Mangara, the Diplomat",
+        "name_normalized": "mangara, the diplomat",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{3}{W}",
+        "cmc": 4.0,
+        "type_line": "Legendary Creature — Human Cleric",
+        "oracle_text": "Lifelink\nWhenever an opponent attacks with creatures, if two or more of those creatures are attacking you and/or planeswalkers you control, draw a card.\nWhenever an opponent casts their second spell each turn, draw a card.",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Lifelink"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 612,
+        "prices": {
+          "usd": "0.35",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.68",
+          "eur_foil": null,
+          "tix": "0.11"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/4/9/49d0d7ec-4bee-47d3-91a6-43510be65402.jpg?1783903806",
+          "normal": "https://cards.scryfall.io/normal/front/4/9/49d0d7ec-4bee-47d3-91a6-43510be65402.jpg?1783903806",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/4/9/49d0d7ec-4bee-47d3-91a6-43510be65402.jpg?1783903806"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-012",
+      "oracle_id": "4f9e07ae-6341-4b46-9f77-f17ab659d266",
+      "name": "Guardian Project",
+      "stratum": "pos_multi_clause_conditional",
+      "label": true,
+      "front_sha256": "45dd5871a87edcf1c61388267f1570fe091e01abd03a7e645bdddeb4392b1628",
+      "rationale": "Intervening-if creature ETB trigger directly draws a card for controller.",
+      "card": {
+        "oracle_id": "4f9e07ae-6341-4b46-9f77-f17ab659d266",
+        "name": "Guardian Project",
+        "name_normalized": "guardian project",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{3}{G}",
+        "cmc": 4.0,
+        "type_line": "Enchantment",
+        "oracle_text": "Whenever a nontoken creature you control enters, if it doesn't have the same name as another creature you control or a creature card in your graveyard, draw a card.",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 319,
+        "prices": {
+          "usd": "15.97",
+          "usd_foil": "15.81",
+          "usd_etched": null,
+          "eur": "17.33",
+          "eur_foil": "19.53",
+          "tix": "0.34"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/2/c/2c523ef7-d6c4-4887-9a4e-0c2bc6f63676.jpg?1783913302",
+          "normal": "https://cards.scryfall.io/normal/front/2/c/2c523ef7-d6c4-4887-9a4e-0c2bc6f63676.jpg?1783913302",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/2/c/2c523ef7-d6c4-4887-9a4e-0c2bc6f63676.jpg?1783913302"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-013",
+      "oracle_id": "ac6c5852-71c7-4f19-8c87-ccb345052862",
+      "name": "Distant Melody",
+      "stratum": "pos_multi_clause_conditional",
+      "label": true,
+      "front_sha256": "d6539527132b7436df84807f009eae27558e1e07a233ccd46f3e9f8670305682",
+      "rationale": "Draws a card for each permanent of chosen type controlled.",
+      "card": {
+        "oracle_id": "ac6c5852-71c7-4f19-8c87-ccb345052862",
+        "name": "Distant Melody",
+        "name_normalized": "distant melody",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{3}{U}",
+        "cmc": 4.0,
+        "type_line": "Sorcery",
+        "oracle_text": "Choose a creature type. Draw a card for each permanent you control of that type.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 667,
+        "prices": {
+          "usd": "0.40",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.55",
+          "eur_foil": null,
+          "tix": "0.10"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/f/1/f1d7e8c9-0936-47eb-8996-309e7a7edcad.jpg?1783911526",
+          "normal": "https://cards.scryfall.io/normal/front/f/1/f1d7e8c9-0936-47eb-8996-309e7a7edcad.jpg?1783911526",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/f/1/f1d7e8c9-0936-47eb-8996-309e7a7edcad.jpg?1783911526"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-014",
+      "oracle_id": "98a389f4-2905-47f3-b60e-3d4afb3e5cb0",
+      "name": "Enduring Innocence",
+      "stratum": "pos_multi_clause_conditional",
+      "label": true,
+      "front_sha256": "bead89726396d2a40849fa80e7189cd6d9c659687c43dc045b4aaf51af07825f",
+      "rationale": "Conditional power<=2 creature ETB trigger directly draws a card.",
+      "card": {
+        "oracle_id": "98a389f4-2905-47f3-b60e-3d4afb3e5cb0",
+        "name": "Enduring Innocence",
+        "name_normalized": "enduring innocence",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{1}{W}{W}",
+        "cmc": 3.0,
+        "type_line": "Enchantment Creature — Sheep Glimmer",
+        "oracle_text": "Lifelink\nWhenever one or more other creatures you control with power 2 or less enter, draw a card. This ability triggers only once each turn.\nWhen Enduring Innocence dies, if it was a creature, return it to the battlefield under its owner's control. It's an enchantment. (It's not a creature.)",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Lifelink"
+        ],
+        "legalities": {
+          "standard": "legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 735,
+        "prices": {
+          "usd": "3.08",
+          "usd_foil": "4.11",
+          "usd_etched": null,
+          "eur": "4.12",
+          "eur_foil": "4.63",
+          "tix": "0.03"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/0/8/08f79439-b8f8-418f-9772-26d81844749e.jpg?1783909512",
+          "normal": "https://cards.scryfall.io/normal/front/0/8/08f79439-b8f8-418f-9772-26d81844749e.jpg?1783909512",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/0/8/08f79439-b8f8-418f-9772-26d81844749e.jpg?1783909512"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-015",
+      "oracle_id": "4681bcc2-8a46-44cd-8b04-6ab140904dea",
+      "name": "Compost",
+      "stratum": "pos_multi_clause_conditional",
+      "label": true,
+      "front_sha256": "e045f690938de03a1022c276a57137e00174d5b95e6ac7d130cd8d1edebff8a3",
+      "rationale": "Triggered ability lets controller draw when black card hits opp gy.",
+      "card": {
+        "oracle_id": "4681bcc2-8a46-44cd-8b04-6ab140904dea",
+        "name": "Compost",
+        "name_normalized": "compost",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "oracle_text": "Whenever a black card is put into an opponent's graveyard from anywhere, you may draw a card.",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 9777,
+        "prices": {
+          "usd": "2.47",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "2.40",
+          "eur_foil": null,
+          "tix": "0.40"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/9/1/91fc8eca-7549-45b5-b3db-89a58d7d2a4a.jpg?1783945436",
+          "normal": "https://cards.scryfall.io/normal/front/9/1/91fc8eca-7549-45b5-b3db-89a58d7d2a4a.jpg?1783945436",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/9/1/91fc8eca-7549-45b5-b3db-89a58d7d2a4a.jpg?1783945436"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-016",
+      "oracle_id": "b259f4e4-04a9-40e0-85e9-34b4b74ee388",
+      "name": "Minds Aglow",
+      "stratum": "pos_symmetric_and_targeted",
+      "label": true,
+      "front_sha256": "096a89ea2b88e35c3526e0c6eb37c25a26682ef17703ae72d31158fa5590e168",
+      "rationale": "Join forces makes each player draw X cards (incl. controller).",
+      "card": {
+        "oracle_id": "b259f4e4-04a9-40e0-85e9-34b4b74ee388",
+        "name": "Minds Aglow",
+        "name_normalized": "minds aglow",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Sorcery",
+        "oracle_text": "Join forces — Starting with you, each player may pay any amount of mana. Each player draws X cards, where X is the total amount of mana paid this way.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Join forces"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 3736,
+        "prices": {
+          "usd": "1.29",
+          "usd_foil": "2.32",
+          "usd_etched": null,
+          "eur": "0.70",
+          "eur_foil": "1.10",
+          "tix": "1.93"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/c/c/ccacc197-7c22-444d-8e6e-950dca63eb2c.jpg?1783915694",
+          "normal": "https://cards.scryfall.io/normal/front/c/c/ccacc197-7c22-444d-8e6e-950dca63eb2c.jpg?1783915694",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/c/c/ccacc197-7c22-444d-8e6e-950dca63eb2c.jpg?1783915694"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-017",
+      "oracle_id": "b3d81980-76f2-44e2-b1c9-01e30c726312",
+      "name": "Loran of the Third Path",
+      "stratum": "pos_symmetric_and_targeted",
+      "label": true,
+      "front_sha256": "6ee950156406f5a07657eb33ba8001211b492f64a20e371af35d827b570ce2d4",
+      "rationale": "Activated ability has you and target opp each draw.",
+      "card": {
+        "oracle_id": "b3d81980-76f2-44e2-b1c9-01e30c726312",
+        "name": "Loran of the Third Path",
+        "name_normalized": "loran of the third path",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Legendary Creature — Human Artificer",
+        "oracle_text": "Vigilance\nWhen Loran enters, destroy up to one target artifact or enchantment.\n{T}: You and target opponent each draw a card.",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Vigilance"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 331,
+        "prices": {
+          "usd": "5.14",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "4.37",
+          "eur_foil": null,
+          "tix": "0.47"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/9/e/9e83a0ef-4fea-45ba-86c0-130d6687f7fe.jpg?1783913028",
+          "normal": "https://cards.scryfall.io/normal/front/9/e/9e83a0ef-4fea-45ba-86c0-130d6687f7fe.jpg?1783913028",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/9/e/9e83a0ef-4fea-45ba-86c0-130d6687f7fe.jpg?1783913028"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-018",
+      "oracle_id": "7080fb43-5d93-41f5-87d3-bc1801805ea0",
+      "name": "Rites of Flourishing",
+      "stratum": "pos_symmetric_and_targeted",
+      "label": true,
+      "front_sha256": "aac5f7e3a0ffbdc739e57a9b4d7a9b5950db774203910524500d85fd2708e431",
+      "rationale": "Each player draws an additional card in their draw step (CR 121.1).",
+      "card": {
+        "oracle_id": "7080fb43-5d93-41f5-87d3-bc1801805ea0",
+        "name": "Rites of Flourishing",
+        "name_normalized": "rites of flourishing",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "cmc": 3.0,
+        "type_line": "Enchantment",
+        "oracle_text": "At the beginning of each player's draw step, that player draws an additional card.\nEach player may play an additional land on each of their turns.",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 1526,
+        "prices": {
+          "usd": "0.60",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.56",
+          "eur_foil": null,
+          "tix": null
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/a/b/ab014d5a-aec5-4ea8-bfb4-1392f43c1b30.jpg?1783929462",
+          "normal": "https://cards.scryfall.io/normal/front/a/b/ab014d5a-aec5-4ea8-bfb4-1392f43c1b30.jpg?1783929462",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/a/b/ab014d5a-aec5-4ea8-bfb4-1392f43c1b30.jpg?1783929462"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-019",
+      "oracle_id": "1ed24fc6-b1d5-47f8-a1d1-3243372e0c9f",
+      "name": "Well of Ideas",
+      "stratum": "pos_symmetric_and_targeted",
+      "label": true,
+      "front_sha256": "0d8f921fe049f841153be70e852af8843c907e3929d21093c3d2ed0bc47bec6a",
+      "rationale": "ETB draws two and controller's draw step draws two additional.",
+      "card": {
+        "oracle_id": "1ed24fc6-b1d5-47f8-a1d1-3243372e0c9f",
+        "name": "Well of Ideas",
+        "name_normalized": "well of ideas",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{5}{U}",
+        "cmc": 6.0,
+        "type_line": "Enchantment",
+        "oracle_text": "When this enchantment enters, draw two cards.\nAt the beginning of each other player's draw step, that player draws an additional card.\nAt the beginning of your draw step, draw two additional cards.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 6877,
+        "prices": {
+          "usd": "1.51",
+          "usd_foil": "2.75",
+          "usd_etched": null,
+          "eur": "0.79",
+          "eur_foil": "0.75",
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/e/7/e7796b82-5a7c-406e-be71-1f37abdbc44f.jpg?1783930189",
+          "normal": "https://cards.scryfall.io/normal/front/e/7/e7796b82-5a7c-406e-be71-1f37abdbc44f.jpg?1783930189",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/e/7/e7796b82-5a7c-406e-be71-1f37abdbc44f.jpg?1783930189"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-020",
+      "oracle_id": "9deb2a0b-f40c-4d13-8321-41dc41448d24",
+      "name": "Anvil of Bogardan",
+      "stratum": "pos_symmetric_and_targeted",
+      "label": true,
+      "front_sha256": "e3028355c6bc86db82ff44e82d2ed775589a6afb7b7b30bc26fd3963fe6715e4",
+      "rationale": "Each player draws an additional card in their draw step.",
+      "card": {
+        "oracle_id": "9deb2a0b-f40c-4d13-8321-41dc41448d24",
+        "name": "Anvil of Bogardan",
+        "name_normalized": "anvil of bogardan",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{2}",
+        "cmc": 2.0,
+        "type_line": "Artifact",
+        "oracle_text": "Players have no maximum hand size.\nAt the beginning of each player's draw step, that player draws an additional card, then discards a card.",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 5128,
+        "prices": {
+          "usd": "47.32",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "22.48",
+          "eur_foil": null,
+          "tix": "5.14"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/7/f/7ff965dd-54b4-4f21-a52f-81c0dd1e691e.jpg?1783946975",
+          "normal": "https://cards.scryfall.io/normal/front/7/f/7ff965dd-54b4-4f21-a52f-81c0dd1e691e.jpg?1783946975",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/7/f/7ff965dd-54b4-4f21-a52f-81c0dd1e691e.jpg?1783946975"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-021",
+      "oracle_id": "394c6de5-7957-4a0b-a6b9-ee0c707cd022",
+      "name": "Forgotten Cave",
+      "stratum": "pos_keyword_draw",
+      "label": true,
+      "front_sha256": "fe933da042ae08d528e9efb4efa945522bea14fe77a5c56b2d971cdd6816e510",
+      "rationale": "Plain Cycling {R} directly draws a card.",
+      "card": {
+        "oracle_id": "394c6de5-7957-4a0b-a6b9-ee0c707cd022",
+        "name": "Forgotten Cave",
+        "name_normalized": "forgotten cave",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": null,
+        "cmc": 0.0,
+        "type_line": "Land",
+        "oracle_text": "This land enters tapped.\n{T}: Add {R}.\nCycling {R} ({R}, Discard this card: Draw a card.)",
+        "colors": [],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Cycling"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 888,
+        "prices": {
+          "usd": "0.36",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.16",
+          "eur_foil": null,
+          "tix": null
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/d/e/def316dd-0fed-4595-9c8d-23a0123d8d20.jpg?1783908602",
+          "normal": "https://cards.scryfall.io/normal/front/d/e/def316dd-0fed-4595-9c8d-23a0123d8d20.jpg?1783908602",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/d/e/def316dd-0fed-4595-9c8d-23a0123d8d20.jpg?1783908602"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-022",
+      "oracle_id": "ae19dce5-c9fc-4fbe-99b5-dc6a12124a68",
+      "name": "Akroma's Vengeance",
+      "stratum": "pos_keyword_draw",
+      "label": true,
+      "front_sha256": "95152d244115b5081b9ea7285abbe96c725bde985572a7a06d66d732a9b2027c",
+      "rationale": "Plain Cycling {3} directly draws a card.",
+      "card": {
+        "oracle_id": "ae19dce5-c9fc-4fbe-99b5-dc6a12124a68",
+        "name": "Akroma's Vengeance",
+        "name_normalized": "akroma's vengeance",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{4}{W}{W}",
+        "cmc": 6.0,
+        "type_line": "Sorcery",
+        "oracle_text": "Destroy all artifacts, creatures, and enchantments.\nCycling {3} ({3}, Discard this card: Draw a card.)",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Cycling"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 6688,
+        "prices": {
+          "usd": "0.34",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.45",
+          "eur_foil": null,
+          "tix": null
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/e/4/e45b4cba-cd60-4491-a334-30976d0990b7.jpg?1783931204",
+          "normal": "https://cards.scryfall.io/normal/front/e/4/e45b4cba-cd60-4491-a334-30976d0990b7.jpg?1783931204",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/e/4/e45b4cba-cd60-4491-a334-30976d0990b7.jpg?1783931204"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-023",
+      "oracle_id": "9307f7e9-bcd9-41f9-88f8-0fb9700a6b12",
+      "name": "Raffine, Scheming Seer",
+      "stratum": "pos_keyword_draw",
+      "label": true,
+      "front_sha256": "e19ce6f70b827cee92c35bbb9faf4ac3b35b2165bef30ad9f78f3c8cefc393bf",
+      "rationale": "Connive X directly draws X cards for controller.",
+      "card": {
+        "oracle_id": "9307f7e9-bcd9-41f9-88f8-0fb9700a6b12",
+        "name": "Raffine, Scheming Seer",
+        "name_normalized": "raffine, scheming seer",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{W}{U}{B}",
+        "cmc": 3.0,
+        "type_line": "Legendary Creature — Sphinx Demon",
+        "oracle_text": "Flying, ward {1}\nWhenever you attack, target attacking creature connives X, where X is the number of attacking creatures. (Draw X cards, then discard X cards. Put a +1/+1 counter on that creature for each nonland card discarded this way.)",
+        "colors": [
+          "B",
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "U",
+          "W"
+        ],
+        "keywords": [
+          "Flying",
+          "Ward",
+          "Connive"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "restricted",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 4399,
+        "prices": {
+          "usd": "6.28",
+          "usd_foil": "8.40",
+          "usd_etched": null,
+          "eur": "5.14",
+          "eur_foil": "6.20",
+          "tix": "0.10"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/7/1/716a44b4-f6b0-4f14-a270-6442aed3251f.jpg?1783923074",
+          "normal": "https://cards.scryfall.io/normal/front/7/1/716a44b4-f6b0-4f14-a270-6442aed3251f.jpg?1783923074",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/7/1/716a44b4-f6b0-4f14-a270-6442aed3251f.jpg?1783923074"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-024",
+      "oracle_id": "e9117015-1050-44dd-a46b-e7ffe2085fae",
+      "name": "Ledger Shredder",
+      "stratum": "pos_keyword_draw",
+      "label": true,
+      "front_sha256": "c15ef3c744f7bc9194443e72c671ca336b779b1436b40d76f7f6fe3a5a8d1845",
+      "rationale": "Connive directly draws a card then discards (CR 701.47a).",
+      "card": {
+        "oracle_id": "e9117015-1050-44dd-a46b-e7ffe2085fae",
+        "name": "Ledger Shredder",
+        "name_normalized": "ledger shredder",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Creature — Bird Advisor",
+        "oracle_text": "Flying\nWhenever a player casts their second spell each turn, this creature connives. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on this creature.)",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Flying",
+          "Connive"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 846,
+        "prices": {
+          "usd": "9.82",
+          "usd_foil": "9.63",
+          "usd_etched": null,
+          "eur": "8.00",
+          "eur_foil": "8.45",
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/7/e/7ea4b5bc-18a4-45db-a56a-ab3f8bd2fb0d.jpg?1783923147",
+          "normal": "https://cards.scryfall.io/normal/front/7/e/7ea4b5bc-18a4-45db-a56a-ab3f8bd2fb0d.jpg?1783923147",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/7/e/7ea4b5bc-18a4-45db-a56a-ab3f8bd2fb0d.jpg?1783923147"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-025",
+      "oracle_id": "764121bf-535d-40d0-ab9d-65486da31734",
+      "name": "Jaxis, the Troublemaker",
+      "stratum": "pos_keyword_draw",
+      "label": true,
+      "front_sha256": "cb2958e0ab4ea1482f97bc7ffff9dd8fcb36ab99b5b9a145107bcb1669ec6371",
+      "rationale": "Blitz grants dies-draw trigger on front face.",
+      "card": {
+        "oracle_id": "764121bf-535d-40d0-ab9d-65486da31734",
+        "name": "Jaxis, the Troublemaker",
+        "name_normalized": "jaxis, the troublemaker",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{3}{R}",
+        "cmc": 4.0,
+        "type_line": "Legendary Creature — Human Warrior",
+        "oracle_text": "{R}, {T}, Discard a card: Create a token that's a copy of another target creature you control. It gains haste and \"When this token dies, draw a card.\" Sacrifice it at the beginning of the next end step. Activate only as a sorcery.\nBlitz {1}{R} (If you cast this spell for its blitz cost, it gains haste and \"When this creature dies, draw a card.\" Sacrifice it at the beginning of the next end step.)",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Blitz"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 1757,
+        "prices": {
+          "usd": "2.16",
+          "usd_foil": "1.61",
+          "usd_etched": null,
+          "eur": "1.31",
+          "eur_foil": "1.59",
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/7/8/78127c0c-672f-4e4b-9c23-6a5f237228fd.jpg?1783923117",
+          "normal": "https://cards.scryfall.io/normal/front/7/8/78127c0c-672f-4e4b-9c23-6a5f237228fd.jpg?1783923117",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/7/8/78127c0c-672f-4e4b-9c23-6a5f237228fd.jpg?1783923117"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-026",
+      "oracle_id": "13575cf9-65c1-4861-b21e-eb2155e07766",
+      "name": "Sensei's Divining Top",
+      "stratum": "pos_costed_activated_or_alt_draw",
+      "label": true,
+      "front_sha256": "3e5449eb60878e31d3c192f6975ab1fcdfcd92d020d467e797a509cb2c7dcb02",
+      "rationale": "Activated '{T}: Draw a card, then put Top on library.'",
+      "card": {
+        "oracle_id": "13575cf9-65c1-4861-b21e-eb2155e07766",
+        "name": "Sensei's Divining Top",
+        "name_normalized": "sensei's divining top",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{1}",
+        "cmc": 1.0,
+        "type_line": "Artifact",
+        "oracle_text": "{1}: Look at the top three cards of your library, then put them back in any order.\n{T}: Draw a card, then put this artifact on top of its owner's library.",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "banned",
+          "legacy": "banned",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "banned",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 228,
+        "prices": {
+          "usd": "38.55",
+          "usd_foil": "53.33",
+          "usd_etched": null,
+          "eur": "24.80",
+          "eur_foil": "34.06",
+          "tix": "0.48"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/e/5/e5142b7a-e580-4737-a4aa-2590f6610ceb.jpg?1783921788",
+          "normal": "https://cards.scryfall.io/normal/front/e/5/e5142b7a-e580-4737-a4aa-2590f6610ceb.jpg?1783921788",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/e/5/e5142b7a-e580-4737-a4aa-2590f6610ceb.jpg?1783921788"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-027",
+      "oracle_id": "2e03e44a-9fff-4490-859f-b42e89e8563a",
+      "name": "Chromatic Sphere",
+      "stratum": "pos_costed_activated_or_alt_draw",
+      "label": true,
+      "front_sha256": "ae7e755323db76f8781531c76fc7fac02814a481205c8de5d72ae5285426ad71",
+      "rationale": "Activated '{1}, {T}, Sacrifice: Add mana. Draw a card.'",
+      "card": {
+        "oracle_id": "2e03e44a-9fff-4490-859f-b42e89e8563a",
+        "name": "Chromatic Sphere",
+        "name_normalized": "chromatic sphere",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{1}",
+        "cmc": 1.0,
+        "type_line": "Artifact",
+        "oracle_text": "{1}, {T}, Sacrifice this artifact: Add one mana of any color. Draw a card. (Activate only as an instant.)",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 5163,
+        "prices": {
+          "usd": "0.35",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.36",
+          "eur_foil": null,
+          "tix": null
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/e/d/edabc8b2-4413-48e4-8d6f-521b19d839a6.jpg?1783930341",
+          "normal": "https://cards.scryfall.io/normal/front/e/d/edabc8b2-4413-48e4-8d6f-521b19d839a6.jpg?1783930341",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/e/d/edabc8b2-4413-48e4-8d6f-521b19d839a6.jpg?1783930341"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-028",
+      "oracle_id": "800fb917-8898-4eba-9f94-aec6e9d75236",
+      "name": "Mazemind Tome",
+      "stratum": "pos_costed_activated_or_alt_draw",
+      "label": true,
+      "front_sha256": "f9dd2b2a3b45a5a9bbdbe39dc5af6facb3bfbab388d9292f04b4f6d1cdef1afd",
+      "rationale": "Activated '{2}, {T}, Put a page counter: Draw a card.'",
+      "card": {
+        "oracle_id": "800fb917-8898-4eba-9f94-aec6e9d75236",
+        "name": "Mazemind Tome",
+        "name_normalized": "mazemind tome",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{2}",
+        "cmc": 2.0,
+        "type_line": "Artifact — Book",
+        "oracle_text": "{T}, Put a page counter on this artifact: Scry 1. (Look at the top card of your library. You may put that card on the bottom.)\n{2}, {T}, Put a page counter on this artifact: Draw a card.\nWhen there are four or more page counters on this artifact, exile it. If you do, you gain 4 life.",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [
+          "Scry"
+        ],
+        "legalities": {
+          "standard": "legal",
+          "future": "legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 6165,
+        "prices": {
+          "usd": "0.20",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.16",
+          "eur_foil": null,
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/f/4/f45072cd-e3f2-4090-b984-50ec8d360bf2.jpg?1783908904",
+          "normal": "https://cards.scryfall.io/normal/front/f/4/f45072cd-e3f2-4090-b984-50ec8d360bf2.jpg?1783908904",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/f/4/f45072cd-e3f2-4090-b984-50ec8d360bf2.jpg?1783908904"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-029",
+      "oracle_id": "be811e70-aaaa-41f3-bf9e-5d3f9f719b49",
+      "name": "Castle Locthwain",
+      "stratum": "pos_costed_activated_or_alt_draw",
+      "label": true,
+      "front_sha256": "c88bf17f2b3b92304142ac240b8c716ea1ebe239f78246f1c6219b3a11576953",
+      "rationale": "Activated '{1}{B}{B}, {T}: Draw a card' then lose life.",
+      "card": {
+        "oracle_id": "be811e70-aaaa-41f3-bf9e-5d3f9f719b49",
+        "name": "Castle Locthwain",
+        "name_normalized": "castle locthwain",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": null,
+        "cmc": 0.0,
+        "type_line": "Land",
+        "oracle_text": "This land enters tapped unless you control a Swamp.\n{T}: Add {B}.\n{1}{B}{B}, {T}: Draw a card, then you lose life equal to the number of cards in your hand.",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 776,
+        "prices": {
+          "usd": "2.26",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "3.02",
+          "eur_foil": null,
+          "tix": "2.06"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/1/9/19336e3a-2242-4a30-a563-32f2e4fc18e9.jpg?1783922380",
+          "normal": "https://cards.scryfall.io/normal/front/1/9/19336e3a-2242-4a30-a563-32f2e4fc18e9.jpg?1783922380",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/1/9/19336e3a-2242-4a30-a563-32f2e4fc18e9.jpg?1783922380"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-030",
+      "oracle_id": "71c52bf5-2a5d-488e-8b15-7ef290e4b77d",
+      "name": "War Room",
+      "stratum": "pos_costed_activated_or_alt_draw",
+      "label": true,
+      "front_sha256": "011ee5051fc48d6fb5e92644ece4c7cf4985253c7222a3eb9cd2e933f5609ef0",
+      "rationale": "Activated mana+tap+pay life directly draws a card.",
+      "card": {
+        "oracle_id": "71c52bf5-2a5d-488e-8b15-7ef290e4b77d",
+        "name": "War Room",
+        "name_normalized": "war room",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": null,
+        "cmc": 0.0,
+        "type_line": "Land",
+        "oracle_text": "{T}: Add {C}.\n{3}, {T}, Pay life equal to the number of colors in your commanders' color identity: Draw a card.",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 137,
+        "prices": {
+          "usd": "4.02",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "2.56",
+          "eur_foil": null,
+          "tix": "5.54"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/0/7/0775b4be-881c-4832-8954-d961064315b6.jpg?1783903712",
+          "normal": "https://cards.scryfall.io/normal/front/0/7/0775b4be-881c-4832-8954-d961064315b6.jpg?1783903712",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/0/7/0775b4be-881c-4832-8954-d961064315b6.jpg?1783903712"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-031",
+      "oracle_id": "31c978b4-06d7-4e9d-82da-bfa4ef16f470",
+      "name": "Shah of Naar Isle",
+      "stratum": "neg_opponent_only_draw",
+      "label": false,
+      "front_sha256": "f4bd39948183e4c74d812ad13970f7dfc1aba768a4b932af3c94f2eb7a0c0171",
+      "rationale": "Echo trigger lets each opponent draw up to three only.",
+      "card": {
+        "oracle_id": "31c978b4-06d7-4e9d-82da-bfa4ef16f470",
+        "name": "Shah of Naar Isle",
+        "name_normalized": "shah of naar isle",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{3}{R}",
+        "cmc": 4.0,
+        "type_line": "Creature — Efreet",
+        "oracle_text": "Trample\nEcho {0} (At the beginning of your upkeep, if this came under your control since the beginning of your last upkeep, sacrifice it unless you pay its echo cost.)\nWhen this creature's echo cost is paid, each opponent may draw up to three cards.",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Trample",
+          "Echo"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 24237,
+        "prices": {
+          "usd": "0.41",
+          "usd_foil": "1.15",
+          "usd_etched": null,
+          "eur": "0.19",
+          "eur_foil": "2.88",
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/c/e/cee5e9e3-e3ae-4e1b-a8fb-48c523631105.jpg?1783943101",
+          "normal": "https://cards.scryfall.io/normal/front/c/e/cee5e9e3-e3ae-4e1b-a8fb-48c523631105.jpg?1783943101",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/c/e/cee5e9e3-e3ae-4e1b-a8fb-48c523631105.jpg?1783943101"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-032",
+      "oracle_id": "a0dd88f6-6e36-40ce-bac2-a0db2b0117b6",
+      "name": "Bargain",
+      "stratum": "neg_opponent_only_draw",
+      "label": false,
+      "front_sha256": "ee5e91f075ce5d2a7b2d2481c51ed3a7fe3d6f2db50412e32c428eaf76f0b006",
+      "rationale": "Sorcery makes target opponent draw a card; controller gains life.",
+      "card": {
+        "oracle_id": "a0dd88f6-6e36-40ce-bac2-a0db2b0117b6",
+        "name": "Bargain",
+        "name_normalized": "bargain",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Sorcery",
+        "oracle_text": "Target opponent draws a card.\nYou gain 7 life.",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 23748,
+        "prices": {
+          "usd": "1.13",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "1.29",
+          "eur_foil": null,
+          "tix": null
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/4/4/44330e87-dcd7-428a-8981-ad7209e37f3d.jpg?1783946052",
+          "normal": "https://cards.scryfall.io/normal/front/4/4/44330e87-dcd7-428a-8981-ad7209e37f3d.jpg?1783946052",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/4/4/44330e87-dcd7-428a-8981-ad7209e37f3d.jpg?1783946052"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-033",
+      "oracle_id": "ce70f16c-ea45-4f1d-aafb-34a5d05d31e7",
+      "name": "Kuroki, Thief of Talents",
+      "stratum": "neg_opponent_only_draw",
+      "label": false,
+      "front_sha256": "8c084bc8c15adce7e06bfdbc86bdcca4fb8c70cb6dc7889cfa3fdc2167536f97",
+      "rationale": "End-step trigger offers draw only to target opponent.",
+      "card": {
+        "oracle_id": "ce70f16c-ea45-4f1d-aafb-34a5d05d31e7",
+        "name": "Kuroki, Thief of Talents",
+        "name_normalized": "kuroki, thief of talents",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{4}{B}",
+        "cmc": 5.0,
+        "type_line": "Legendary Creature — Spirit",
+        "oracle_text": "Menace\nAt the beginning of your end step, target opponent may draw four cards. If they do, look at that player's hand and you may cast a spell from their hand without paying its mana cost. If they don't, put two +1/+1 counters on Kuroki.",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Menace"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "not_legal",
+          "pauper": "not_legal",
+          "vintage": "not_legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 18784,
+        "prices": {
+          "usd": "17.97",
+          "usd_foil": "37.57",
+          "usd_etched": null,
+          "eur": "10.68",
+          "eur_foil": "40.05",
+          "tix": null
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/9/5/95a0a609-216b-42e1-83fa-6570c08a4a11.jpg?1792739830",
+          "normal": "https://cards.scryfall.io/normal/front/9/5/95a0a609-216b-42e1-83fa-6570c08a4a11.jpg?1792739830",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/9/5/95a0a609-216b-42e1-83fa-6570c08a4a11.jpg?1792739830"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-034",
+      "oracle_id": "6f931c1e-f1d2-4dc7-a653-c29adfc8fb2c",
+      "name": "Balor",
+      "stratum": "neg_opponent_only_draw",
+      "label": false,
+      "front_sha256": "42bb2242f67b56c778a264ae801a056c37f55fdca678e74a6a54cbeb5e9431da",
+      "rationale": "Modal bullet makes target opponent draw 3, never controller.",
+      "card": {
+        "oracle_id": "6f931c1e-f1d2-4dc7-a653-c29adfc8fb2c",
+        "name": "Balor",
+        "name_normalized": "balor",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{3}{R}{R}",
+        "cmc": 5.0,
+        "type_line": "Creature — Demon",
+        "oracle_text": "Flying\nWhenever this creature attacks or dies, choose one or more. Each mode must target a different player.\n• Target opponent draws three cards, then discards three cards at random.\n• Target opponent sacrifices a nontoken artifact of their choice.\n• This creature deals damage to target opponent equal to the number of cards in their hand.",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 4593,
+        "prices": {
+          "usd": "5.02",
+          "usd_foil": "5.42",
+          "usd_etched": null,
+          "eur": "5.64",
+          "eur_foil": "6.50",
+          "tix": "3.44"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/6/0/60c1b3da-e8e6-4118-a268-1e3871e6ffee.jpg?1783922744",
+          "normal": "https://cards.scryfall.io/normal/front/6/0/60c1b3da-e8e6-4118-a268-1e3871e6ffee.jpg?1783922744",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/6/0/60c1b3da-e8e6-4118-a268-1e3871e6ffee.jpg?1783922744"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-035",
+      "oracle_id": "d0e99535-0ea0-4aa5-99f5-6c5255b27c38",
+      "name": "Phelddagrif",
+      "stratum": "neg_opponent_only_draw",
+      "label": false,
+      "front_sha256": "abe85a3d9a4dd98d06146a31056436bdf249a695288a1a3a60ebbf26a27a081e",
+      "rationale": "Blue activated ability lets target opponent draw only.",
+      "card": {
+        "oracle_id": "d0e99535-0ea0-4aa5-99f5-6c5255b27c38",
+        "name": "Phelddagrif",
+        "name_normalized": "phelddagrif",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{1}{G}{W}{U}",
+        "cmc": 4.0,
+        "type_line": "Legendary Creature — Phelddagrif",
+        "oracle_text": "{G}: Phelddagrif gains trample until end of turn. Target opponent creates a 1/1 green Hippo creature token.\n{W}: Phelddagrif gains flying until end of turn. Target opponent gains 2 life.\n{U}: Return Phelddagrif to its owner's hand. Target opponent may draw a card.",
+        "colors": [
+          "G",
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "U",
+          "W"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 15461,
+        "prices": {
+          "usd": null,
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": null,
+          "eur_foil": null,
+          "tix": "0.03"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/4/9/493a72f0-2e35-4e06-a1b2-d42d432b9b2c.jpg?1783942931",
+          "normal": "https://cards.scryfall.io/normal/front/4/9/493a72f0-2e35-4e06-a1b2-d42d432b9b2c.jpg?1783942931",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/4/9/493a72f0-2e35-4e06-a1b2-d42d432b9b2c.jpg?1783942931"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-036",
+      "oracle_id": "f8640899-2458-40f2-98a3-35c402ee9a7a",
+      "name": "Jolrael, Mwonvuli Recluse",
+      "stratum": "neg_draw_punish_and_reaction",
+      "label": false,
+      "front_sha256": "fdc357ff5b54c2f864632f5475956b77db8a57e961c00dc82aca1770217aa824",
+      "rationale": "Reacts to second draw with Cat token; never draws.",
+      "card": {
+        "oracle_id": "f8640899-2458-40f2-98a3-35c402ee9a7a",
+        "name": "Jolrael, Mwonvuli Recluse",
+        "name_normalized": "jolrael, mwonvuli recluse",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Legendary Creature — Human Druid",
+        "oracle_text": "Whenever you draw your second card each turn, create a 2/2 green Cat creature token.\n{4}{G}{G}: Until end of turn, creatures you control have base power and toughness X/X, where X is the number of cards in your hand.",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 3097,
+        "prices": {
+          "usd": "0.26",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.18",
+          "eur_foil": null,
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/1/8/188f9016-275f-4060-8b11-9cdeef3759bd.jpg?1783912990",
+          "normal": "https://cards.scryfall.io/normal/front/1/8/188f9016-275f-4060-8b11-9cdeef3759bd.jpg?1783912990",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/1/8/188f9016-275f-4060-8b11-9cdeef3759bd.jpg?1783912990"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-037",
+      "oracle_id": "38561191-ecd1-4028-a0fd-4bca6a7eab58",
+      "name": "Troi, Winging It",
+      "stratum": "neg_draw_punish_and_reaction",
+      "label": false,
+      "front_sha256": "923f49605b7f3ad71b2b2fdbbaa16ad440e62e1f4cd3cbb5edf48b78b185907e",
+      "rationale": "Reacts to opponent draw with Faerie token; never draws.",
+      "card": {
+        "oracle_id": "38561191-ecd1-4028-a0fd-4bca6a7eab58",
+        "name": "Troi, Winging It",
+        "name_normalized": "troi, winging it",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{3}{W}",
+        "cmc": 4.0,
+        "type_line": "Legendary Creature — Betazoid Human Advisor",
+        "oracle_text": "Whenever an opponent draws a card during your turn, create a 1/1 blue Faerie creature token with flying.",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 21296,
+        "prices": {
+          "usd": "2.06",
+          "usd_foil": "2.27",
+          "usd_etched": null,
+          "eur": "4.11",
+          "eur_foil": "3.93",
+          "tix": "0.57"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/b/c/bc44fff5-a58d-4da9-88cf-d23414885791.jpg?1793187688",
+          "normal": "https://cards.scryfall.io/normal/front/b/c/bc44fff5-a58d-4da9-88cf-d23414885791.jpg?1793187688",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/b/c/bc44fff5-a58d-4da9-88cf-d23414885791.jpg?1793187688"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-038",
+      "oracle_id": "5a73d439-bd78-42e1-90ae-eedd30536881",
+      "name": "Nadir Kraken",
+      "stratum": "neg_draw_punish_and_reaction",
+      "label": false,
+      "front_sha256": "f9cf1a17d54870d20c75a407278ab65a4fe1f8bf0c163aab83d11567a4ac8f2c",
+      "rationale": "Reacts to controller draws with counter/Tentacle; never draws.",
+      "card": {
+        "oracle_id": "5a73d439-bd78-42e1-90ae-eedd30536881",
+        "name": "Nadir Kraken",
+        "name_normalized": "nadir kraken",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{1}{U}{U}",
+        "cmc": 3.0,
+        "type_line": "Creature — Kraken",
+        "oracle_text": "Whenever you draw a card, you may pay {1}. If you do, put a +1/+1 counter on this creature and create a 1/1 blue Tentacle creature token.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 2752,
+        "prices": {
+          "usd": "0.38",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.26",
+          "eur_foil": null,
+          "tix": null
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/b/e/be7b276f-2351-4f56-a104-13e3ec3f0890.jpg?1783908764",
+          "normal": "https://cards.scryfall.io/normal/front/b/e/be7b276f-2351-4f56-a104-13e3ec3f0890.jpg?1783908764",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/b/e/be7b276f-2351-4f56-a104-13e3ec3f0890.jpg?1783908764"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-039",
+      "oracle_id": "48c97aeb-6591-4175-a24b-d3488bf3ab0b",
+      "name": "Oneirophage",
+      "stratum": "neg_draw_punish_and_reaction",
+      "label": false,
+      "front_sha256": "acdb4901eae720bef9fddbfa16bfc222fa0079df6e554f411226e9131157a423",
+      "rationale": "Reacts to controller draws with +1/+1 counters; never draws.",
+      "card": {
+        "oracle_id": "48c97aeb-6591-4175-a24b-d3488bf3ab0b",
+        "name": "Oneirophage",
+        "name_normalized": "oneirophage",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{3}{U}",
+        "cmc": 4.0,
+        "type_line": "Creature — Squid Illusion",
+        "oracle_text": "Flying\nWhenever you draw a card, put a +1/+1 counter on this creature.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 7083,
+        "prices": {
+          "usd": "0.37",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.29",
+          "eur_foil": null,
+          "tix": null
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/a/3/a378ac58-1751-40cd-8efd-188b0e05a054.jpg?1783908762",
+          "normal": "https://cards.scryfall.io/normal/front/a/3/a378ac58-1751-40cd-8efd-188b0e05a054.jpg?1783908762",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/a/3/a378ac58-1751-40cd-8efd-188b0e05a054.jpg?1783908762"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-040",
+      "oracle_id": "d4212d44-d6a0-4c5b-9c54-bc90f36828dd",
+      "name": "Minn, Wily Illusionist",
+      "stratum": "neg_draw_punish_and_reaction",
+      "label": false,
+      "front_sha256": "d5846ff4795037a10c7e21022b51d2716ab8444af84d6687d460895c27d57082",
+      "rationale": "Reacts to second draw with Illusion token; never draws.",
+      "card": {
+        "oracle_id": "d4212d44-d6a0-4c5b-9c54-bc90f36828dd",
+        "name": "Minn, Wily Illusionist",
+        "name_normalized": "minn, wily illusionist",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{1}{U}{U}",
+        "cmc": 3.0,
+        "type_line": "Legendary Creature — Gnome Wizard",
+        "oracle_text": "Whenever you draw your second card each turn, create a 1/1 blue Illusion creature token with \"This token gets +1/+0 for each other Illusion you control.\"\nWhenever an Illusion you control dies, you may put a permanent card with mana value less than or equal to that creature's power from your hand onto the battlefield.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 4244,
+        "prices": {
+          "usd": "11.23",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "10.59",
+          "eur_foil": null,
+          "tix": null
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/4/e/4eec1d87-1007-44a1-a45d-0623816de681.jpg?1783926254",
+          "normal": "https://cards.scryfall.io/normal/front/4/e/4eec1d87-1007-44a1-a45d-0623816de681.jpg?1783926254",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/4/e/4eec1d87-1007-44a1-a45d-0623816de681.jpg?1783926254"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-041",
+      "oracle_id": "d5c4d36c-54b3-4149-906b-a57a670260fc",
+      "name": "Alhammarret's Archive",
+      "stratum": "neg_draw_restriction_and_replacement",
+      "label": false,
+      "front_sha256": "08617e6709c5c54822dbbc1c1840e0abd944542d4b6269f6a7013bcc02158542",
+      "rationale": "Replacement only doubles future extra draws; cannot initiate a draw.",
+      "card": {
+        "oracle_id": "d5c4d36c-54b3-4149-906b-a57a670260fc",
+        "name": "Alhammarret's Archive",
+        "name_normalized": "alhammarret's archive",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{5}",
+        "cmc": 5.0,
+        "type_line": "Legendary Artifact",
+        "oracle_text": "If you would gain life, you gain twice that much life instead.\nIf you would draw a card except the first one you draw in each of your draw steps, draw two cards instead.",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 934,
+        "prices": {
+          "usd": "9.50",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "9.03",
+          "eur_foil": null,
+          "tix": "1.33"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/4/f/4f4187f1-05bd-4db6-a2e7-d677eff588ee.jpg?1783927520",
+          "normal": "https://cards.scryfall.io/normal/front/4/f/4f4187f1-05bd-4db6-a2e7-d677eff588ee.jpg?1783927520",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/4/f/4f4187f1-05bd-4db6-a2e7-d677eff588ee.jpg?1783927520"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-042",
+      "oracle_id": "dbf05c40-7274-4aaa-94d7-1f28cbe15e09",
+      "name": "Omen Machine",
+      "stratum": "neg_draw_restriction_and_replacement",
+      "label": false,
+      "front_sha256": "5ca38e7d256e603b2b6f99e0db736c451b1a207d0ba7500f46845077c6c68d50",
+      "rationale": "Restriction 'Players can't draw cards.'; exiles/casts instead.",
+      "card": {
+        "oracle_id": "dbf05c40-7274-4aaa-94d7-1f28cbe15e09",
+        "name": "Omen Machine",
+        "name_normalized": "omen machine",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{6}",
+        "cmc": 6.0,
+        "type_line": "Artifact",
+        "oracle_text": "Players can't draw cards.\nAt the beginning of each player's draw step, that player exiles the top card of their library. If it's a land card, the player puts it onto the battlefield. Otherwise, the player casts it without paying its mana cost if able.",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 10103,
+        "prices": {
+          "usd": "2.39",
+          "usd_foil": "10.75",
+          "usd_etched": null,
+          "eur": "1.11",
+          "eur_foil": "6.72",
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/0/f/0ff4e35f-2a82-4d3c-86c5-ae05a5abc4d7.jpg?1783941293",
+          "normal": "https://cards.scryfall.io/normal/front/0/f/0ff4e35f-2a82-4d3c-86c5-ae05a5abc4d7.jpg?1783941293",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/0/f/0ff4e35f-2a82-4d3c-86c5-ae05a5abc4d7.jpg?1783941293"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-043",
+      "oracle_id": "33345c43-3e77-4d9c-a9b5-5d723e1e5c69",
+      "name": "Possessed Portal",
+      "stratum": "neg_draw_restriction_and_replacement",
+      "label": false,
+      "front_sha256": "4b2e4e51ab461b309d377cee668ba118afd8d4bd20fc38871ffef0cd0e1172bd",
+      "rationale": "Replacement skips all draws instead; never causes draw.",
+      "card": {
+        "oracle_id": "33345c43-3e77-4d9c-a9b5-5d723e1e5c69",
+        "name": "Possessed Portal",
+        "name_normalized": "possessed portal",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{8}",
+        "cmc": 8.0,
+        "type_line": "Artifact",
+        "oracle_text": "If a player would draw a card, that player skips that draw instead.\nAt the beginning of each end step, each player sacrifices a permanent of their choice unless they discard a card.",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 17637,
+        "prices": {
+          "usd": "3.06",
+          "usd_foil": "15.13",
+          "usd_etched": null,
+          "eur": "0.88",
+          "eur_foil": "6.35",
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/6/1/616836e6-caf4-4398-a772-9c67f84c73c5.jpg?1783944376",
+          "normal": "https://cards.scryfall.io/normal/front/6/1/616836e6-caf4-4398-a772-9c67f84c73c5.jpg?1783944376",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/6/1/616836e6-caf4-4398-a772-9c67f84c73c5.jpg?1783944376"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-044",
+      "oracle_id": "d41ab41d-07c8-4f6d-be5e-7aec9f5f6365",
+      "name": "Solitary Confinement",
+      "stratum": "neg_draw_restriction_and_replacement",
+      "label": false,
+      "front_sha256": "fc170b317c9f219b2a4b441a75f5e7c0ef2efcd042f819b5cabe58c624ca6d5c",
+      "rationale": "Skips controller's draw step; never causes draw.",
+      "card": {
+        "oracle_id": "d41ab41d-07c8-4f6d-be5e-7aec9f5f6365",
+        "name": "Solitary Confinement",
+        "name_normalized": "solitary confinement",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Enchantment",
+        "oracle_text": "At the beginning of your upkeep, sacrifice this enchantment unless you discard a card.\nSkip your draw step.\nYou have shroud. (You can't be the target of spells or abilities.)\nPrevent all damage that would be dealt to you.",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 4004,
+        "prices": {
+          "usd": "0.60",
+          "usd_foil": "3.55",
+          "usd_etched": "1.40",
+          "eur": "0.40",
+          "eur_foil": "1.76",
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/b/9/b9031a7f-8821-443c-9c9d-552fb25b2101.jpg?1783926790",
+          "normal": "https://cards.scryfall.io/normal/front/b/9/b9031a7f-8821-443c-9c9d-552fb25b2101.jpg?1783926790",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/b/9/b9031a7f-8821-443c-9c9d-552fb25b2101.jpg?1783926790"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-045",
+      "oracle_id": "5966c464-5f63-4c71-9317-e2ca79da5aba",
+      "name": "Archmage Ascension",
+      "stratum": "neg_draw_restriction_and_replacement",
+      "label": false,
+      "front_sha256": "ae9c14d7eaff337615208316611d4dd37369f901bd351eb5744923ebcb90e56e",
+      "rationale": "Replacement substitutes tutor for a draw; never draws.",
+      "card": {
+        "oracle_id": "5966c464-5f63-4c71-9317-e2ca79da5aba",
+        "name": "Archmage Ascension",
+        "name_normalized": "archmage ascension",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Enchantment",
+        "oracle_text": "At the beginning of each end step, if you drew two or more cards this turn, you may put a quest counter on this enchantment.\nAs long as this enchantment has six or more quest counters on it, if you would draw a card, you may instead search your library for a card, put that card into your hand, then shuffle.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 7926,
+        "prices": {
+          "usd": "3.19",
+          "usd_foil": "14.37",
+          "usd_etched": null,
+          "eur": "1.27",
+          "eur_foil": "5.95",
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/d/b/dbfe803d-88d7-4ad2-b3d8-c41c123d8bf3.jpg?1783942166",
+          "normal": "https://cards.scryfall.io/normal/front/d/b/dbfe803d-88d7-4ad2-b3d8-c41c123d8bf3.jpg?1783942166",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/d/b/dbfe803d-88d7-4ad2-b3d8-c41c123d8bf3.jpg?1783942166"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-046",
+      "oracle_id": "784f0ca3-efe1-4e22-aedd-57cba7996fa5",
+      "name": "Briarbridge Patrol",
+      "stratum": "neg_generated_token_draw",
+      "label": false,
+      "front_sha256": "c86a6e18c596c62ce66a1da339c8f432bf2fef0042460179b109bc08e5c5adff",
+      "rationale": "Investigates (Clue token); draw belongs to separate token.",
+      "card": {
+        "oracle_id": "784f0ca3-efe1-4e22-aedd-57cba7996fa5",
+        "name": "Briarbridge Patrol",
+        "name_normalized": "briarbridge patrol",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{3}{G}",
+        "cmc": 4.0,
+        "type_line": "Creature — Human Warrior",
+        "oracle_text": "Whenever this creature deals damage to one or more creatures, investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")\nAt the beginning of each end step, if you sacrificed three or more Clues this turn, you may put a creature card from your hand onto the battlefield.",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Investigate"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 18073,
+        "prices": {
+          "usd": "0.19",
+          "usd_foil": "0.23",
+          "usd_etched": null,
+          "eur": "0.14",
+          "eur_foil": "0.24",
+          "tix": "0.03"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/f/4/f44a017b-40cb-4c15-b9ea-a3ed904e4e49.jpg?1783937736",
+          "normal": "https://cards.scryfall.io/normal/front/f/4/f44a017b-40cb-4c15-b9ea-a3ed904e4e49.jpg?1783937736",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/f/4/f44a017b-40cb-4c15-b9ea-a3ed904e4e49.jpg?1783937736"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-047",
+      "oracle_id": "9d5917d5-4fb3-4f37-9278-e08c1f73aae5",
+      "name": "Forensic Gadgeteer",
+      "stratum": "neg_generated_token_draw",
+      "label": false,
+      "front_sha256": "187b0841d43426a6174d1eaec0dee846af67dd86deb8edaa62924282119a6f15",
+      "rationale": "Investigates on artifact cast (Clue token); no direct draw.",
+      "card": {
+        "oracle_id": "9d5917d5-4fb3-4f37-9278-e08c1f73aae5",
+        "name": "Forensic Gadgeteer",
+        "name_normalized": "forensic gadgeteer",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Creature — Vedalken Artificer Detective",
+        "oracle_text": "Whenever you cast an artifact spell, investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")\nActivated abilities of artifacts you control cost {1} less to activate. This effect can't reduce the mana in that cost to less than one mana.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Investigate"
+        ],
+        "legalities": {
+          "standard": "legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 1428,
+        "prices": {
+          "usd": "2.77",
+          "usd_foil": "3.38",
+          "usd_etched": null,
+          "eur": "2.10",
+          "eur_foil": "2.86",
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/9/7/97d08a15-e61c-4421-a541-c68a4f87cb74.jpg?1783912910",
+          "normal": "https://cards.scryfall.io/normal/front/9/7/97d08a15-e61c-4421-a541-c68a4f87cb74.jpg?1783912910",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/9/7/97d08a15-e61c-4421-a541-c68a4f87cb74.jpg?1783912910"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-048",
+      "oracle_id": "a47d9ea3-95fe-4774-8e72-30e7f56756f4",
+      "name": "Bygone Bishop",
+      "stratum": "neg_generated_token_draw",
+      "label": false,
+      "front_sha256": "74eba52db833c60097a0b4b4124eb9676c16a3d1e974d7acd3abc8ab967cefa2",
+      "rationale": "Investigates (Clue token); draw belongs to separate token.",
+      "card": {
+        "oracle_id": "a47d9ea3-95fe-4774-8e72-30e7f56756f4",
+        "name": "Bygone Bishop",
+        "name_normalized": "bygone bishop",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Creature — Spirit Cleric",
+        "oracle_text": "Flying\nWhenever you cast a creature spell with mana value 3 or less, investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Flying",
+          "Investigate"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 7829,
+        "prices": {
+          "usd": "0.33",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.19",
+          "eur_foil": null,
+          "tix": null
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/c/f/cf879fc7-9f84-40a7-a7be-9cc98a720af5.jpg?1783922492",
+          "normal": "https://cards.scryfall.io/normal/front/c/f/cf879fc7-9f84-40a7-a7be-9cc98a720af5.jpg?1783922492",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/c/f/cf879fc7-9f84-40a7-a7be-9cc98a720af5.jpg?1783922492"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-049",
+      "oracle_id": "6b384c3c-0d6b-4bba-b4c7-5af8b32bdf1c",
+      "name": "Olivia's Attendants",
+      "stratum": "neg_generated_token_draw",
+      "label": false,
+      "front_sha256": "613d0737216b4883b2d30f9968c87b2acb2e4a9e702107ae3a76f042f7559a89",
+      "rationale": "Creates Blood tokens on damage; no direct draw.",
+      "card": {
+        "oracle_id": "6b384c3c-0d6b-4bba-b4c7-5af8b32bdf1c",
+        "name": "Olivia's Attendants",
+        "name_normalized": "olivia's attendants",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{4}{R}{R}",
+        "cmc": 6.0,
+        "type_line": "Creature — Vampire",
+        "oracle_text": "Menace\nWhenever this creature deals damage, create that many Blood tokens. (They're artifacts with \"{1}, {T}, Discard a card, Sacrifice this token: Draw a card.\")\n{2}{R}: This creature deals 1 damage to any target.",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Menace"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 8786,
+        "prices": {
+          "usd": "0.36",
+          "usd_foil": "0.37",
+          "usd_etched": null,
+          "eur": "0.26",
+          "eur_foil": "0.49",
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/d/9/d9702fa3-9323-4e2f-92c9-6c31df198af2.jpg?1783924826",
+          "normal": "https://cards.scryfall.io/normal/front/d/9/d9702fa3-9323-4e2f-92c9-6c31df198af2.jpg?1783924826",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/d/9/d9702fa3-9323-4e2f-92c9-6c31df198af2.jpg?1783924826"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-050",
+      "oracle_id": "0ee06ed0-717a-4bfa-b634-d00e013c1f16",
+      "name": "Lonis, Cryptozoologist",
+      "stratum": "neg_generated_token_draw",
+      "label": false,
+      "front_sha256": "95a0546282aa578dac0a91b6866bfd130fa7f4d9d21a660087ae86a3a1f9db4c",
+      "rationale": "Investigates on ETB (Clue token); no direct draw.",
+      "card": {
+        "oracle_id": "0ee06ed0-717a-4bfa-b634-d00e013c1f16",
+        "name": "Lonis, Cryptozoologist",
+        "name_normalized": "lonis, cryptozoologist",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{G}{U}",
+        "cmc": 2.0,
+        "type_line": "Legendary Creature — Snake Elf Scout",
+        "oracle_text": "Whenever another nontoken creature you control enters, investigate.\n{T}, Sacrifice X Clues: Target opponent reveals the top X cards of their library. You may put a nonland permanent card with mana value X or less from among them onto the battlefield under your control. That player puts the rest on the bottom of their library in a random order.",
+        "colors": [
+          "G",
+          "U"
+        ],
+        "color_identity": [
+          "G",
+          "U"
+        ],
+        "keywords": [
+          "Investigate"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 5464,
+        "prices": {
+          "usd": "0.34",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.21",
+          "eur_foil": null,
+          "tix": "0.03"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/e/7/e786423d-3a49-4318-ac77-791918bcafcb.jpg?1783912977",
+          "normal": "https://cards.scryfall.io/normal/front/e/7/e786423d-3a49-4318-ac77-791918bcafcb.jpg?1783912977",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/e/7/e786423d-3a49-4318-ac77-791918bcafcb.jpg?1783912977"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-051",
+      "oracle_id": "b6859c7a-4c4d-4652-938f-ecedce29d506",
+      "name": "Generous Ent",
+      "stratum": "neg_hand_put_impulse_or_backface",
+      "label": false,
+      "front_sha256": "1df0b3c393112209cc2b3d8dc3748e1158128a8ca7fc9f0801ea005d1e3885f7",
+      "rationale": "Forestcycling searches library (not draw); no plain Cycling.",
+      "card": {
+        "oracle_id": "b6859c7a-4c4d-4652-938f-ecedce29d506",
+        "name": "Generous Ent",
+        "name_normalized": "generous ent",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{5}{G}",
+        "cmc": 6.0,
+        "type_line": "Creature — Treefolk",
+        "oracle_text": "Reach\nWhen this creature enters, create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")\nForestcycling {1} ({1}, Discard this card: Search your library for a Forest card, reveal it, put it into your hand, then shuffle.)",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Reach",
+          "Landcycling",
+          "Food",
+          "Forestcycling",
+          "Typecycling",
+          "Cycling"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 5258,
+        "prices": {
+          "usd": "0.80",
+          "usd_foil": "1.45",
+          "usd_etched": null,
+          "eur": "2.34",
+          "eur_foil": "4.36",
+          "tix": "0.17"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/8/5/85d22d5d-3875-42ff-b51e-c6e21db201f5.jpg?1783916266",
+          "normal": "https://cards.scryfall.io/normal/front/8/5/85d22d5d-3875-42ff-b51e-c6e21db201f5.jpg?1783916266",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/8/5/85d22d5d-3875-42ff-b51e-c6e21db201f5.jpg?1783916266"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-052",
+      "oracle_id": "f8b17b89-26ce-4208-874a-9e1d66514640",
+      "name": "Dig Through Time",
+      "stratum": "neg_hand_put_impulse_or_backface",
+      "label": false,
+      "front_sha256": "f9849b40817b28a934dabb4713d15f0b2288529affa2638ea3e26f321512dd87",
+      "rationale": "Looks at 7 and puts 2 into hand; never draws.",
+      "card": {
+        "oracle_id": "f8b17b89-26ce-4208-874a-9e1d66514640",
+        "name": "Dig Through Time",
+        "name_normalized": "dig through time",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{6}{U}{U}",
+        "cmc": 8.0,
+        "type_line": "Instant",
+        "oracle_text": "Delve (Each card you exile from your graveyard while casting this spell pays for {1}.)\nLook at the top seven cards of your library. Put two of them into your hand and the rest on the bottom of your library in any order.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Delve"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "banned",
+          "legacy": "banned",
+          "pauper": "not_legal",
+          "vintage": "restricted",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "banned",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 639,
+        "prices": {
+          "usd": "0.23",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.27",
+          "eur_foil": null,
+          "tix": "0.17"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/0/2/020939d6-72f0-4aa0-9ac2-d16cc896cd7f.jpg?1783903792",
+          "normal": "https://cards.scryfall.io/normal/front/0/2/020939d6-72f0-4aa0-9ac2-d16cc896cd7f.jpg?1783903792",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/0/2/020939d6-72f0-4aa0-9ac2-d16cc896cd7f.jpg?1783903792"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-053",
+      "oracle_id": "af6f771f-5154-4fb3-8ed4-768d71eea568",
+      "name": "Expansion // Explosion",
+      "stratum": "neg_hand_put_impulse_or_backface",
+      "label": false,
+      "front_sha256": "0adb56241d40d551e4eb8cf02a95b8ccc98651f52b5e172a32742dffe085b088",
+      "rationale": "Front face 'Expansion' copies spell; only Explosion draws.",
+      "card": {
+        "oracle_id": "af6f771f-5154-4fb3-8ed4-768d71eea568",
+        "name": "Expansion // Explosion",
+        "name_normalized": "expansion // explosion",
+        "front_face_name": "Expansion",
+        "layout": "split",
+        "mana_cost": "{U/R}{U/R} // {X}{U}{U}{R}{R}",
+        "cmc": 6.0,
+        "type_line": "Instant // Instant",
+        "oracle_text": "Copy target instant or sorcery spell with mana value 4 or less. You may choose new targets for the copy.\n//\nExplosion deals X damage to any target. Target player draws X cards.",
+        "colors": [
+          "R",
+          "U"
+        ],
+        "color_identity": [
+          "R",
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 3997,
+        "prices": {
+          "usd": "0.31",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.22",
+          "eur_foil": null,
+          "tix": "0.12"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/6/5/65c091fa-00a8-4f20-8148-46db3fc3c67d.jpg?1783907029",
+          "normal": "https://cards.scryfall.io/normal/front/6/5/65c091fa-00a8-4f20-8148-46db3fc3c67d.jpg?1783907029",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/6/5/65c091fa-00a8-4f20-8148-46db3fc3c67d.jpg?1783907029"
+        },
+        "card_faces": [
+          {
+            "name": "Expansion",
+            "mana_cost": "{U/R}{U/R}",
+            "type_line": "Instant",
+            "oracle_text": "Copy target instant or sorcery spell with mana value 4 or less. You may choose new targets for the copy.",
+            "colors": [],
+            "image_uris": {}
+          },
+          {
+            "name": "Explosion",
+            "mana_cost": "{X}{U}{U}{R}{R}",
+            "type_line": "Instant",
+            "oracle_text": "Explosion deals X damage to any target. Target player draws X cards.",
+            "colors": [],
+            "image_uris": {}
+          }
+        ],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-054",
+      "oracle_id": "437b2dab-15e0-4b9a-a204-58622d37a3b3",
+      "name": "Fact or Fiction",
+      "stratum": "neg_hand_put_impulse_or_backface",
+      "label": false,
+      "front_sha256": "f71f561a61f01bdb62e2b429850cce69de0f0eb8e99495cbbe8d9902bf49707b",
+      "rationale": "Reveals and puts pile into hand; never draws (CR 121.5).",
+      "card": {
+        "oracle_id": "437b2dab-15e0-4b9a-a204-58622d37a3b3",
+        "name": "Fact or Fiction",
+        "name_normalized": "fact or fiction",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{3}{U}",
+        "cmc": 4.0,
+        "type_line": "Instant",
+        "oracle_text": "Reveal the top five cards of your library. An opponent separates those cards into two piles. Put one pile into your hand and the other into your graveyard.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 696,
+        "prices": {
+          "usd": "0.23",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.13",
+          "eur_foil": null,
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/e/b/eb1a25c5-1918-40f3-b54f-5d31cf6b4eb2.jpg?1789599811",
+          "normal": "https://cards.scryfall.io/normal/front/e/b/eb1a25c5-1918-40f3-b54f-5d31cf6b4eb2.jpg?1789599811",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/e/b/eb1a25c5-1918-40f3-b54f-5d31cf6b4eb2.jpg?1789599811"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-055",
+      "oracle_id": "2ab857cc-64b9-4115-8fa5-6dfae9edbdb5",
+      "name": "Farm // Market",
+      "stratum": "neg_hand_put_impulse_or_backface",
+      "label": false,
+      "front_sha256": "f28fa2045b62c2aeb07745bbb7ccd28da9234fb311a19482cf651cb057379434",
+      "rationale": "Front face 'Farm' destroys attacker; only Market draws.",
+      "card": {
+        "oracle_id": "2ab857cc-64b9-4115-8fa5-6dfae9edbdb5",
+        "name": "Farm // Market",
+        "name_normalized": "farm // market",
+        "front_face_name": "Farm",
+        "layout": "split",
+        "mana_cost": "{2}{W} // {2}{U}",
+        "cmc": 6.0,
+        "type_line": "Instant // Sorcery",
+        "oracle_text": "Destroy target attacking or blocking creature.\n//\nAftermath (Cast this spell only from your graveyard. Then exile it.)\nDraw two cards, then discard two cards.",
+        "colors": [
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "U",
+          "W"
+        ],
+        "keywords": [
+          "Aftermath"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        },
+        "edhrec_rank": 22391,
+        "prices": {
+          "usd": "0.11",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.08",
+          "eur_foil": null,
+          "tix": null
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/f/e/fe3b32dc-f7e6-455c-b9d1-c7f8d6259179.jpg?1783932736",
+          "normal": "https://cards.scryfall.io/normal/front/f/e/fe3b32dc-f7e6-455c-b9d1-c7f8d6259179.jpg?1783932736",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/f/e/fe3b32dc-f7e6-455c-b9d1-c7f8d6259179.jpg?1783932736"
+        },
+        "card_faces": [
+          {
+            "name": "Farm",
+            "mana_cost": "{2}{W}",
+            "type_line": "Instant",
+            "oracle_text": "Destroy target attacking or blocking creature.",
+            "colors": [],
+            "image_uris": {}
+          },
+          {
+            "name": "Market",
+            "mana_cost": "{2}{U}",
+            "type_line": "Sorcery",
+            "oracle_text": "Aftermath (Cast this spell only from your graveyard. Then exile it.)\nDraw two cards, then discard two cards.",
+            "colors": [],
+            "image_uris": {}
+          }
+        ],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-056",
+      "oracle_id": "5fca0ce6-e6ba-4319-b3c4-b4d48901e9b4",
+      "name": "Kydele, Chosen of Kruphix",
+      "stratum": "neg_draw_step_or_non_draw_text",
+      "label": false,
+      "front_sha256": "2f49ae9abc98f97f91c97642136e241c1c1b983946a67bb2bda9eeed8803cba1",
+      "rationale": "Adds mana per 'card you've drawn'; never draws.",
+      "card": {
+        "oracle_id": "5fca0ce6-e6ba-4319-b3c4-b4d48901e9b4",
+        "name": "Kydele, Chosen of Kruphix",
+        "name_normalized": "kydele, chosen of kruphix",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{2}{G}{U}",
+        "cmc": 4.0,
+        "type_line": "Legendary Creature — Human Wizard",
+        "oracle_text": "{T}: Add {C} for each card you've drawn this turn.\nPartner (You can have two commanders if both have partner.)",
+        "colors": [
+          "G",
+          "U"
+        ],
+        "color_identity": [
+          "G",
+          "U"
+        ],
+        "keywords": [
+          "Partner"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 12901,
+        "prices": {
+          "usd": null,
+          "usd_foil": "4.61",
+          "usd_etched": null,
+          "eur": null,
+          "eur_foil": "1.88",
+          "tix": null
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/0/f/0f961cec-2f1f-4cd5-bcc3-72e1deb8779e.jpg?1783937084",
+          "normal": "https://cards.scryfall.io/normal/front/0/f/0f961cec-2f1f-4cd5-bcc3-72e1deb8779e.jpg?1783937084",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/0/f/0f961cec-2f1f-4cd5-bcc3-72e1deb8779e.jpg?1783937084"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-057",
+      "oracle_id": "8806ee05-10d5-4492-b672-2f6bcab94be0",
+      "name": "Knowledge Is Power",
+      "stratum": "neg_draw_step_or_non_draw_text",
+      "label": false,
+      "front_sha256": "b0274548a5966d882d736c9b19a082e3edc18ad1caf14d6fbd65330e078c2147",
+      "rationale": "Scales off 'cards you've drawn'; never draws.",
+      "card": {
+        "oracle_id": "8806ee05-10d5-4492-b672-2f6bcab94be0",
+        "name": "Knowledge Is Power",
+        "name_normalized": "knowledge is power",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{3}{W}{U}",
+        "cmc": 5.0,
+        "type_line": "Enchantment",
+        "oracle_text": "Creatures you control get +X/+X, where X is the number of cards you've drawn this turn.",
+        "colors": [
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "U",
+          "W"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 8273,
+        "prices": {
+          "usd": "0.39",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.34",
+          "eur_foil": null,
+          "tix": "0.87"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/1/a/1afe55c3-53c3-4257-afb6-32a553639f50.jpg?1783913040",
+          "normal": "https://cards.scryfall.io/normal/front/1/a/1afe55c3-53c3-4257-afb6-32a553639f50.jpg?1783913040",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/1/a/1afe55c3-53c3-4257-afb6-32a553639f50.jpg?1783913040"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-058",
+      "oracle_id": "92f0677f-64d8-4c83-abad-ffa2a37f88c1",
+      "name": "Celestial Convergence",
+      "stratum": "neg_draw_step_or_non_draw_text",
+      "label": false,
+      "front_sha256": "069598ea10b86f13226753ed3117352fda6fd5d13d59374643d677a91a030410",
+      "rationale": "'The game is a draw' on tie — not card draw.",
+      "card": {
+        "oracle_id": "92f0677f-64d8-4c83-abad-ffa2a37f88c1",
+        "name": "Celestial Convergence",
+        "name_normalized": "celestial convergence",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{2}{W}{W}",
+        "cmc": 4.0,
+        "type_line": "Enchantment",
+        "oracle_text": "This enchantment enters with seven omen counters on it.\nAt the beginning of your upkeep, remove an omen counter from this enchantment. If there are no omen counters on this enchantment, the player with the highest life total wins the game. If two or more players are tied for highest life total, the game is a draw.",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 18963,
+        "prices": {
+          "usd": "1.61",
+          "usd_foil": "22.99",
+          "usd_etched": null,
+          "eur": "0.76",
+          "eur_foil": "11.45",
+          "tix": "0.62"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/e/8/e8e5c9ca-b453-488b-8702-fc74907a8335.jpg?1783945799",
+          "normal": "https://cards.scryfall.io/normal/front/e/8/e8e5c9ca-b453-488b-8702-fc74907a8335.jpg?1783945799",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/e/8/e8e5c9ca-b453-488b-8702-fc74907a8335.jpg?1783945799"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-059",
+      "oracle_id": "70d90ef4-0cda-405f-abf1-734fa909efa6",
+      "name": "Armageddon Clock",
+      "stratum": "neg_draw_step_or_non_draw_text",
+      "label": false,
+      "front_sha256": "47ea58cbb225e4336cb68d079f511005fa12be1211b1f0131252a9f5777fa3b6",
+      "rationale": "Triggers at draw step to deal damage; never draws.",
+      "card": {
+        "oracle_id": "70d90ef4-0cda-405f-abf1-734fa909efa6",
+        "name": "Armageddon Clock",
+        "name_normalized": "armageddon clock",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{6}",
+        "cmc": 6.0,
+        "type_line": "Artifact",
+        "oracle_text": "At the beginning of your upkeep, put a doom counter on this artifact.\nAt the beginning of your draw step, this artifact deals damage equal to the number of doom counters on it to each player.\n{4}: Remove a doom counter from this artifact. Any player may activate this ability but only during any upkeep step.",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 18483,
+        "prices": {
+          "usd": null,
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": null,
+          "eur_foil": null,
+          "tix": "0.02"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/a/b/ab55bb84-03c2-4989-8db4-0d5578ea0431.jpg?1783941419",
+          "normal": "https://cards.scryfall.io/normal/front/a/b/ab55bb84-03c2-4989-8db4-0d5578ea0431.jpg?1783941419",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/a/b/ab55bb84-03c2-4989-8db4-0d5578ea0431.jpg?1783941419"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    },
+    {
+      "id": "DV2-060",
+      "oracle_id": "677aa518-072b-46d2-b0da-da57c7bc2bba",
+      "name": "Taigam, Sidisi's Hand",
+      "stratum": "neg_draw_step_or_non_draw_text",
+      "label": false,
+      "front_sha256": "2ecc07e1bb3115ef02a22ae04d854323d873068f8318391349e0c7c3ddfad84f",
+      "rationale": "Skips draw step and puts top 3 into hand; never draws.",
+      "card": {
+        "oracle_id": "677aa518-072b-46d2-b0da-da57c7bc2bba",
+        "name": "Taigam, Sidisi's Hand",
+        "name_normalized": "taigam, sidisi's hand",
+        "front_face_name": null,
+        "layout": "normal",
+        "mana_cost": "{3}{U}{B}",
+        "cmc": 5.0,
+        "type_line": "Legendary Creature — Human Wizard",
+        "oracle_text": "Skip your draw step.\nAt the beginning of your upkeep, look at the top three cards of your library. Put one of them into your hand and the rest into your graveyard.\n{B}, {T}, Exile X cards from your graveyard: Target creature gets -X/-X until end of turn.",
+        "colors": [
+          "B",
+          "U"
+        ],
+        "color_identity": [
+          "B",
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "edhrec_rank": 17750,
+        "prices": {
+          "usd": "0.27",
+          "usd_foil": "0.19",
+          "usd_etched": null,
+          "eur": "0.13",
+          "eur_foil": "0.16",
+          "tix": "0.04"
+        },
+        "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/6/3/6336b0af-3c7d-4b8e-a0e7-d4d15078fc04.jpg?1783915608",
+          "normal": "https://cards.scryfall.io/normal/front/6/3/6336b0af-3c7d-4b8e-a0e7-d4d15078fc04.jpg?1783915608",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/6/3/6336b0af-3c7d-4b8e-a0e7-d4d15078fc04.jpg?1783915608"
+        },
+        "card_faces": [],
+        "oracle_tags": []
+      }
+    }
+  ]
+}

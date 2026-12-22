@@ -24,6 +24,9 @@ Run from `engine/` using `.venv/bin/python`:
 .venv/bin/python -m benchmarks.validation.boardwipe_eval validate ../docs/validation/boardwipe_recovery_log_template.csv
 .venv/bin/python -m benchmarks.validation.boardwipe_eval summarize /path/to/boardwipe_logs_dev.csv --split dev
 .venv/bin/python -m benchmarks.validation.boardwipe_eval baseline-sim --iterations 400 --seed 61703
+
+# Check Stratified 50/50 Draw v2 disjointness and run offline dev diagnostics (N=60)
+.venv/bin/python -m benchmarks.validation.draw_v2_eval --summary --check-disjoint
 ```
 
 ---
@@ -69,3 +72,13 @@ Success at one level never assumes success at another. False positives emitted o
 - **Size & Structure:** `N = 45` cases (`3` per category across all 15 categories; level distribution: `22 A`, `7 B`, `5 C`, `2 D`, `9 E`).
 - **SHA-256 Pre-Registration Digest:** `36ba3ef55bcff0187b63e48620d897981f5dfcd506b407f60790e4e7f004161e`
 - **Usage Policy:** Held-out cards and individual answers remain undisclosed until Codex freezes a candidate parser/mechanics release for blind checkpoint evaluation.
+
+---
+
+## Stratified `50/50` Draw Evaluation Benchmark (`v2`)
+
+- **Purpose:** Replaces PR #32 v1's `90:10` positive skew (permanently frozen in [`BLIND_DRAW_V1_RESULTS.md`](../../../docs/validation/BLIND_DRAW_V1_RESULTS.md)) with `12` balanced strata (`6` positive, `6` negative), `5` dev + `5` blind each. Full report: [`DRAW_V2_BENCHMARK.md`](../../../docs/validation/DRAW_V2_BENCHMARK.md).
+- **Public Dev Corpus:** [`draw_v2_dev.json`](draw_v2_dev.json) (`N = 60`, `30 true / 30 false`, SHA-256 `497a462bfa1d813b08afed689d10a27682654beb4d5fee86f3796aa2abf81a8b`).
+  - `main` (`3a715eb`) diagnostics: `baseline` `78.3%` Acc (`TP=17, FP=0, TN=30, FN=13`, `Prec=100.0%`), `grammar` `61.7%` Acc / `97.4%` AttAcc (`TP=20, FP=0, TN=17, FN=1, Abst=22`, `Prec=100.0%`), `ml` `61.7%` Acc (`13` FPs), `hybrid` `80.0%` Acc (`7` FPs).
+- **Sealed Blind Manifest:** [`draw_v2_blind_manifest.csv`](draw_v2_blind_manifest.csv) (`N = 60`, blank `label`/`notes`, SHA-256 `0bcbd862d2a08647eb2bffca2ca34c80113d20edbf7c5a96d333ca0148202678`; private Reviewer 1 answers outside Git: `8e1eb36cf0213e44267e84d65c45921eafdd454bb7d051ba4988d25cd3afa238`).
+- **Integrity Gate:** [`test_draw_v2_validation.py`](../../tests/test_draw_v2_validation.py) enforces `50/50` stratum parity, blank blind fields, and zero overlap with v1 dev, v1 blind, and `mechanics_audit.json`.

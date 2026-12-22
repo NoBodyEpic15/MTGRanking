@@ -1,5 +1,17 @@
 # MTGRanking — Project Plan & Live Progress
 
+## 2026-12-22 — Stratified `50/50` Draw Evaluation Benchmark v2 (`feat/draw-v2-stratified-benchmark`)
+
+- Built the balanced `50/50` **Stratified Draw Evaluation Benchmark v2** (`12` strata × `10` unique Commander-legal cards = `120` manually audited cards, `0` internal overlaps, `0` overlaps with PR #32 v1 dev/blind, `mechanics_audit.json`, or the private `N = 45` mechanics holdout), deterministically split `5` dev + `5` blind per stratum without touching frozen PR #32 v1 (`77c377c8...`) or production parser code:
+  - Public dev corpus [`draw_v2_dev.json`](engine/benchmarks/validation/draw_v2_dev.json) (`N = 60`, `30 true / 30 false`, SHA-256 `497a462bfa1d813b08afed689d10a27682654beb4d5fee86f3796aa2abf81a8b`).
+  - Sealed blank blind manifest [`draw_v2_blind_manifest.csv`](engine/benchmarks/validation/draw_v2_blind_manifest.csv) (`N = 60`, empty `label`/`notes`, SHA-256 `0bcbd862d2a08647eb2bffca2ca34c80113d20edbf7c5a96d333ca0148202678`); private Reviewer 1 labels saved outside Git (`chmod 444`, SHA-256 `8e1eb36cf0213e44267e84d65c45921eafdd454bb7d051ba4988d25cd3afa238`) and **uninspected** by any classifier.
+- Implemented offline evaluator [`draw_v2_eval.py`](engine/benchmarks/validation/draw_v2_eval.py) (`--summary`, `--json`, `--check-disjoint`, optional `--dev-cache`) and integrity/metric tests [`test_draw_v2_validation.py`](engine/tests/test_draw_v2_validation.py) (`6/6` passed).
+- Recorded `main` (`3a715eb`) diagnostic baseline on `draw_v2_dev.json` in [`DRAW_V2_BENCHMARK.md`](docs/validation/DRAW_V2_BENCHMARK.md) (`DrawNB` trained only on frozen PR #32 `draw_development.json`):
+  - `baseline`: **`78.3%` Acc** (`TP=17, FP=0, TN=30, FN=13`, **`Prec=100.0%`**, `Rec=56.7%`, `Spec=100.0%`, `0/5` on modal/Saga, `1/5` on symmetric/draw-step, `2/5` on keyword draws).
+  - `grammar`: **`61.7%` Acc / `97.4%` Attempted Acc** (`TP=20, FP=0, TN=17, FN=1, Abst=22 (+9/-13)`, **`Prec=100.0%`**, `Cov=63.3%`).
+  - `ml` (`DrawNB`): `61.7%` Acc (`TP=20, FP=13, TN=17, FN=10`, `0/5` on opponent-only draw); `hybrid` (`grammar` + `DrawNB`): `80.0%` Acc (`TP=25, FP=7, TN=23, FN=5`, **`Prec=78.1%`**) — confirming under `50/50` balance that naive NB fallback introduces `7` FPs whereas the deterministic `baseline ∪ grammar` union reaches `24/30` (`80.0%` recall) with `0` FPs.
+- Updated [`engine/benchmarks/validation/README.md`](engine/benchmarks/validation/README.md) and [`CODEX_NEXT_ACTIONS.md`](docs/validation/CODEX_NEXT_ACTIONS.md); blind v2 awaits independent Reviewer 2 labeling and Codex's next frozen parser release.
+
 ## 2026-12-16 — PR #32 Blind Draw Evaluation v1 Complete (`docs/blind-draw-v1-results`)
 
 - Completed joint blind review & frozen adjudication (`90 true / 10 false`, `0` contradictions, `100.0%` binary agreement / `Cohen's κ = 1.0000` across `84` doubly-labeled cards; `R1=844af661...`, `R2=be01aa5f...`, frozen `answers.csv=77c377c8...` strictly outside Git) prior to reading any PR #32 outputs, reproducing `draw_results.json` `76/76` bit-for-bit on the development set.
